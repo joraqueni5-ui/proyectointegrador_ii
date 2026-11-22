@@ -1,5 +1,6 @@
 <template>
-  <div class="user-alert-overlay">
+  <Teleport to="body">
+  <div v-modal class="user-alert-overlay">
     <div class="user-alert-card">
       <div class="user-alert-icon">
         <i class="ti ti-x"></i>
@@ -17,6 +18,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>
@@ -38,7 +40,7 @@ defineEmits(['close']);
 .user-alert-overlay {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: var(--z-alerta);
   display: grid;
   place-items: center;
   padding: 20px;

@@ -1,5 +1,6 @@
 <template>
-  <div class="modal-overlay cosecha-modal-overlay" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="modal-overlay cosecha-modal-overlay" @click.self="close">
     <div class="modal-card cosecha-form-modal">
       <div class="modal-header cosecha-modal-header">
         <div>
@@ -168,6 +169,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

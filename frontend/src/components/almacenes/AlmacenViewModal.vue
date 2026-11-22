@@ -1,5 +1,6 @@
 <template>
-  <div class="inventario-modal-backdrop" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="inventario-modal-backdrop" @click.self="close">
     <div class="inventario-modal almacenes-view-modal">
       <div class="almacenes-view-header">
         <div class="almacenes-view-icon" :class="almacen?.estado === 'Activo' ? 'active' : 'inactive'">
@@ -99,6 +100,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

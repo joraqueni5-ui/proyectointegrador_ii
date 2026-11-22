@@ -30,6 +30,9 @@ import './styles/components.css'
 import './styles/sidebar.css'
 import './styles/dashboard.css'
 import './styles/v2-base.css'
+import './styles/modales.css'
 import '@tabler/icons-webfont/dist/tabler-icons.min.css';
 
-createApp(App).use(router).mount('#app')
+import modal from './directives/modal.js'
+
+createApp(App).use(router).directive('modal', modal).mount('#app')

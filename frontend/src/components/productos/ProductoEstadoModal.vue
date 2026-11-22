@@ -1,5 +1,6 @@
 <template>
-  <div class="inventario-modal-backdrop" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="inventario-modal-backdrop" @click.self="close">
     <div class="inventario-modal productos-delete-modal">
       <div class="productos-delete-icon" :class="producto?.activo ? 'danger' : 'success'">
         <i :class="producto?.activo ? 'ti ti-ban' : 'ti ti-circle-check'"></i>
@@ -42,6 +43,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

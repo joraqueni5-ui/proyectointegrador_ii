@@ -1,5 +1,6 @@
 <template>
-  <div class="modal-overlay enfermedad-modal-overlay" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="modal-overlay enfermedad-modal-overlay" @click.self="close">
     <div class="modal-card enfermedad-view-modal">
       <div class="enfermedad-view-header" :class="riesgoClass(enfermedad?.nivel_riesgo_base)">
         <div class="enfermedad-view-icon">
@@ -123,6 +124,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

@@ -1,5 +1,6 @@
 <template>
-  <div class="modal-overlay cultivo-modal-overlay" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="modal-overlay cultivo-modal-overlay" @click.self="close">
     <div class="modal-card cultivo-form-modal">
       <div class="modal-header cultivo-modal-header">
         <div>
@@ -135,6 +136,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

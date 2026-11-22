@@ -73,7 +73,7 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-  animation: slideUp 0.25s ease both;
+  animation: slideUp 0.25s ease backwards;
 }
 
 .card:hover,
@@ -453,7 +453,7 @@ textarea:focus {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 3000;
+  z-index: var(--z-overlay);
   display: grid;
   place-items: center;
   padding: 24px;
@@ -462,9 +462,11 @@ textarea:focus {
   animation: fadeIn 0.18s ease both;
 }
 
+/* Centrado en el área visible; solo el cuerpo se desplaza (encabezado y pie quedan fijos). */
 .modal-card {
-  width: min(100%, 520px);
-  max-height: 92vh;
+  width: min(100%, 720px);
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
   overflow: auto;
   background: white;
   border-radius: var(--radius-lg);
@@ -473,7 +475,7 @@ textarea:focus {
 }
 
 .modal-lg {
-  width: min(100%, 880px);
+  width: min(100%, 960px);
 }
 
 .modal-sm {
@@ -486,13 +488,20 @@ textarea:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background: #fff;
 }
 
 .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   border-bottom: 1px solid var(--gris-200);
 }
 
 .modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   border-top: 1px solid var(--gris-200);
   justify-content: flex-end;
   gap: 10px;

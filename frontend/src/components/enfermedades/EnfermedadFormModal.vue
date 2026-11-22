@@ -1,5 +1,6 @@
 <template>
-  <div class="modal-overlay enfermedad-modal-overlay" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="modal-overlay enfermedad-modal-overlay" @click.self="close">
     <div class="modal-card enfermedad-form-modal">
       <div class="modal-header enfermedad-modal-header">
         <div>
@@ -134,6 +135,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

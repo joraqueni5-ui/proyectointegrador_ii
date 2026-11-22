@@ -55,6 +55,7 @@
 
 <script setup>
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { bloquearScroll, liberarScroll } from '@/directives/modal';
 import BaseButton from './BaseButton.vue';
 import StepIndicator from './StepIndicator.vue';
 
@@ -80,6 +81,7 @@ const emit = defineEmits(['update:modelValue', 'update:paso', 'guardar', 'cancel
 const uid = `dr-${useId()}`;
 const panel = ref(null);
 let previo = null;
+let bloqueado = false;
 
 // Esc cierra el panel aunque el foco se haya perdido (por ejemplo al cambiar de paso); si hay una
 // confirmación encima, Esc cierra primero la confirmación.
@@ -90,7 +92,7 @@ function alTeclado(evento) {
 watch(
   () => props.modelValue,
   async (abierto) => {
-    document.body.style.overflow = abierto ? 'hidden' : '';
+    if (abierto && !bloqueado) { bloquearScroll(); bloqueado = true; } else if (!abierto && bloqueado) { liberarScroll(); bloqueado = false; }
     window[abierto ? 'addEventListener' : 'removeEventListener']('keydown', alTeclado);
 
     if (abierto) {
@@ -104,7 +106,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  document.body.style.overflow = '';
+  if (bloqueado) { liberarScroll(); bloqueado = false; }
   window.removeEventListener('keydown', alTeclado);
 });
 
@@ -158,7 +160,7 @@ function atraparTab(evento) {
 .ui-dr__fondo {
   position: fixed;
   inset: 0;
-  z-index: 1500;
+  z-index: var(--z-overlay);
   display: flex;
   justify-content: flex-end;
   background: rgba(15, 23, 42, 0.5);

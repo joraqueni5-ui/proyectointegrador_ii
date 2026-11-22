@@ -1,5 +1,6 @@
 <template>
-  <div class="modal-overlay inspeccion-modal-overlay" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="modal-overlay inspeccion-modal-overlay" @click.self="close">
     <div class="modal-card inspeccion-form-modal">
       <div class="modal-header inspeccion-modal-header">
         <div>
@@ -190,6 +191,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

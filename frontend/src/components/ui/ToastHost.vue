@@ -27,7 +27,7 @@ const { cerrar } = useToast();
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 3000;
+  z-index: var(--z-toast);
   display: grid;
   gap: 10px;
   max-width: calc(100vw - 32px);

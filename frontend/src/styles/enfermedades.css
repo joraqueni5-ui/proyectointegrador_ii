@@ -367,7 +367,7 @@
 
 /* MODALES */
 .enfermedad-modal-overlay {
-  z-index: 3000;
+  z-index: var(--z-overlay);
 }
 
 .enfermedad-modal-subtitle {

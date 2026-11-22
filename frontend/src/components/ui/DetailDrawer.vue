@@ -36,6 +36,7 @@
 
 <script setup>
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { bloquearScroll, liberarScroll } from '@/directives/modal';
 
 // Vista de "Ver" en el mismo panel lateral: encabezado (nombre, código, estado) + bloques de datos
 // (usa <DetailBlock> dentro del slot) + acciones en el pie (slot `acciones`).
@@ -52,6 +53,7 @@ const emit = defineEmits(['update:modelValue', 'cerrar']);
 const uid = `dd-${useId()}`;
 const panel = ref(null);
 let previo = null;
+let bloqueado = false;
 
 function alTeclado(evento) {
   if (evento.key === 'Escape' && !document.querySelector('.ui-conf__fondo')) cerrar();
@@ -60,7 +62,7 @@ function alTeclado(evento) {
 watch(
   () => props.modelValue,
   async (abierto) => {
-    document.body.style.overflow = abierto ? 'hidden' : '';
+    if (abierto && !bloqueado) { bloquearScroll(); bloqueado = true; } else if (!abierto && bloqueado) { liberarScroll(); bloqueado = false; }
     window[abierto ? 'addEventListener' : 'removeEventListener']('keydown', alTeclado);
 
     if (abierto) {
@@ -74,7 +76,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
-  document.body.style.overflow = '';
+  if (bloqueado) { liberarScroll(); bloqueado = false; }
   window.removeEventListener('keydown', alTeclado);
 });
 
@@ -105,7 +107,7 @@ function atraparTab(evento) {
 .ui-dd__fondo {
   position: fixed;
   inset: 0;
-  z-index: 1500;
+  z-index: var(--z-overlay);
   display: flex;
   justify-content: flex-end;
   background: rgba(15, 23, 42, 0.5);

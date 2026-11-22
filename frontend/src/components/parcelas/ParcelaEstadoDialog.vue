@@ -69,7 +69,7 @@ function cerrar() {
 .ped__fondo {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: var(--z-confirm);
   display: grid;
   place-items: center;
   padding: 16px;

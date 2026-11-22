@@ -1,5 +1,6 @@
 <template>
-  <div class="modal-overlay cosecha-modal-overlay" @click.self="close">
+  <Teleport to="body">
+  <div v-modal class="modal-overlay cosecha-modal-overlay" @click.self="close">
     <div class="modal-card cosecha-delete-modal">
       <div class="cosecha-delete-icon">
         <i class="ti ti-trash"></i>
@@ -32,6 +33,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

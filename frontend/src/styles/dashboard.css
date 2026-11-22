@@ -24,7 +24,7 @@
 
 .dashboard-page {
   padding-bottom: 28px;
-  animation: fadeIn 0.25s ease both;
+  animation: fadeIn 0.25s ease backwards;
 }
 
 .dashboard-date {

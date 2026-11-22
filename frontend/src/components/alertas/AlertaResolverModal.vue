@@ -1,5 +1,6 @@
 <template>
-  <div class="modal-overlay alerta-modal-overlay" @click.self="$emit('close')">
+  <Teleport to="body">
+  <div v-modal class="modal-overlay alerta-modal-overlay" @click.self="$emit('close')">
     <div class="modal alerta-atender-modal">
       <!-- =====================================================
            CABECERA
@@ -232,6 +233,7 @@
       </div>
     </div>
   </div>
+  </Teleport>
 </template>
 
 <script setup>

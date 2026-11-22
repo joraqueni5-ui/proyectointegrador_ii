@@ -217,7 +217,7 @@
 
 /* MODALES */
 .inspeccion-modal-overlay {
-  z-index: 3000;
+  z-index: var(--z-overlay);
 }
 
 .inspeccion-modal-subtitle {

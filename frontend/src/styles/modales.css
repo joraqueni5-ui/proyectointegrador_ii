@@ -1,0 +1,58 @@
+/* Modales y formularios (bloque A): bloqueo de scroll, rejillas de 2 columnas y ayudas cortas. */
+
+/* El área que se desplaza es .main-content; con un modal abierto no se mueve el fondo. */
+html.modal-abierto .main-content {
+  overflow: hidden;
+}
+
+/* Formularios en modales: 2 columnas de al menos 240 px; en menos de 640 px, 1 columna. */
+.modal-card :is(.inventario-form-grid, .cosecha-form-grid, .cotizacion-form-grid, .cultivo-form-grid, .enfermedad-form-grid, .inspeccion-form-grid, .user-form-grid, .venta-form-grid),
+.inventario-modal :is(.inventario-form-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+/* Campos "anchos": ocupan toda la fila (antes span 2 o 3 sobre 3 columnas). */
+.modal-card :is(.inventario-form-grid, .cosecha-form-grid, .cotizacion-form-grid, .cultivo-form-grid, .enfermedad-form-grid, .inspeccion-form-grid, .user-form-grid, .venta-form-grid) > :is(.span-2, .span-3, .inventario-span-2, .form-group.span-2, .form-group.span-3),
+.inventario-modal .inventario-form-grid > .inventario-span-2 {
+  grid-column: 1 / -1;
+}
+
+/* Todo campo ocupa su celda completa y no se estrecha más de 200 px. */
+.modal-card :is(.inventario-form-grid, .cosecha-form-grid, .cotizacion-form-grid, .cultivo-form-grid, .enfermedad-form-grid, .inspeccion-form-grid, .user-form-grid, .venta-form-grid) > * {
+  min-width: 200px;
+}
+
+@media (max-width: 639px) {
+  .modal-card :is(.inventario-form-grid, .cosecha-form-grid, .cotizacion-form-grid, .cultivo-form-grid, .enfermedad-form-grid, .inspeccion-form-grid, .user-form-grid, .venta-form-grid),
+  .inventario-modal :is(.inventario-form-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modal-overlay,
+  .inventario-modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal-card {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
+}
+
+/* Textos de ayuda: como máximo 2 líneas. */
+.modal-card :is(.field-help, .form-help, .inventario-help, .form-hint, .venta-help, .cotizacion-help, .productos-field-help),
+.inventario-modal :is(.field-help, .inventario-help) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.35;
+}
+
+/* Modal tapado por otro (no debería ocurrir): se oculta hasta que se cierre el de arriba. */
+.modal-bajo {
+  visibility: hidden;
+}

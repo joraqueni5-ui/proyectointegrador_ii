@@ -49,6 +49,12 @@
   --borde: #dce6ed;
   --borde-fuerte: #cbd5e1;
   --fuente-codigo-bg: #f4f7f9;
+  /* Capas: todo modal, panel o aviso queda por encima de la barra superior (50) y del menú (60–90). */
+  --z-overlay: 2000;
+  --z-confirm: 2100;
+  --z-alerta: 2200;
+  --z-toast: 3000;
+
   --menu-w: 88px;
   --barra-superior-h: 72px;
   --barra-inferior-h: 72px;
