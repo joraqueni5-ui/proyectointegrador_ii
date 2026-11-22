@@ -55,6 +55,7 @@
 | Parcelas | nombre | opcional | **obligatorio en parcelas nuevas** (3–150 caracteres); las existentes sin nombre se siguen viendo y editando | ParcelasResumenTest |
 | Parcelas | código | escrito a mano | sugerido automáticamente al elegir el productor (`GET /api/parcelas/siguiente-codigo`, p. ej. CHI-HYC-03), editable y único | ParcelasResumenTest |
 | Reportes fitosanitarios / Desempeño del modelo | permisos | cualquiera de varios | exigen `ver_reportes` **y** `ver_diagnosticos` | PermisosReportesTest |
+| Parcelas | nombre | opcional | **no se repite dentro del mismo productor** (sin importar mayúsculas, tildes ni espacios de más); al editar solo se valida si el nombre cambió | NombreParcelaUnicoTest |
 
 Registros actuales que NO cumplen las reglas nuevas (no se modifican):
 - Parcela id 2 (P-SUR-02): latitud 0,0000008 y longitud -0,0000004 (fuera de Bolivia).
@@ -74,3 +75,6 @@ Antes no existía ninguna validación de "no vender producto vencido" porque la 
   registrada en la observación de la venta.
 - Al registrar un **ajuste de salida por vencimiento**, el formulario pide la fecha de vencimiento del siguiente lote
   (opcional): reemplaza la guardada, o la deja en `null`.
+- Parcelas con el mismo nombre dentro del mismo productor (no se modifican; se pueden seguir editando sin cambiar el nombre):
+  - Eulogia Condori Apaza: «Aynuqa Qullpa» en ANC-01 (id 31) y ANC-02 (id 43).
+  - Basilio Huanca Mamani: «Pampa Jawira» en CAR-01 (id 32) y CAR-02 (id 44).

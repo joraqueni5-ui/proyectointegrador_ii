@@ -7,6 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreParcelaRequest extends FormRequest
 {
+    use ValidaNombreParcelaUnico;
     use ValidaSuperficieParcela;
 
     public function authorize(): bool
@@ -178,6 +179,7 @@ class StoreParcelaRequest extends FormRequest
     public function withValidator(\Illuminate\Validation\Validator $validator): void
     {
         $validator->after(function ($validator) {
+            $this->validarNombreUnicoPorProductor($validator, null);
             $this->validarSuperficieContraTotal($validator, null);
         });
     }

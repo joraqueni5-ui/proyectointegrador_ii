@@ -169,7 +169,15 @@ class UserController extends Controller
             'No tienes permiso para listar técnicos.'
         );
 
+        // Visitas de la semana actual (lunes a domingo, zona horaria de la aplicación: America/La_Paz),
+        // contadas en la misma consulta con withCount (sin N+1). No se cuentan las no realizadas.
+        $lunes = now()->startOfWeek(\Carbon\Carbon::MONDAY)->toDateString();
+        $domingo = now()->endOfWeek(\Carbon\Carbon::SUNDAY)->toDateString();
+
         $tecnicos = User::with('rol:id,nombre')
+            ->withCount(['inspecciones as visitas_semana' => fn ($q) => $q
+                ->whereBetween('fecha_visita', [$lunes, $domingo])
+                ->where('estado', '!=', 'No_realizada')])
             ->where('activo', true)
             ->whereHas('rol', function ($query) {
                 $query->whereIn('nombre', [
@@ -189,6 +197,7 @@ class UserController extends Controller
                 'materno' => $user->materno,
                 'email' => $user->email,
                 'cargo' => $user->cargo,
+                'visitas_semana' => (int) $user->visitas_semana,
                 'activo' => (bool) $user->activo,
                 'rol' => [
                     'id' => $user->rol?->id,

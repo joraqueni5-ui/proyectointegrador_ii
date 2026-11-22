@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 
 class UpdateParcelaRequest extends FormRequest
 {
+    use ValidaNombreParcelaUnico;
     use ValidaSuperficieParcela;
 
     public function authorize(): bool
@@ -184,7 +185,10 @@ class UpdateParcelaRequest extends FormRequest
     public function withValidator(\Illuminate\Validation\Validator $validator): void
     {
         $validator->after(function ($validator) {
-            $this->validarSuperficieContraTotal($validator, $this->route('parcela') instanceof \App\Models\Parcela ? $this->route('parcela') : \App\Models\Parcela::find($this->route('parcela')));
+            $actual = $this->route('parcela') instanceof \App\Models\Parcela ? $this->route('parcela') : \App\Models\Parcela::find($this->route('parcela'));
+
+            $this->validarNombreUnicoPorProductor($validator, $actual);
+            $this->validarSuperficieContraTotal($validator, $actual);
         });
     }
 }
