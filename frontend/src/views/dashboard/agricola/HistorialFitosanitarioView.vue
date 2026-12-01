@@ -122,7 +122,7 @@
 
           <BaseSelect
             v-model="selectedCampania"
-            aria-label="selectedCampania"
+            aria-label="Campaña"
             :opciones="[
               { valor: 'todas', etiqueta: 'Todas las campañas' },
               { valor: 'primera', etiqueta: 'Primera campaña' },

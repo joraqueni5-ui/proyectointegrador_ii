@@ -145,7 +145,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 import { useRouter } from 'vue-router';
 
 import '@/styles/diagnosticos.css';
@@ -173,6 +174,7 @@ const inspecciones = ref([]);
 const enfermedades = ref([]);
 
 const loading = ref(true);
+provide(CATALOGOS_CARGANDO, loading);
 const saving = ref(false);
 const pageError = ref('');
 // Motivo por el que la CNN rechazó la última foto (mensaje + consejo + código).

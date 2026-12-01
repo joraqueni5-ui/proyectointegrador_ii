@@ -63,15 +63,16 @@
                 </div>
 
                 <div class="form-group">
-                  <label>Fecha emisión</label>
-                  <input v-model="form.fecha_emision" type="date" />
+                  <BaseDate
+                    v-model="form.fecha_emision"
+                    etiqueta="Fecha emisión"
+                  />
                 </div>
 
                 <div class="form-group">
-                  <label>Fecha vencimiento</label>
-                  <input
+                  <BaseDate
                     v-model="form.fecha_vencimiento"
-                    type="date"
+                    etiqueta="Fecha vencimiento"
                     :disabled="form.metodo_pago !== 'Credito'"
                   />
 
@@ -289,6 +290,8 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionProducto, opcionProductor } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, onMounted } from 'vue';
@@ -501,6 +504,11 @@ function subtotalLinea(detalle) {
 
 function validarCotizacion() {
   formError.value = '';
+
+  if (errorDeFechas()) {
+    formError.value = errorDeFechas();
+    return false;
+  }
 
   if (!form.id_productor) {
     formError.value = 'Debe seleccionar un productor.';

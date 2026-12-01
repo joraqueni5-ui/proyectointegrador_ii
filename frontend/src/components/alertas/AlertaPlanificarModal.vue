@@ -97,16 +97,10 @@
         ================================================== -->
 
         <div class="form-group">
-          <label for="proximaRevision">
-            Próxima revisión
-
-            <span class="required"> * </span>
-          </label>
-
-          <input
-            id="proximaRevision"
+          <BaseDateTime
             v-model="form.proxima_revision"
-            type="datetime-local"
+            etiqueta="Próxima revisión"
+            obligatorio
             :min="fechaMinima"
             :disabled="saving"
           />
@@ -180,6 +174,8 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDateTime from '@/components/ui/BaseDateTime.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionTecnico } from '@/utils/opcionesSelect';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
@@ -314,6 +310,11 @@ function resetFormulario() {
 
 function guardar() {
   localError.value = '';
+
+  if (errorDeFechas()) {
+    localError.value = errorDeFechas();
+    return;
+  }
 
   /* RESPONSABLE */
 

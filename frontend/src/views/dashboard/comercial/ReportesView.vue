@@ -116,7 +116,9 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { errorDeFechas } from '@/utils/fechaCampo';
+import { computed, onMounted, ref, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
 import reporteService from '@/services/modules/reporteService';
 import productoService from '@/services/modules/productoService';
@@ -135,6 +137,8 @@ import '@/styles/reportes.css';
 import { normalizeList } from '@/utils/datos';
 import { descargarBlob } from '@/services/api';
 
+const cargandoCatalogos = ref(true);
+provide(CATALOGOS_CARGANDO, cargandoCatalogos);
 const loading = ref(false);
 const exporting = ref(false);
 
@@ -155,6 +159,7 @@ onMounted(async () => {
     cargarAlmacenes(),
     cargarProductores(),
   ]);
+  cargandoCatalogos.value = false;
 });
 
 function defaultFiltros() {
@@ -336,6 +341,11 @@ function filtrosLimpios() {
 ============================== */
 
 async function generarReporte() {
+  if (errorDeFechas()) {
+    error.value = errorDeFechas();
+    return;
+  }
+
   loading.value = true;
   error.value = '';
   successMessage.value = '';
@@ -364,6 +374,11 @@ async function generarReporte() {
 ============================== */
 
 async function exportarExcel() {
+  if (errorDeFechas()) {
+    error.value = errorDeFechas();
+    return;
+  }
+
   exporting.value = true;
   error.value = '';
   successMessage.value = '';
@@ -391,6 +406,11 @@ async function exportarExcel() {
 }
 
 async function exportarPdf() {
+  if (errorDeFechas()) {
+    error.value = errorDeFechas();
+    return;
+  }
+
   exporting.value = true;
   error.value = '';
   successMessage.value = '';

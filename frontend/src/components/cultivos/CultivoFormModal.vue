@@ -45,20 +45,19 @@
             </div>
 
             <div class="form-group">
-              <label>Fecha de siembra *</label>
-              <input
+              <BaseDate
                 v-model="form.fecha_siembra"
-                type="date"
+                etiqueta="Fecha de siembra"
+                obligatorio
                 :max="hoy"
               />
               <small class="field-help">No puede ser futura.</small>
             </div>
 
             <div class="form-group">
-              <label>Fecha estimada de cosecha</label>
-              <input
+              <BaseDate
                 v-model="form.fecha_estimada_cosecha"
-                type="date"
+                etiqueta="Fecha estimada de cosecha"
                 :min="form.fecha_siembra || ''"
               />
             </div>
@@ -137,6 +136,8 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionEtapa, opcionParcela } from '@/utils/opcionesSelect';
 import { reactive, ref, computed, watch } from 'vue';
@@ -220,6 +221,10 @@ function resetForm() {
 
 function submit() {
   localError.value = '';
+
+  if (errorDeFechas()) {
+    return showError(errorDeFechas());
+  }
 
   if (!form.id_parcela) {
     return showError('Debe seleccionar una parcela.');

@@ -74,13 +74,18 @@
             </div>
 
             <div class="form-group">
-              <label>Fecha de visita *</label>
-              <input v-model="form.fecha_visita" type="date" />
+              <BaseDate
+                v-model="form.fecha_visita"
+                etiqueta="Fecha de visita"
+                obligatorio
+              />
             </div>
 
             <div class="form-group">
-              <label>Hora de visita</label>
-              <input v-model="form.hora_visita" type="time" />
+              <BaseTime
+                v-model="form.hora_visita"
+                etiqueta="Hora de visita"
+              />
             </div>
 
             <div class="form-group">
@@ -201,6 +206,9 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseTime from '@/components/ui/BaseTime.vue';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionCultivo, opcionEtapa, opcionParcela, opcionTecnico } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, watch } from 'vue';
@@ -412,6 +420,10 @@ function onParcelaChange() {
 
 function submit() {
   localError.value = '';
+
+  if (errorDeFechas()) {
+    return showError(errorDeFechas());
+  }
 
  if (!form.id_usuario) {
   return showError('Debe seleccionar el técnico asignado.');

@@ -53,8 +53,12 @@
             </div>
 
             <div class="form-group">
-              <label>Fecha de cosecha *</label>
-              <input v-model="form.fecha_cosecha" type="date" :max="hoy" />
+              <BaseDate
+                v-model="form.fecha_cosecha"
+                etiqueta="Fecha de cosecha"
+                obligatorio
+                :max="hoy"
+              />
             </div>
 
             <div class="form-group">
@@ -181,6 +185,8 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionCultivo, opcionParcela } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, watch } from 'vue';
@@ -360,6 +366,10 @@ function calcularIngreso() {
 
 function submit() {
   localError.value = '';
+
+  if (errorDeFechas()) {
+    return showError(errorDeFechas());
+  }
 
   if (!form.id_parcela) {
     return showError('Debe seleccionar una parcela.');

@@ -30,7 +30,7 @@
 
       <FormSection titulo="Contacto y datos personales" :columnas="2">
         <BaseInput v-model="form.telefono" etiqueta="Teléfono" inputmode="numeric" maxlength="8" placeholder="71234567" ayuda="8 dígitos, sin espacios." :error="mensaje('telefono')" :mostrar-errores="intento" @blur="validarCampo('telefono')" />
-        <BaseInput v-model="form.fecha_nacimiento" type="date" etiqueta="Fecha de nacimiento" :min="'1900-01-01'" :max="maxNacimiento" ayuda="Debe ser mayor de 18 años." :error="mensaje('fecha_nacimiento')" :mostrar-errores="intento" @blur="validarCampo('fecha_nacimiento')" />
+        <BaseDate v-model="form.fecha_nacimiento" etiqueta="Fecha de nacimiento" min="1900-01-01" :max="maxNacimiento" ayuda="Debe ser mayor de 18 años." :error="mensaje('fecha_nacimiento')" :mostrar-errores="intento" @blur="validarCampo('fecha_nacimiento')" />
         <div class="pf-ancho">
           <BaseRadioCards v-model="form.sexo" etiqueta="Sexo" :opciones="SEXOS" :columnas="3" />
         </div>
@@ -66,6 +66,8 @@ import { computed, reactive, ref, watch } from 'vue';
 import FormDrawer from '@/components/ui/FormDrawer.vue';
 import FormSection from '@/components/ui/FormSection.vue';
 import BaseInput from '@/components/ui/BaseInput.vue';
+import BaseDate from '@/components/ui/BaseDate.vue';
+import { errorDeFechas } from '@/utils/fechaCampo';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import BaseRadioCards from '@/components/ui/BaseRadioCards.vue';
 import { alfanumerico, ciDigitos, digitosExactos, fechaNacimientoAdulta, longitud, numeroEntre, requerido, soloLetras, unoDe, useValidacion } from '@/utils/validaciones';
@@ -205,6 +207,8 @@ function validarPaso(actual) {
   let ok = true;
 
   for (const c of campos) ok = validarCampo(c) && ok;
+
+  if (actual === 1 && errorDeFechas()) ok = false; // fecha a medio escribir: el campo muestra el motivo
 
   if (ok) intento.value = false;
 

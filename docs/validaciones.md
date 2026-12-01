@@ -56,10 +56,15 @@
 | Parcelas | código | escrito a mano | sugerido automáticamente al elegir el productor (`GET /api/parcelas/siguiente-codigo`, p. ej. CHI-HYC-03), editable y único | ParcelasResumenTest |
 | Reportes fitosanitarios / Desempeño del modelo | permisos | cualquiera de varios | exigen `ver_reportes` **y** `ver_diagnosticos` | PermisosReportesTest |
 | Parcelas | nombre | opcional | **no se repite dentro del mismo productor** (sin importar mayúsculas, tildes ni espacios de más); al editar solo se valida si el nombre cambió | NombreParcelaUnicoTest |
+| Todos los formularios y filtros | fechas | selector nativo del navegador (formato según el equipo) | campo dd/mm/aaaa con calendario: rechaza fechas inexistentes o incompletas y fuera del mínimo/máximo, con mensaje bajo el campo; no deja guardar ni generar reportes mientras haya error, y en los filtros automáticos una fecha incompleta no filtra (el backend sigue validando igual) | Navegador (Edge) |
+| Inspecciones y alertas | horas | selector nativo | campo HH:MM de 24 horas con atajos 08:00, 12:00 y 15:00; si se pide fecha y hora, avisa cuál falta | Navegador (Edge) |
 
 Registros actuales que NO cumplen las reglas nuevas (no se modifican):
 - Parcela id 2 (P-SUR-02): latitud 0,0000008 y longitud -0,0000004 (fuera de Bolivia).
 - Productor id 4 (Humberto Yucra Colque): declara 1,20 ha y sus parcelas suman 2,70 ha.
+- Parcelas con el mismo nombre dentro del mismo productor (no se modifican; se pueden seguir editando sin cambiar el nombre):
+  - Eulogia Condori Apaza: «Aynuqa Qullpa» en ANC-01 (id 31) y ANC-02 (id 43).
+  - Basilio Huanca Mamani: «Pampa Jawira» en CAR-01 (id 32) y CAR-02 (id 44).
 
 ## Decisión: stock vencido (se implementa en la etapa B8, inventario)
 
@@ -75,6 +80,3 @@ Antes no existía ninguna validación de "no vender producto vencido" porque la 
   registrada en la observación de la venta.
 - Al registrar un **ajuste de salida por vencimiento**, el formulario pide la fecha de vencimiento del siguiente lote
   (opcional): reemplaza la guardada, o la deja en `null`.
-- Parcelas con el mismo nombre dentro del mismo productor (no se modifican; se pueden seguir editando sin cambiar el nombre):
-  - Eulogia Condori Apaza: «Aynuqa Qullpa» en ANC-01 (id 31) y ANC-02 (id 43).
-  - Basilio Huanca Mamani: «Pampa Jawira» en CAR-01 (id 32) y CAR-02 (id 44).

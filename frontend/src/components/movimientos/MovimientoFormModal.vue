@@ -48,7 +48,8 @@
               etiqueta="Producto"
               obligatorio
               placeholder="Busca por nombre o código"
-              :opciones="productosActivos.map((p) => opcionProducto(p))"
+              :opciones="opcionesProducto"
+              :pie="almacenElegido ? '' : 'Elige un almacén para ver cuánto hay de cada producto.'"
             />
           </div>
 
@@ -83,10 +84,9 @@
           </div>
 
           <div>
-            <label>Fecha</label>
-            <input
+            <BaseDate
               v-model="form.fecha_movimiento"
-              type="date"
+              etiqueta="Fecha"
               :max="today"
             />
           </div>
@@ -154,6 +154,8 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionAlmacen, opcionProducto } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, watch } from 'vue';
@@ -222,22 +224,29 @@ const productoSeleccionado = computed(() => {
   return props.productos.find((producto) => String(producto.id) === String(form.id_producto)) || null;
 });
 
-const stockDisponible = computed(() => {
-  const producto = productoSeleccionado.value;
+// Stock de un producto en un almacén; undefined si la lista de productos no trae inventarios.
+function stockEn(producto, idAlmacen) {
+  if (!Array.isArray(producto?.inventarios)) return undefined;
 
-  if (!producto || !form.id_almacen) {
-    return 0;
-  }
-
-  if (!Array.isArray(producto.inventarios)) {
-    return 0;
-  }
-
-  const inventario = producto.inventarios.find(
-    (item) => String(item.id_almacen) === String(form.id_almacen)
-  );
+  const inventario = producto.inventarios.find((item) => String(item.id_almacen) === String(idAlmacen));
 
   return Number(inventario?.stock_actual || 0);
+}
+
+const almacenElegido = computed(() => almacenesActivos.value.find((a) => String(a.id) === String(form.id_almacen)) || null);
+
+const opcionesProducto = computed(() => {
+  const almacen = almacenElegido.value;
+
+  return productosActivos.value.map((p) =>
+    almacen ? opcionProducto(p, { almacen: almacen.nombre_almacen, stock: stockEn(p, almacen.id) }) : opcionProducto(p)
+  );
+});
+
+const stockDisponible = computed(() => {
+  if (!productoSeleccionado.value || !form.id_almacen) return 0;
+
+  return stockEn(productoSeleccionado.value, form.id_almacen) || 0;
 });
 
 const cantidadMayorAlStock = computed(() => {
@@ -284,6 +293,10 @@ function setTipo(tipo) {
 
 function submit() {
   localError.value = '';
+
+  if (errorDeFechas()) {
+    return showError(errorDeFechas());
+  }
 
   if (!form.id_producto) {
     return showError('Debe seleccionar un producto.');

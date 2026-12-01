@@ -46,8 +46,10 @@
           </div>
 
           <div class="form-group">
-            <label>Fecha de reprogramación</label>
-            <input v-model="form.fecha_reprogramada" type="date" />
+            <BaseDate
+              v-model="form.fecha_reprogramada"
+              etiqueta="Fecha de reprogramación"
+            />
           </div>
 
           <div class="form-group span-2">
@@ -78,6 +80,8 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { reactive, ref, watch } from 'vue';
 
@@ -128,6 +132,11 @@ function close() {
 
 function confirm() {
   localError.value = '';
+
+  if (errorDeFechas()) {
+    localError.value = errorDeFechas();
+    return;
+  }
 
   if (form.estado === 'No_realizada' && !form.motivo_no_realizada.trim()) {
     localError.value = 'Debe registrar el motivo cuando la inspección no fue realizada.';

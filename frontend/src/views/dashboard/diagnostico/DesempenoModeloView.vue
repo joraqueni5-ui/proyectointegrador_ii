@@ -34,14 +34,22 @@
     <!-- Filtros -->
     <form class="card dm-filtros" novalidate @submit.prevent="aplicar">
       <div class="dm-campo">
-        <label for="dm-desde">Desde</label>
-        <input id="dm-desde" v-model="filtros.fecha_desde" type="date" :class="{ invalido: errores.fecha_desde }" />
+        <BaseDate
+          v-model="filtros.fecha_desde"
+          id="dm-desde"
+          etiqueta="Desde"
+          :class="{ 'tiene-error': errores.fecha_desde }"
+        />
         <small v-if="errores.fecha_desde" class="dm-error-campo">{{ errores.fecha_desde }}</small>
       </div>
 
       <div class="dm-campo">
-        <label for="dm-hasta">Hasta</label>
-        <input id="dm-hasta" v-model="filtros.fecha_hasta" type="date" :class="{ invalido: errores.fecha_hasta }" />
+        <BaseDate
+          v-model="filtros.fecha_hasta"
+          id="dm-hasta"
+          etiqueta="Hasta"
+          :class="{ 'tiene-error': errores.fecha_hasta }"
+        />
         <small v-if="errores.fecha_hasta" class="dm-error-campo">{{ errores.fecha_hasta }}</small>
       </div>
 
@@ -262,6 +270,8 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import diagnosticoService from '@/services/modules/diagnosticoService';
@@ -380,6 +390,8 @@ function limpiarErrores() {
 
 function validar() {
   limpiarErrores();
+
+  if (errorDeFechas()) return false; // el campo ya muestra el motivo
 
   const { fecha_desde: desde, fecha_hasta: hasta } = filtros;
 

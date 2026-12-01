@@ -125,13 +125,17 @@
 
       <div class="rf-grid">
         <div class="rf-field">
-          <label>Fecha inicio</label>
-          <input v-model="filtros.fecha_inicio" type="date" />
+          <BaseDate
+            v-model="filtros.fecha_inicio"
+            etiqueta="Fecha inicio"
+          />
         </div>
 
         <div class="rf-field">
-          <label>Fecha fin</label>
-          <input v-model="filtros.fecha_fin" type="date" />
+          <BaseDate
+            v-model="filtros.fecha_fin"
+            etiqueta="Fecha fin"
+          />
         </div>
 
         <div class="rf-field">
@@ -425,9 +429,12 @@
 </template>
 
 <script setup>
+import { errorDeFechas } from '@/utils/fechaCampo';
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionEnfermedad, opcionParcela, opcionProductor, opcionTecnico } from '@/utils/opcionesSelect';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
 import enfermedadService from '@/services/modules/enfermedadService';
 import parcelaService from '@/services/modules/parcelaService';
@@ -440,6 +447,8 @@ import '@/styles/reportes-fitosanitarios.css';
 import { normalizeList } from '@/utils/datos';
 import { descargarBlob } from '@/services/api';
 
+const cargandoCatalogos = ref(true);
+provide(CATALOGOS_CARGANDO, cargandoCatalogos);
 const loading = ref(false);
 const exporting = ref(false);
 const mostrarAvanzados = ref(false);
@@ -586,6 +595,8 @@ async function cargarCatalogos() {
     ]);
   } catch (err) {
     console.error(err);
+  } finally {
+    cargandoCatalogos.value = false;
   }
 }
 
@@ -640,6 +651,11 @@ function filtrosLimpios() {
 }
 
 async function generarReporte() {
+  if (errorDeFechas()) {
+    error.value = errorDeFechas();
+    return;
+  }
+
   loading.value = true;
   error.value = '';
   successMessage.value = '';
@@ -664,6 +680,11 @@ async function generarReporte() {
 }
 
 async function exportarExcel() {
+  if (errorDeFechas()) {
+    error.value = errorDeFechas();
+    return;
+  }
+
   exporting.value = true;
   error.value = '';
   successMessage.value = '';
@@ -691,6 +712,11 @@ async function exportarExcel() {
 }
 
 async function exportarPdf() {
+  if (errorDeFechas()) {
+    error.value = errorDeFechas();
+    return;
+  }
+
   exporting.value = true;
   error.value = '';
   successMessage.value = '';

@@ -1221,33 +1221,6 @@
    MODAL PLAN DE MANEJO
 ============================================================ */
 
-.alerta-atender-body select,
-
-.alerta-atender-body input[type="datetime-local"] {
-  width: 100%;
-  min-height: 42px;
-  padding: 0 11px;
-  border: 1px solid #d3dce7;
-  border-radius: 9px;
-  background: #fff;
-  color: #263341;
-  font: inherit;
-  font-size: 11px;
-  outline: none;
-  transition:
-    border-color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.alerta-atender-body select:focus,
-
-.alerta-atender-body input[type="datetime-local"]:focus {
-  border-color: #54a37a;
-  box-shadow:
-    0 0 0 3px
-    rgba(37, 139, 87, 0.09);
-}
-
 .alerta-atender-body .form-group {
   margin-bottom: 15px;
 }

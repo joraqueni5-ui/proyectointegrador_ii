@@ -49,7 +49,7 @@
   border-color: #bfdbfe;
 }
 
-.inventario-page button {
+:is(.inventario-page, .inventario-modal-backdrop) button:not(:where([class*='ui-'])) {
   border: 1px solid var(--gray300, #d1d5db);
   background: var(--white, #ffffff);
   color: var(--gray800, #1f2937);
@@ -58,11 +58,11 @@
   cursor: pointer;
 }
 
-.inventario-page button:hover {
+:is(.inventario-page, .inventario-modal-backdrop) button:not(:where([class*='ui-'])):hover {
   filter: brightness(0.98);
 }
 
-.inventario-page button:disabled {
+:is(.inventario-page, .inventario-modal-backdrop) button:not(:where([class*='ui-'])):disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -403,9 +403,12 @@
 
 /* Forms */
 
-.inventario-page input,
-.inventario-page select,
-.inventario-page textarea {
+/* Las ventanas de inventario van en <body> (fuera de .inventario-page), por eso las reglas de
+   campos y botones también apuntan al fondo del modal. */
+
+:is(.inventario-page, .inventario-modal-backdrop) input:not(:where([class*='ui-'])),
+:is(.inventario-page, .inventario-modal-backdrop) select:not(:where([class*='ui-'])),
+:is(.inventario-page, .inventario-modal-backdrop) textarea:not(:where([class*='ui-'])) {
   width: 100%;
   border: 1px solid var(--gray300, #d1d5db);
   border-radius: 11px;
@@ -415,14 +418,14 @@
   outline: none;
 }
 
-.inventario-page input:focus,
-.inventario-page select:focus,
-.inventario-page textarea:focus {
+:is(.inventario-page, .inventario-modal-backdrop) input:not(:where([class*='ui-'])):focus,
+:is(.inventario-page, .inventario-modal-backdrop) select:not(:where([class*='ui-'])):focus,
+:is(.inventario-page, .inventario-modal-backdrop) textarea:not(:where([class*='ui-'])):focus {
   border-color: #93c5fd;
   box-shadow: 0 0 0 3px rgba(147, 197, 253, 0.25);
 }
 
-.inventario-page label {
+:is(.inventario-page, .inventario-modal-backdrop) label:not(:where([class*='ui-'])) {
   display: block;
   margin-bottom: 6px;
   font-size: 13px;
@@ -506,7 +509,8 @@
 
 /* Dark mode support */
 
-.dark .inventario-page {
+.dark .inventario-page,
+.dark .inventario-modal-backdrop {
   color: #e5e7eb;
 }
 
@@ -524,10 +528,10 @@
   border-color: rgba(255, 255, 255, 0.06);
 }
 
-.dark .inventario-page input,
-.dark .inventario-page select,
-.dark .inventario-page textarea,
-.dark .inventario-page button {
+.dark :is(.inventario-page, .inventario-modal-backdrop) input:not(:where([class*='ui-'])),
+.dark :is(.inventario-page, .inventario-modal-backdrop) select:not(:where([class*='ui-'])),
+.dark :is(.inventario-page, .inventario-modal-backdrop) textarea:not(:where([class*='ui-'])),
+.dark :is(.inventario-page, .inventario-modal-backdrop) button:not(:where([class*='ui-'])) {
   background: #0f172a;
   border-color: rgba(255, 255, 255, 0.1);
   color: #e5e7eb;

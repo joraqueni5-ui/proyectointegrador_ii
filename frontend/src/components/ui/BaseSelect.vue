@@ -5,7 +5,7 @@
     </label>
 
     <!-- Cargando: esqueleto -->
-    <div v-if="cargando" class="ui-sel__esqueleto" role="status" aria-label="Cargando opciones"></div>
+    <div v-if="enCarga" class="ui-sel__esqueleto" role="status" aria-label="Cargando opciones"></div>
 
     <div v-else class="ui-sel__caja" @mousedown="alPulsarCaja">
       <input
@@ -46,7 +46,7 @@
 
     <!-- Lista: va en <body> para no quedar cortada por un modal o panel con scroll -->
     <Teleport to="body">
-      <div v-if="abierto && !cargando" ref="lista" class="ui-sel__panel" :style="estiloPanel" @mousedown.prevent>
+      <div v-if="abierto && !enCarga" ref="lista" class="ui-sel__panel" :style="estiloPanel" @mousedown.prevent>
         <div v-if="buscarActivo" class="ui-sel__buscador">
           <i class="ti ti-search" aria-hidden="true"></i>
           <span>{{ consulta ? `Buscando «${consulta}»` : textoBuscar }}</span>
@@ -94,7 +94,8 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
 // Lista desplegable con buscador (reemplaza al <select> nativo en todo el sistema).
 //  opciones: [{ valor, etiqueta, detalle?, detalleTono?: 'normal'|'ambar', cursiva?, chip?, grupo?, deshabilitada? }]
@@ -143,6 +144,8 @@ const tocado = ref(false);
 const estiloPanel = ref({});
 
 const inactivo = computed(() => props.disabled);
+const catalogosCargando = inject(CATALOGOS_CARGANDO, null);
+const enCarga = computed(() => props.cargando || (!props.opciones.length && Boolean(catalogosCargando?.value)));
 
 const opcionesVisibles = computed(() =>
   props.vacio ? [{ valor: props.valorVacio, etiqueta: props.vacio, esVacio: true }, ...props.opciones] : props.opciones
@@ -192,11 +195,13 @@ function posicionar() {
   const abajo = window.innerHeight - r.bottom - 8;
   const arriba = r.top - 8;
   const subir = abajo < Math.min(alto, 260) && arriba > abajo;
-  const ancho = Math.max(r.width, props.variante === 'filtro' ? 280 : r.width);
+  // En celular la lista usa casi todo el ancho para que el subtítulo (stock, productor…) se lea entero.
+  const angosta = window.innerWidth < 640;
+  const ancho = Math.min(angosta ? window.innerWidth - 24 : Math.max(r.width, props.variante === 'filtro' ? 280 : 0), window.innerWidth - 16);
 
   estiloPanel.value = {
     left: `${Math.max(8, Math.min(r.left, window.innerWidth - ancho - 8))}px`,
-    width: `${Math.min(ancho, window.innerWidth - 16)}px`,
+    width: `${ancho}px`,
     maxHeight: `${Math.max(180, subir ? arriba : abajo)}px`,
     ...(subir ? { bottom: `${window.innerHeight - r.top + 4}px` } : { top: `${r.bottom + 4}px` }),
   };
@@ -217,7 +222,7 @@ function clicFuera(e) {
 }
 
 function abrir() {
-  if (inactivo.value || abierto.value || props.cargando) return;
+  if (inactivo.value || abierto.value || enCarga.value) return;
 
   abierto.value = true;
   consulta.value = '';
@@ -598,5 +603,11 @@ onBeforeUnmount(() => escuchar(false));
 
 .ui-sel__pie-ayuda {
   font-style: italic;
+}
+
+@media (max-width: 639px) {
+  .ui-sel__texto small {
+    white-space: normal;
+  }
 }
 </style>

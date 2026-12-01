@@ -22,7 +22,7 @@
 
         <BaseSelect
           v-model="perPage"
-          aria-label="perPage"
+          aria-label="Filas por página"
           :opciones="[
             { valor: 10, etiqueta: '10 por página' },
             { valor: 25, etiqueta: '25 por página' },

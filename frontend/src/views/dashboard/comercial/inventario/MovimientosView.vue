@@ -116,7 +116,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
 import '@/styles/inventario.css';
 
@@ -138,6 +139,7 @@ const productos = ref([]);
 const almacenes = ref([]);
 
 const loading = ref(true);
+provide(CATALOGOS_CARGANDO, loading);
 const saving = ref(false);
 
 const pageError = ref('');

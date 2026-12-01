@@ -140,6 +140,7 @@
                   placeholder="Busca el producto del inventario"
                   :opciones="productosDisponibles.map((p) => opcionProducto(p))"
                   :disabled="editando"
+                  motivo-deshabilitado="El producto no se cambia al editar la asociación."
                 />
 
                 <small class="enfermedad-productos-help">
@@ -241,7 +242,8 @@
 <script setup>
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionProducto } from '@/utils/opcionesSelect';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onMounted, reactive, ref, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
 import productoService from '@/services/modules/productoService';
 import productoRecomendadoService from '@/services/modules/productoRecomendadoService';
@@ -257,6 +259,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'updated']);
 
 const loading = ref(true);
+provide(CATALOGOS_CARGANDO, loading);
 const saving = ref(false);
 
 const error = ref('');

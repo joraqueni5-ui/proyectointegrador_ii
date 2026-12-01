@@ -134,7 +134,8 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
 import ventaService from '@/services/modules/ventaService';
 import productoService from '@/services/modules/productoService';
@@ -155,6 +156,7 @@ import { normalizeList, paginacionDe } from '@/utils/datos';
 import PaginacionTabla from '@/components/ui/PaginacionTabla.vue';
 
 const loading = ref(true);
+provide(CATALOGOS_CARGANDO, loading);
 const saving = ref(false);
 
 const pageError = ref('');

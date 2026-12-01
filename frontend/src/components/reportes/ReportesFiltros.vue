@@ -15,20 +15,18 @@
 
     <div class="reportes-filtros-grid">
       <div v-if="usaFechas" class="form-group">
-        <label>Fecha inicio</label>
-        <input
-          :value="filtros.fecha_inicio"
-          type="date"
-          @input="updateField('fecha_inicio', $event.target.value)"
+        <BaseDate
+          :model-value="filtros.fecha_inicio"
+          @update:model-value="(v) => updateField('fecha_inicio', v)"
+          etiqueta="Fecha inicio"
         />
       </div>
 
       <div v-if="usaFechas" class="form-group">
-        <label>Fecha fin</label>
-        <input
-          :value="filtros.fecha_fin"
-          type="date"
-          @input="updateField('fecha_fin', $event.target.value)"
+        <BaseDate
+          :model-value="filtros.fecha_fin"
+          @update:model-value="(v) => updateField('fecha_fin', v)"
+          etiqueta="Fecha fin"
         />
       </div>
 
@@ -193,6 +191,7 @@
 </template>
 
 <script setup>
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { comoTexto, opcionAlmacen, opcionProducto, opcionProductor } from '@/utils/opcionesSelect';
 const props = defineProps({

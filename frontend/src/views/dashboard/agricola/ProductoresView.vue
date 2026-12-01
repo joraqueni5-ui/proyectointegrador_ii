@@ -101,7 +101,8 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 import { useRoute } from 'vue-router';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
@@ -129,6 +130,7 @@ const puedeGestionar = computed(() => tienePermiso(usuarioGuardado(), 'gestionar
 const productores = ref([]);
 const comunidades = ref([]);
 const cargando = ref(true);
+provide(CATALOGOS_CARGANDO, cargando);
 const errorPagina = ref('');
 const busqueda = ref(String(route.query.buscar || ''));
 const filtro = ref('todos');

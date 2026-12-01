@@ -87,12 +87,20 @@
 
       <label class="insp-campo">
         <span>Desde</span>
-        <input v-model="filtroFechaDesde" type="date" :max="filtroFechaHasta || undefined" />
+        <BaseDate
+          v-model="filtroFechaDesde"
+          aria-label="Desde"
+          :max="filtroFechaHasta || ''"
+        />
       </label>
 
       <label class="insp-campo">
         <span>Hasta</span>
-        <input v-model="filtroFechaHasta" type="date" :min="filtroFechaDesde || undefined" />
+        <BaseDate
+          v-model="filtroFechaHasta"
+          aria-label="Hasta"
+          :min="filtroFechaDesde || ''"
+        />
       </label>
 
       <button v-if="hayFiltros" class="btn btn-s insp-limpiar" type="button" @click="limpiarFiltros">
@@ -179,9 +187,11 @@
 </template>
 
 <script setup>
+import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { opcionParcela } from '@/utils/opcionesSelect';
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, provide } from 'vue';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
 import inspeccionService from '@/services/modules/inspeccionService';
 import parcelaService from '@/services/modules/parcelaService';
@@ -208,6 +218,7 @@ const tecnicos = ref([]);
 const resumen = ref({ total: 0, por_estado: {}, atrasadas: 0 });
 
 const loading = ref(true);
+provide(CATALOGOS_CARGANDO, loading);
 const saving = ref(false);
 
 const pageError = ref('');
