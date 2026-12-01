@@ -19,78 +19,64 @@
     <div class="alertas-filtros-body">
       <!-- NIVEL DE RIESGO -->
       <div class="alertas-filter-group">
-        <label for="nivelRiesgo"> Nivel de riesgo </label>
-
-        <select
-          id="nivelRiesgo"
-          :value="nivel"
+        <BaseSelect
+          :model-value="nivel"
+          etiqueta="Nivel de riesgo"
+          :opciones="[
+            { valor: 'Critico', etiqueta: 'Crítico' },
+            { valor: 'Alto', etiqueta: 'Alto' },
+            { valor: 'Medio', etiqueta: 'Medio' },
+            { valor: 'Bajo', etiqueta: 'Bajo' },
+          ]"
+          vacio="Todos"
+          :valor-vacio="''"
+          variante="filtro"
           :disabled="loading"
-          @change="$emit('update:nivel', $event.target.value)"
-        >
-          <option value="">Todos</option>
-
-          <option value="Critico">Crítico</option>
-
-          <option value="Alto">Alto</option>
-
-          <option value="Medio">Medio</option>
-
-          <option value="Bajo">Bajo</option>
-        </select>
+          @update:model-value="(v) => $emit('update:nivel', v)"
+        />
       </div>
 
       <!-- ESTADO GENERAL -->
       <div class="alertas-filter-group">
-        <label for="estadoGeneral"> Estado general </label>
-
-        <select
-          id="estadoGeneral"
-          :value="estado"
+        <BaseSelect
+          :model-value="estado"
+          etiqueta="Estado general"
+          :opciones="[
+            { valor: 'Activa', etiqueta: 'Activa' },
+            { valor: 'Atendida', etiqueta: 'Atendida' },
+            { valor: 'Ignorada', etiqueta: 'Ignorada' },
+            { valor: 'Vencida', etiqueta: 'Vencida' },
+          ]"
+          vacio="Todos"
+          :valor-vacio="''"
+          variante="filtro"
           :disabled="loading"
-          @change="$emit('update:estado', $event.target.value)"
-        >
-          <option value="">Todos</option>
-
-          <option value="Activa">Activa</option>
-
-          <option value="Atendida">Atendida</option>
-
-          <option value="Ignorada">Ignorada</option>
-
-          <option value="Vencida">Vencida</option>
-        </select>
+          @update:model-value="(v) => $emit('update:estado', v)"
+        />
       </div>
 
       <!-- ESTADO DE SEGUIMIENTO -->
       <div class="alertas-filter-group">
-        <label for="estadoSeguimiento"> Estado de seguimiento </label>
-
-        <select
-          id="estadoSeguimiento"
-          :value="estadoSeguimiento"
+        <BaseSelect
+          :model-value="estadoSeguimiento"
+          etiqueta="Estado de seguimiento"
+          :opciones="[
+            { valor: 'Nueva', etiqueta: 'Nueva' },
+            { valor: 'En_revision', etiqueta: 'En revisión' },
+            { valor: 'Planificada', etiqueta: 'Planificada' },
+            { valor: 'En_tratamiento', etiqueta: 'En tratamiento' },
+            { valor: 'En_seguimiento', etiqueta: 'En seguimiento' },
+            { valor: 'Resuelta', etiqueta: 'Resuelta' },
+            { valor: 'Escalada', etiqueta: 'Escalada' },
+            { valor: 'Reincidente', etiqueta: 'Reincidente' },
+            { valor: 'Descartada', etiqueta: 'Descartada' },
+          ]"
+          vacio="Todos"
+          :valor-vacio="''"
+          variante="filtro"
           :disabled="loading"
-          @change="$emit('update:estadoSeguimiento', $event.target.value)"
-        >
-          <option value="">Todos</option>
-
-          <option value="Nueva">Nueva</option>
-
-          <option value="En_revision">En revisión</option>
-
-          <option value="Planificada">Planificada</option>
-
-          <option value="En_tratamiento">En tratamiento</option>
-
-          <option value="En_seguimiento">En seguimiento</option>
-
-          <option value="Resuelta">Resuelta</option>
-
-          <option value="Escalada">Escalada</option>
-
-          <option value="Reincidente">Reincidente</option>
-
-          <option value="Descartada">Descartada</option>
-        </select>
+          @update:model-value="(v) => $emit('update:estadoSeguimiento', v)"
+        />
       </div>
 
       <!-- SOLO MIS ALERTAS -->
@@ -126,6 +112,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 defineProps({
   nivel: {
     type: String,

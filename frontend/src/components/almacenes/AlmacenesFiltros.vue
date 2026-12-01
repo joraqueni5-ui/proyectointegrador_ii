@@ -8,24 +8,38 @@
     </div>
 
     <div class="inventario-filters almacenes-filters">
-      <select :value="estado" @change="$emit('update:estado', $event.target.value)">
-        <option value="">Todos los estados</option>
-        <option value="Activo">Activos</option>
-        <option value="Inactivo">Inactivos</option>
-      </select>
+      <BaseSelect
+        :model-value="estado"
+        aria-label="Estado"
+        :opciones="[
+          { valor: 'Activo', etiqueta: 'Activos' },
+          { valor: 'Inactivo', etiqueta: 'Inactivos' },
+        ]"
+        vacio="Todos los estados"
+        :valor-vacio="''"
+        variante="filtro"
+        @update:model-value="(v) => $emit('update:estado', v)"
+      />
 
-      <select :value="departamento" @change="$emit('update:departamento', $event.target.value)">
-        <option value="">Todos los departamentos</option>
-        <option value="La Paz">La Paz</option>
-        <option value="Cochabamba">Cochabamba</option>
-        <option value="Santa Cruz">Santa Cruz</option>
-        <option value="Oruro">Oruro</option>
-        <option value="Potosí">Potosí</option>
-        <option value="Chuquisaca">Chuquisaca</option>
-        <option value="Tarija">Tarija</option>
-        <option value="Beni">Beni</option>
-        <option value="Pando">Pando</option>
-      </select>
+      <BaseSelect
+        :model-value="departamento"
+        aria-label="Departamento"
+        :opciones="[
+          { valor: 'La Paz', etiqueta: 'La Paz' },
+          { valor: 'Cochabamba', etiqueta: 'Cochabamba' },
+          { valor: 'Santa Cruz', etiqueta: 'Santa Cruz' },
+          { valor: 'Oruro', etiqueta: 'Oruro' },
+          { valor: 'Potosí', etiqueta: 'Potosí' },
+          { valor: 'Chuquisaca', etiqueta: 'Chuquisaca' },
+          { valor: 'Tarija', etiqueta: 'Tarija' },
+          { valor: 'Beni', etiqueta: 'Beni' },
+          { valor: 'Pando', etiqueta: 'Pando' },
+        ]"
+        vacio="Todos los departamentos"
+        :valor-vacio="''"
+        variante="filtro"
+        @update:model-value="(v) => $emit('update:departamento', v)"
+      />
 
       <div class="almacenes-search">
         <i class="ti ti-search"></i>
@@ -51,6 +65,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 defineProps({
   search: {
     type: String,

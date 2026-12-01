@@ -43,31 +43,23 @@
 
         <div class="inventario-form-grid movimientos-form-grid">
           <div class="inventario-span-2">
-            <label>Producto *</label>
-            <select v-model="form.id_producto">
-              <option value="">Seleccione producto</option>
-              <option
-                v-for="producto in productosActivos"
-                :key="producto.id"
-                :value="producto.id"
-              >
-                {{ producto.nombre_producto }} — {{ producto.codigo_producto }}
-              </option>
-            </select>
+            <BaseSelect
+              v-model="form.id_producto"
+              etiqueta="Producto"
+              obligatorio
+              placeholder="Busca por nombre o código"
+              :opciones="productosActivos.map((p) => opcionProducto(p))"
+            />
           </div>
 
           <div>
-            <label>Almacén *</label>
-            <select v-model="form.id_almacen">
-              <option value="">Seleccione almacén</option>
-              <option
-                v-for="almacen in almacenesActivos"
-                :key="almacen.id"
-                :value="almacen.id"
-              >
-                {{ almacen.nombre_almacen }}
-              </option>
-            </select>
+            <BaseSelect
+              v-model="form.id_almacen"
+              etiqueta="Almacén"
+              obligatorio
+              placeholder="Selecciona el almacén"
+              :opciones="almacenesActivos.map(opcionAlmacen)"
+            />
           </div>
 
           <div>
@@ -82,16 +74,12 @@
           </div>
 
           <div>
-            <label>Motivo *</label>
-            <select v-model="form.motivo">
-              <option
-                v-for="motivo in motivosDisponibles"
-                :key="motivo"
-                :value="motivo"
-              >
-                {{ textoMotivo(motivo) }}
-              </option>
-            </select>
+            <BaseSelect
+              v-model="form.motivo"
+              etiqueta="Motivo"
+              obligatorio
+              :opciones="motivosDisponibles.map((m) => ({ valor: m, etiqueta: textoMotivo(m) }))"
+            />
           </div>
 
           <div>
@@ -166,6 +154,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionAlmacen, opcionProducto } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, watch } from 'vue';
 
 const props = defineProps({

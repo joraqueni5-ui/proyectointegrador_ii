@@ -135,43 +135,47 @@
         </div>
 
         <div class="rf-field">
-          <label>Parcela</label>
-          <select v-model="filtros.id_parcela">
-            <option value="">Todas las parcelas</option>
-            <option v-for="p in parcelas" :key="p.id" :value="p.id">
-              {{ p.codigo_parcela }} {{ p.nombre_referencial ? `— ${p.nombre_referencial}` : '' }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="filtros.id_parcela"
+            etiqueta="Parcela"
+            variante="filtro"
+            vacio="Todas las parcelas"
+            :valor-vacio="''"
+            :opciones="parcelas.map((p) => opcionParcela(p))"
+          />
         </div>
 
         <div class="rf-field">
-          <label>Productor</label>
-          <select v-model="filtros.id_productor">
-            <option value="">Todos los productores</option>
-            <option v-for="p in productores" :key="p.id" :value="p.id">
-              {{ nombreProductor(p) }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="filtros.id_productor"
+            etiqueta="Productor"
+            variante="filtro"
+            vacio="Todos los productores"
+            :valor-vacio="''"
+            :opciones="productores.map(opcionProductor)"
+          />
         </div>
 
         <div class="rf-field">
-          <label>Técnico asignado</label>
-          <select v-model="filtros.id_usuario">
-            <option value="">Todos los técnicos</option>
-            <option v-for="t in tecnicos" :key="t.id" :value="t.id">
-              {{ nombreUsuario(t) }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="filtros.id_usuario"
+            etiqueta="Técnico asignado"
+            variante="filtro"
+            vacio="Todos los técnicos"
+            :valor-vacio="''"
+            :opciones="tecnicos.map(opcionTecnico)"
+          />
         </div>
 
         <div class="rf-field">
-          <label>Enfermedad</label>
-          <select v-model="filtros.id_enfermedad">
-            <option value="">Todas las enfermedades</option>
-            <option v-for="e in enfermedades" :key="e.id" :value="e.id">
-              {{ e.nombre_comun || e.nombre || 'Sin nombre' }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="filtros.id_enfermedad"
+            etiqueta="Enfermedad"
+            variante="filtro"
+            vacio="Todas las enfermedades"
+            :valor-vacio="''"
+            :opciones="enfermedades.map((e) => opcionEnfermedad({ ...e, nombre_comun: e.nombre_comun || e.nombre || 'Sin nombre' }))"
+          />
         </div>
 
         <div class="rf-field rf-field-wide">
@@ -201,69 +205,99 @@
       <Transition name="rf-slide">
         <div v-if="mostrarAvanzados" class="rf-grid rf-advanced">
           <div class="rf-field">
-            <label>Tipo de inspección</label>
-            <select v-model="filtros.tipo_inspeccion">
-              <option value="">Todos</option>
-              <option value="Cultivo">Cultivo</option>
-              <option value="Pre_siembra">Pre siembra</option>
-            </select>
+            <BaseSelect
+              v-model="filtros.tipo_inspeccion"
+              etiqueta="Tipo de inspección"
+              variante="filtro"
+              vacio="Todos"
+              :valor-vacio="''"
+              :opciones="[
+                { valor: 'Cultivo', etiqueta: 'Cultivo' },
+                { valor: 'Pre_siembra', etiqueta: 'Pre siembra' },
+              ]"
+            />
           </div>
 
           <div class="rf-field">
-            <label>Estado inspección</label>
-            <select v-model="filtros.estado_inspeccion">
-              <option value="">Todos</option>
-              <option value="Pendiente">Pendiente</option>
-              <option value="En_proceso">En proceso</option>
-              <option value="Completada">Completada</option>
-              <option value="Validada">Validada</option>
-              <option value="No_realizada">No realizada</option>
-            </select>
+            <BaseSelect
+              v-model="filtros.estado_inspeccion"
+              etiqueta="Estado inspección"
+              :opciones="[
+                { valor: 'Pendiente', etiqueta: 'Pendiente' },
+                { valor: 'En_proceso', etiqueta: 'En proceso' },
+                { valor: 'Completada', etiqueta: 'Completada' },
+                { valor: 'Validada', etiqueta: 'Validada' },
+                { valor: 'No_realizada', etiqueta: 'No realizada' },
+              ]"
+              vacio="Todos"
+              :valor-vacio="''"
+              variante="filtro"
+            />
           </div>
 
           <div class="rf-field">
-            <label>Severidad</label>
-            <select v-model="filtros.nivel_severidad">
-              <option value="">Todas</option>
-              <option value="Sin_afeccion">Sin afección</option>
-              <option value="Leve">Leve</option>
-              <option value="Moderada">Moderada</option>
-              <option value="Severa">Severa</option>
-              <option value="Muy_severa">Muy severa</option>
-            </select>
+            <BaseSelect
+              v-model="filtros.nivel_severidad"
+              etiqueta="Severidad"
+              :opciones="[
+                { valor: 'Sin_afeccion', etiqueta: 'Sin afección' },
+                { valor: 'Leve', etiqueta: 'Leve' },
+                { valor: 'Moderada', etiqueta: 'Moderada' },
+                { valor: 'Severa', etiqueta: 'Severa' },
+                { valor: 'Muy_severa', etiqueta: 'Muy severa' },
+              ]"
+              vacio="Todas"
+              :valor-vacio="''"
+              variante="filtro"
+            />
           </div>
 
           <div class="rf-field">
-            <label>Estado diagnóstico</label>
-            <select v-model="filtros.estado_validacion">
-              <option value="">Todos</option>
-              <option value="Pendiente">Pendiente</option>
-              <option value="Confirmado">Confirmado</option>
-              <option value="Corregido">Corregido</option>
-              <option value="Rechazado">Rechazado</option>
-            </select>
+            <BaseSelect
+              v-model="filtros.estado_validacion"
+              etiqueta="Estado diagnóstico"
+              :opciones="[
+                { valor: 'Pendiente', etiqueta: 'Pendiente' },
+                { valor: 'Confirmado', etiqueta: 'Confirmado' },
+                { valor: 'Corregido', etiqueta: 'Corregido' },
+                { valor: 'Rechazado', etiqueta: 'Rechazado' },
+              ]"
+              vacio="Todos"
+              :valor-vacio="''"
+              variante="filtro"
+            />
           </div>
 
           <div class="rf-field">
-            <label>Nivel de riesgo</label>
-            <select v-model="filtros.nivel_riesgo">
-              <option value="">Todos</option>
-              <option value="Bajo">Bajo</option>
-              <option value="Medio">Medio</option>
-              <option value="Alto">Alto</option>
-              <option value="Critico">Crítico</option>
-            </select>
+            <BaseSelect
+              v-model="filtros.nivel_riesgo"
+              etiqueta="Nivel de riesgo"
+              :opciones="[
+                { valor: 'Bajo', etiqueta: 'Bajo' },
+                { valor: 'Medio', etiqueta: 'Medio' },
+                { valor: 'Alto', etiqueta: 'Alto' },
+                { valor: 'Critico', etiqueta: 'Crítico' },
+              ]"
+              vacio="Todos"
+              :valor-vacio="''"
+              variante="filtro"
+            />
           </div>
 
           <div class="rf-field">
-            <label>Estado alerta</label>
-            <select v-model="filtros.estado_alerta">
-              <option value="">Todos</option>
-              <option value="Activa">Activa</option>
-              <option value="Atendida">Atendida</option>
-              <option value="Vencida">Vencida</option>
-              <option value="Ignorada">Ignorada</option>
-            </select>
+            <BaseSelect
+              v-model="filtros.estado_alerta"
+              etiqueta="Estado alerta"
+              :opciones="[
+                { valor: 'Activa', etiqueta: 'Activa' },
+                { valor: 'Atendida', etiqueta: 'Atendida' },
+                { valor: 'Vencida', etiqueta: 'Vencida' },
+                { valor: 'Ignorada', etiqueta: 'Ignorada' },
+              ]"
+              vacio="Todos"
+              :valor-vacio="''"
+              variante="filtro"
+            />
           </div>
         </div>
       </Transition>
@@ -391,6 +425,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionEnfermedad, opcionParcela, opcionProductor, opcionTecnico } from '@/utils/opcionesSelect';
 import { computed, onMounted, ref } from 'vue';
 
 import enfermedadService from '@/services/modules/enfermedadService';
@@ -555,7 +591,7 @@ async function cargarCatalogos() {
 
 async function cargarParcelas() {
   try {
-    const { data } = await parcelaService.listar();
+    const { data } = await parcelaService.listar({ resumen: 1 });
     parcelas.value = normalizeList(data);
   } catch (err) {
     console.error(err);

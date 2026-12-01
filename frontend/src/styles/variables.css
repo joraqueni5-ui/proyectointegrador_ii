@@ -53,6 +53,7 @@
   --z-overlay: 2000;
   --z-confirm: 2100;
   --z-alerta: 2200;
+  --z-popover: 2300;
   --z-toast: 3000;
 
   --menu-w: 88px;

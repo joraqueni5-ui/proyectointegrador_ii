@@ -96,18 +96,26 @@
         </div>
 
         <div class="users-filters">
-          <select v-model="filtroRol" class="users-select">
-            <option value="">Todos los roles</option>
-            <option v-for="r in roles" :key="r.id" :value="r.id">
-              {{ r.nombre }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="filtroRol"
+            variante="filtro"
+            aria-label="Rol"
+            vacio="Todos los roles"
+            :valor-vacio="''"
+            :opciones="roles.map((r) => ({ valor: r.id, etiqueta: r.nombre }))"
+          />
 
-          <select v-model="filtroEstado" class="users-select">
-            <option value="">Todos</option>
-            <option value="true">Activos</option>
-            <option value="false">Inactivos</option>
-          </select>
+          <BaseSelect
+            v-model="filtroEstado"
+            aria-label="Estado"
+            :opciones="[
+              { valor: 'true', etiqueta: 'Activos' },
+              { valor: 'false', etiqueta: 'Inactivos' },
+            ]"
+            vacio="Todos"
+            :valor-vacio="''"
+            variante="filtro"
+          />
 
           <div class="search-box users-search">
             <i class="ti ti-search"></i>
@@ -287,6 +295,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { ref, computed, onMounted } from 'vue';
 import usuarioService from '@/services/modules/usuarioService';
 import UserFormModal from '../../../components/users/UserFormModal.vue';

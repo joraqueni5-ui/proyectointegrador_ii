@@ -52,26 +52,34 @@
             </div>
 
             <div class="form-group">
-              <label>Tipo *</label>
-              <select v-model="form.tipo">
-                <option value="">Selecciona tipo</option>
-                <option value="Hongo">Hongo</option>
-                <option value="Bacteria">Bacteria</option>
-                <option value="Virus">Virus</option>
-                <option value="Nematodo">Nematodo</option>
-                <option value="Otro">Otro</option>
-              </select>
+              <BaseSelect
+                v-model="form.tipo"
+                etiqueta="Tipo"
+                obligatorio
+                :opciones="[
+                  { valor: 'Hongo', etiqueta: 'Hongo' },
+                  { valor: 'Bacteria', etiqueta: 'Bacteria' },
+                  { valor: 'Virus', etiqueta: 'Virus' },
+                  { valor: 'Nematodo', etiqueta: 'Nematodo' },
+                  { valor: 'Otro', etiqueta: 'Otro' },
+                ]"
+                placeholder="Selecciona tipo"
+              />
             </div>
 
             <div class="form-group">
-              <label>Nivel de riesgo *</label>
-              <select v-model="form.nivel_riesgo_base">
-                <option value="">Selecciona riesgo</option>
-                <option value="Bajo">Bajo</option>
-                <option value="Medio">Medio</option>
-                <option value="Alto">Alto</option>
-                <option value="Critico">Crítico</option>
-              </select>
+              <BaseSelect
+                v-model="form.nivel_riesgo_base"
+                etiqueta="Nivel de riesgo"
+                obligatorio
+                :opciones="[
+                  { valor: 'Bajo', etiqueta: 'Bajo' },
+                  { valor: 'Medio', etiqueta: 'Medio' },
+                  { valor: 'Alto', etiqueta: 'Alto' },
+                  { valor: 'Critico', etiqueta: 'Crítico' },
+                ]"
+                placeholder="Selecciona riesgo"
+              />
             </div>
 
             <div class="form-group">
@@ -139,6 +147,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { reactive, ref, watch } from 'vue';
 
 const props = defineProps({

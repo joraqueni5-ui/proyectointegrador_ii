@@ -37,49 +37,39 @@
 
               <div class="venta-form-grid">
                 <div class="form-group span-2">
-                  <label>Productor *</label>
-                  <select v-model="form.id_productor">
-                    <option value="">Seleccione productor</option>
-
-                    <option
-                      v-for="productor in productores"
-                      :key="productor.id"
-                      :value="productor.id"
-                    >
-                      {{ productor.nombre_completo }}
-                    </option>
-                  </select>
+                  <BaseSelect
+                    v-model="form.id_productor"
+                    etiqueta="Productor"
+                    obligatorio
+                    placeholder="Busca por nombre o carnet"
+                    :opciones="productores.map(opcionProductor)"
+                  />
                 </div>
 
                 <div class="form-group">
-                  <label>Método de pago *</label>
-                  <select v-model="form.metodo_pago" @change="ajustarEstadoPorPago">
-                    <option value="Efectivo">Efectivo</option>
-                    <option value="Transferencia">Transferencia</option>
-                    <option value="QR">QR</option>
-                    <option value="Credito">Crédito</option>
-                    <option value="Otro">Otro</option>
-                  </select>
+                  <BaseSelect
+                    v-model="form.metodo_pago"
+                    etiqueta="Método de pago"
+                    obligatorio
+                    :opciones="[
+                      { valor: 'Efectivo', etiqueta: 'Efectivo' },
+                      { valor: 'Transferencia', etiqueta: 'Transferencia' },
+                      { valor: 'QR', etiqueta: 'QR' },
+                      { valor: 'Credito', etiqueta: 'Crédito' },
+                      { valor: 'Otro', etiqueta: 'Otro' },
+                    ]"
+                    @cambio="ajustarEstadoPorPago"
+                  />
                 </div>
 
                 <div class="form-group">
-                  <label>Estado</label>
-                  <select
+                  <BaseSelect
                     v-model="form.estado"
+                    etiqueta="Estado"
+                    :opciones="estadosDisponibles.map((e) => ({ valor: e, etiqueta: e }))"
                     :disabled="form.metodo_pago !== 'Credito'"
-                  >
-                    <option
-                      v-for="estado in estadosDisponibles"
-                      :key="estado"
-                      :value="estado"
-                    >
-                      {{ estado }}
-                    </option>
-                  </select>
-
-                  <small class="venta-help">
-                    En pagos al contado se marca como Pagada automáticamente.
-                  </small>
+                    pie="En pagos al contado se marca como Pagada automáticamente."
+                  />
                 </div>
 
                 <div class="form-group">
@@ -156,42 +146,26 @@
 
                   <div class="venta-producto-fields">
                     <div class="form-group">
-                      <label>Producto *</label>
-                      <select
+                      <BaseSelect
                         v-model="detalle.id_producto"
-                        @change="seleccionarProducto(detalle)"
-                      >
-                        <option value="">Seleccione producto</option>
-
-                        <option
-                          v-for="producto in productosConStock"
-                          :key="producto.id"
-                          :value="producto.id"
-                        >
-                          {{ producto.nombre_producto }}
-                          —
-                          Stock:
-                          {{ numero(stockProducto(producto)) }}
-                          {{ producto.unidad_medida }}
-                        </option>
-                      </select>
+                        etiqueta="Producto"
+                        obligatorio
+                        placeholder="Busca por nombre o código"
+                        :opciones="productosConStock.map((p) => opcionProducto(p, { stock: stockProducto(p) }))"
+                        @cambio="seleccionarProducto(detalle)"
+                      />
                     </div>
 
                     <div class="form-group">
-                      <label>Almacén *</label>
-                      <select v-model="detalle.id_almacen">
-                        <option value="">Seleccione almacén</option>
-
-                        <option
-                          v-for="almacen in almacenesDisponiblesDetalle(detalle)"
-                          :key="almacen.id"
-                          :value="almacen.id"
-                        >
-                          {{ almacen.nombre_almacen }}
-                          —
-                          {{ numero(almacen.stock_actual) }} disp.
-                        </option>
-                      </select>
+                      <BaseSelect
+                        v-model="detalle.id_almacen"
+                        etiqueta="Almacén"
+                        obligatorio
+                        placeholder="Selecciona el almacén"
+                        :opciones="almacenesDisponiblesDetalle(detalle).map((a) => ({ valor: a.id, etiqueta: a.nombre_almacen, detalle: `${numero(a.stock_actual)} disponibles` }))"
+                        :disabled="!detalle.id_producto"
+                        motivo-deshabilitado="Primero elige un producto."
+                      />
 
                       <small class="venta-help">
                         Disponible:
@@ -330,6 +304,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionProducto, opcionProductor } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, onMounted } from 'vue';
 import { stockProducto } from '@/utils/datos';
 

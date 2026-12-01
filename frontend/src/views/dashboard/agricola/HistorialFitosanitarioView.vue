@@ -112,21 +112,25 @@
             Gestión agrícola
           </label>
 
-          <select v-model="selectedAnio" @change="recargarHistorial">
-            <option
-              v-for="anio in aniosDisponibles"
-              :key="anio"
-              :value="anio"
-            >
-              {{ anio }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="selectedAnio"
+            variante="filtro"
+            aria-label="Gestión agrícola"
+            :opciones="aniosDisponibles.map((a) => ({ valor: a, etiqueta: String(a) }))"
+            @cambio="recargarHistorial"
+          />
 
-          <select v-model="selectedCampania" @change="recargarHistorial">
-            <option value="todas">Todas las campañas</option>
-            <option value="primera">Primera campaña</option>
-            <option value="segunda">Segunda campaña</option>
-          </select>
+          <BaseSelect
+            v-model="selectedCampania"
+            aria-label="selectedCampania"
+            :opciones="[
+              { valor: 'todas', etiqueta: 'Todas las campañas' },
+              { valor: 'primera', etiqueta: 'Primera campaña' },
+              { valor: 'segunda', etiqueta: 'Segunda campaña' },
+            ]"
+            variante="filtro"
+            @cambio="recargarHistorial"
+          />
 
           <small>
             El historial se muestra por gestión y campaña para evitar datos mezclados
@@ -974,6 +978,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { ref, computed, onMounted } from 'vue';
 import { urlArchivo } from '@/services/api';
 import parcelaService from '@/services/modules/parcelaService';

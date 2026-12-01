@@ -26,15 +26,13 @@
 
           <div class="cultivo-form-grid">
             <div class="form-group span-2">
-              <label>Parcela *</label>
-              <select v-model="form.id_parcela">
-                <option value="">Selecciona una parcela</option>
-                <option v-for="p in parcelas" :key="p.id" :value="p.id">
-                  {{ p.codigo_parcela }}
-                  {{ p.nombre_referencial ? `— ${p.nombre_referencial}` : '' }}
-                  {{ p.productor ? ` | ${nombreProductor(p.productor)}` : '' }}
-                </option>
-              </select>
+              <BaseSelect
+                v-model="form.id_parcela"
+                etiqueta="Parcela"
+                obligatorio
+                placeholder="Busca por nombre, productor, comunidad o código"
+                :opciones="parcelas.map((p) => opcionParcela(p))"
+              />
             </div>
 
             <div class="form-group">
@@ -96,16 +94,15 @@
             </div>
 
             <div class="form-group">
-              <label>Etapa fenológica</label>
-              <select v-model="form.id_etapa_fenologica">
-                <option value="">Sin etapa asignada</option>
-                <option v-for="e in etapas" :key="e.id" :value="e.id">
-                  {{ e.nombre }}{{ e.codigo ? ` (${e.codigo})` : '' }}
-                </option>
-              </select>
-              <small v-if="!etapas.length" class="field-help">
-                Puedes dejarlo vacío por ahora.
-              </small>
+              <BaseSelect
+                v-model="form.id_etapa_fenologica"
+                etiqueta="Etapa fenológica"
+                placeholder="Sin etapa asignada"
+                limpiable
+                :valor-vacio="''"
+                :opciones="etapas.map(opcionEtapa)"
+                :ayuda="etapas.length ? '' : 'Puedes dejarlo vacío por ahora.'"
+              />
             </div>
 
             <div class="form-group span-3">
@@ -140,6 +137,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionEtapa, opcionParcela } from '@/utils/opcionesSelect';
 import { reactive, ref, computed, watch } from 'vue';
 
 const props = defineProps({

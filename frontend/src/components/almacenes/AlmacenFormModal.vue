@@ -34,19 +34,23 @@
           </div>
 
           <div>
-            <label>Departamento *</label>
-            <select v-model="form.departamento">
-              <option value="">Seleccione</option>
-              <option value="La Paz">La Paz</option>
-              <option value="Cochabamba">Cochabamba</option>
-              <option value="Santa Cruz">Santa Cruz</option>
-              <option value="Oruro">Oruro</option>
-              <option value="Potosí">Potosí</option>
-              <option value="Chuquisaca">Chuquisaca</option>
-              <option value="Tarija">Tarija</option>
-              <option value="Beni">Beni</option>
-              <option value="Pando">Pando</option>
-            </select>
+            <BaseSelect
+              v-model="form.departamento"
+              etiqueta="Departamento"
+              obligatorio
+              :opciones="[
+                { valor: 'La Paz', etiqueta: 'La Paz' },
+                { valor: 'Cochabamba', etiqueta: 'Cochabamba' },
+                { valor: 'Santa Cruz', etiqueta: 'Santa Cruz' },
+                { valor: 'Oruro', etiqueta: 'Oruro' },
+                { valor: 'Potosí', etiqueta: 'Potosí' },
+                { valor: 'Chuquisaca', etiqueta: 'Chuquisaca' },
+                { valor: 'Tarija', etiqueta: 'Tarija' },
+                { valor: 'Beni', etiqueta: 'Beni' },
+                { valor: 'Pando', etiqueta: 'Pando' },
+              ]"
+              placeholder="Seleccione"
+            />
           </div>
 
           <div>
@@ -70,11 +74,14 @@
           </div>
 
           <div>
-            <label>Estado</label>
-            <select v-model="form.estado">
-              <option value="Activo">Activo</option>
-              <option value="Inactivo">Inactivo</option>
-            </select>
+            <BaseSelect
+              v-model="form.estado"
+              etiqueta="Estado"
+              :opciones="[
+                { valor: 'Activo', etiqueta: 'Activo' },
+                { valor: 'Inactivo', etiqueta: 'Inactivo' },
+              ]"
+            />
           </div>
 
           <div class="inventario-span-2">
@@ -122,6 +129,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { reactive, ref, watch } from 'vue';
 
 const props = defineProps({

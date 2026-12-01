@@ -24,51 +24,53 @@
 
           <div class="inspeccion-form-grid">
             <div class="form-group">
-              <label>Tipo de inspección *</label>
-              <select v-model="form.tipo_inspeccion" @change="onTipoInspeccionChange">
-                <option value="Cultivo">Cultivo</option>
-                <option value="Pre_siembra">Pre siembra</option>
-              </select>
+              <BaseSelect
+                v-model="form.tipo_inspeccion"
+                etiqueta="Tipo de inspección"
+                obligatorio
+                :opciones="[
+                  { valor: 'Cultivo', etiqueta: 'Cultivo' },
+                  { valor: 'Pre_siembra', etiqueta: 'Pre siembra' },
+                ]"
+                @cambio="onTipoInspeccionChange"
+              />
             </div>
 
             <div class="form-group">
-              <label>Técnico asignado *</label>
-              <select v-model="form.id_usuario">
-                <option value="">Selecciona un técnico</option>
-                <option v-for="t in tecnicos" :key="t.id" :value="t.id">
-                  {{ nombreUsuario(t) }}
-                  {{ t.rol?.nombre ? `— ${t.rol.nombre}` : '' }}
-                </option>
-              </select>
+              <BaseSelect
+                v-model="form.id_usuario"
+                etiqueta="Técnico asignado"
+                obligatorio
+                placeholder="Selecciona un técnico"
+                :opciones="opcionesTecnico"
+              />
             </div>
 
             <div class="form-group span-2">
-              <label>Parcela *</label>
-              <select v-model="form.id_parcela" @change="onParcelaChange">
-                <option value="">Selecciona una parcela</option>
-                <option v-for="p in parcelasFiltradas" :key="p.id" :value="p.id">
-                  {{ p.codigo_parcela }}
-                  {{ p.nombre_referencial ? `— ${p.nombre_referencial}` : '' }}
-                  {{ p.productor ? ` | ${nombreProductor(p.productor)}` : '' }}
-                </option>
-              </select>
-              <small class="field-help">
-                {{ mensajeFiltroParcelas }}
-              </small>
+              <BaseSelect
+                v-model="form.id_parcela"
+                etiqueta="Parcela"
+                obligatorio
+                placeholder="Busca por nombre, productor, comunidad o código"
+                :opciones="opcionesParcela"
+                :pie="mensajeFiltroParcelas"
+                @cambio="onParcelaChange"
+              />
             </div>
 
             <div v-if="form.tipo_inspeccion === 'Cultivo'" class="form-group">
-              <label>Cultivo activo *</label>
-              <select v-model="form.id_cultivo">
-                <option value="">Selecciona un cultivo activo</option>
-                <option v-for="c in cultivosFiltrados" :key="c.id" :value="c.id">
-                  {{ c.variedad_papa }} — {{ formatDate(c.fecha_siembra) }}
-                  {{ c.estado && c.estado !== 'Activo' ? ` (${c.estado})` : '' }}
-                </option>
-              </select>
-              <small class="field-help">
-                Para nuevas inspecciones solo se muestran cultivos activos de la parcela seleccionada.
-              </small>
+              <BaseSelect
+                v-model="form.id_cultivo"
+                etiqueta="Cultivo activo"
+                obligatorio
+                placeholder="Selecciona un cultivo activo"
+                :opciones="opcionesCultivo"
+                :disabled="!form.id_parcela"
+                motivo-deshabilitado="Primero elige una parcela."
+                :nota="notaCultivo"
+                pie="Solo se muestran cultivos activos de la parcela elegida."
+                @cambio="notaCultivo = ''"
+              />
             </div>
 
             <div class="form-group">
@@ -82,13 +84,14 @@
             </div>
 
             <div class="form-group">
-              <label>Etapa fenológica</label>
-              <select v-model="form.id_etapa_fenologica">
-                <option value="">Sin etapa asignada</option>
-                <option v-for="e in etapas" :key="e.id" :value="e.id">
-                  {{ e.nombre }}{{ e.codigo ? ` (${e.codigo})` : '' }}
-                </option>
-              </select>
+              <BaseSelect
+                v-model="form.id_etapa_fenologica"
+                etiqueta="Etapa fenológica"
+                placeholder="Sin etapa asignada"
+                limpiable
+                :valor-vacio="''"
+                :opciones="opcionesEtapa"
+              />
             </div>
 
             <div v-if="form.tipo_inspeccion === 'Pre_siembra'" class="form-group span-2">
@@ -119,16 +122,19 @@
 
           <div class="inspeccion-form-grid">
             <div class="form-group">
-              <label>Condición climática</label>
-              <select v-model="form.condicion_climatica">
-                <option value="">Sin especificar</option>
-                <option value="Soleado">Soleado</option>
-                <option value="Nublado">Nublado</option>
-                <option value="Lluvioso">Lluvioso</option>
-                <option value="Helado">Helado</option>
-                <option value="Ventoso">Ventoso</option>
-                <option value="Mixto">Mixto</option>
-              </select>
+              <BaseSelect
+                v-model="form.condicion_climatica"
+                etiqueta="Condición climática"
+                :opciones="[
+                  { valor: '', etiqueta: 'Sin especificar' },
+                  { valor: 'Soleado', etiqueta: 'Soleado' },
+                  { valor: 'Nublado', etiqueta: 'Nublado' },
+                  { valor: 'Lluvioso', etiqueta: 'Lluvioso' },
+                  { valor: 'Helado', etiqueta: 'Helado' },
+                  { valor: 'Ventoso', etiqueta: 'Ventoso' },
+                  { valor: 'Mixto', etiqueta: 'Mixto' },
+                ]"
+              />
             </div>
 
             <div class="form-group">
@@ -195,6 +201,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionCultivo, opcionEtapa, opcionParcela, opcionTecnico } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -295,6 +303,24 @@ const cultivosFiltrados = computed(() => {
   });
 });
 
+// ---------- opciones de los selects (plantillas por entidad)
+const notaCultivo = ref('');
+const opcionesTecnico = computed(() => props.tecnicos.map(opcionTecnico));
+const cultivoActivoDe = computed(() => {
+  const mapa = new Map();
+
+  for (const c of props.cultivos) {
+    const id = Number(c.id_parcela || c.parcela?.id);
+
+    if (c.estado === 'Activo' && !mapa.has(id)) mapa.set(id, c);
+  }
+
+  return mapa;
+});
+const opcionesParcela = computed(() => parcelasFiltradas.value.map((p) => opcionParcela(p, { cultivo: cultivoActivoDe.value.get(Number(p.id)) ?? null })));
+const opcionesCultivo = computed(() => cultivosFiltrados.value.map((c) => opcionCultivo(c)));
+const opcionesEtapa = computed(() => props.etapas.map(opcionEtapa));
+
 const cultivoSeleccionado = computed(() => {
   return props.cultivos.find((c) => Number(c.id) === Number(form.id_cultivo)) || null;
 });
@@ -373,15 +399,14 @@ function onTipoInspeccionChange() {
   }
 }
 
+// Al cambiar la parcela se limpia el cultivo; si la parcela tiene un único cultivo activo, se completa solo.
 function onParcelaChange() {
-  if (!form.id_cultivo) return;
+  form.id_cultivo = '';
+  notaCultivo.value = '';
 
-  const pertenece = cultivosFiltrados.value.some(
-    (c) => Number(c.id) === Number(form.id_cultivo)
-  );
-
-  if (!pertenece) {
-    form.id_cultivo = '';
+  if (form.tipo_inspeccion === 'Cultivo' && cultivosFiltrados.value.length === 1) {
+    form.id_cultivo = cultivosFiltrados.value[0].id;
+    notaCultivo.value = 'Se completó solo porque la parcela tiene un único cultivo activo.';
   }
 }
 

@@ -86,28 +86,46 @@
         </div>
 
         <div class="enfermedades-filters">
-          <select v-model="filtroEstado" class="enfermedades-select">
-            <option value="">Todos los estados</option>
-            <option value="1">Activas</option>
-            <option value="0">Inactivas</option>
-          </select>
+          <BaseSelect
+            v-model="filtroEstado"
+            aria-label="Estado"
+            :opciones="[
+              { valor: '1', etiqueta: 'Activas' },
+              { valor: '0', etiqueta: 'Inactivas' },
+            ]"
+            vacio="Todos los estados"
+            :valor-vacio="''"
+            variante="filtro"
+          />
 
-          <select v-model="filtroTipo" class="enfermedades-select">
-            <option value="">Todos los tipos</option>
-            <option value="Hongo">Hongo</option>
-            <option value="Bacteria">Bacteria</option>
-            <option value="Virus">Virus</option>
-            <option value="Nematodo">Nematodo</option>
-            <option value="Otro">Otro</option>
-          </select>
+          <BaseSelect
+            v-model="filtroTipo"
+            aria-label="Tipo"
+            :opciones="[
+              { valor: 'Hongo', etiqueta: 'Hongo' },
+              { valor: 'Bacteria', etiqueta: 'Bacteria' },
+              { valor: 'Virus', etiqueta: 'Virus' },
+              { valor: 'Nematodo', etiqueta: 'Nematodo' },
+              { valor: 'Otro', etiqueta: 'Otro' },
+            ]"
+            vacio="Todos los tipos"
+            :valor-vacio="''"
+            variante="filtro"
+          />
 
-          <select v-model="filtroRiesgo" class="enfermedades-select">
-            <option value="">Todos los riesgos</option>
-            <option value="Bajo">Bajo</option>
-            <option value="Medio">Medio</option>
-            <option value="Alto">Alto</option>
-            <option value="Critico">Crítico</option>
-          </select>
+          <BaseSelect
+            v-model="filtroRiesgo"
+            aria-label="Nivel de riesgo"
+            :opciones="[
+              { valor: 'Bajo', etiqueta: 'Bajo' },
+              { valor: 'Medio', etiqueta: 'Medio' },
+              { valor: 'Alto', etiqueta: 'Alto' },
+              { valor: 'Critico', etiqueta: 'Crítico' },
+            ]"
+            vacio="Todos los riesgos"
+            :valor-vacio="''"
+            variante="filtro"
+          />
 
           <div class="search-box enfermedades-search">
             <i class="ti ti-search"></i>
@@ -246,6 +264,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { ref, computed, onMounted } from 'vue';
 
 import enfermedadService from '@/services/modules/enfermedadService';

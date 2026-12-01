@@ -146,28 +146,13 @@
           v-if="form.estado_validacion === 'Corregido'"
           class="form-group"
         >
-          <label for="id_enfermedad">
-            Enfermedad correcta *
-          </label>
-
-          <select
-            id="id_enfermedad"
+          <BaseSelect
             v-model="form.id_enfermedad"
-          >
-            <option value="">
-              Selecciona la enfermedad correcta
-            </option>
-
-            <option
-              v-for="enfermedad in enfermedades"
-              :key="enfermedad.id"
-              :value="enfermedad.id"
-            >
-              {{ enfermedad.nombre_comun }}
-              —
-              {{ enfermedad.codigo_enfermedad }}
-            </option>
-          </select>
+            etiqueta="Enfermedad correcta"
+            obligatorio
+            placeholder="Selecciona la enfermedad correcta"
+            :opciones="enfermedades.map(opcionEnfermedad)"
+          />
         </div>
 
         <!-- DATOS AGRONÓMICOS -->
@@ -175,38 +160,19 @@
 
           <!-- SEVERIDAD -->
           <div class="form-group">
-            <label for="nivel_severidad">
-              Severidad observada *
-            </label>
-
-            <select
-              id="nivel_severidad"
+            <BaseSelect
               v-model="form.nivel_severidad"
-            >
-              <option value="">
-                Selecciona la severidad
-              </option>
-
-              <option value="Sin_afeccion">
-                Sin afección
-              </option>
-
-              <option value="Leve">
-                Leve
-              </option>
-
-              <option value="Moderada">
-                Moderada
-              </option>
-
-              <option value="Severa">
-                Severa
-              </option>
-
-              <option value="Muy_severa">
-                Muy severa
-              </option>
-            </select>
+              etiqueta="Severidad observada"
+              obligatorio
+              :opciones="[
+                { valor: 'Sin_afeccion', etiqueta: 'Sin afección' },
+                { valor: 'Leve', etiqueta: 'Leve' },
+                { valor: 'Moderada', etiqueta: 'Moderada' },
+                { valor: 'Severa', etiqueta: 'Severa' },
+                { valor: 'Muy_severa', etiqueta: 'Muy severa' },
+              ]"
+              placeholder="Selecciona la severidad"
+            />
 
             <small>
               La CNN identifica la enfermedad. La severidad
@@ -306,6 +272,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionEnfermedad } from '@/utils/opcionesSelect';
 import { reactive, ref, watch } from 'vue';
 
 import DiagnosticoIaInforme from '@/components/diagnosticos/DiagnosticoIaInforme.vue';

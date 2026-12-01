@@ -133,21 +133,14 @@
 
             <div class="enfermedad-form-grid enfermedad-productos-form-grid">
               <div class="form-group span-3">
-                <label>Producto *</label>
-                <select
+                <BaseSelect
                   v-model="form.id_producto"
+                  etiqueta="Producto"
+                  obligatorio
+                  placeholder="Busca el producto del inventario"
+                  :opciones="productosDisponibles.map((p) => opcionProducto(p))"
                   :disabled="editando"
-                >
-                  <option value="">Selecciona producto del inventario</option>
-
-                  <option
-                    v-for="producto in productosDisponibles"
-                    :key="producto.id"
-                    :value="producto.id"
-                  >
-                    {{ producto.nombre_producto }} — {{ producto.codigo_producto }}
-                  </option>
-                </select>
+                />
 
                 <small class="enfermedad-productos-help">
                   Solo se muestran productos activos del inventario.
@@ -155,23 +148,31 @@
               </div>
 
               <div class="form-group">
-                <label>Tipo recomendación *</label>
-                <select v-model="form.tipo_recomendacion">
-                  <option value="Preventivo">Preventivo</option>
-                  <option value="Curativo">Curativo</option>
-                  <option value="Control">Control</option>
-                  <option value="Apoyo">Apoyo</option>
-                  <option value="Otro">Otro</option>
-                </select>
+                <BaseSelect
+                  v-model="form.tipo_recomendacion"
+                  etiqueta="Tipo recomendación"
+                  obligatorio
+                  :opciones="[
+                    { valor: 'Preventivo', etiqueta: 'Preventivo' },
+                    { valor: 'Curativo', etiqueta: 'Curativo' },
+                    { valor: 'Control', etiqueta: 'Control' },
+                    { valor: 'Apoyo', etiqueta: 'Apoyo' },
+                    { valor: 'Otro', etiqueta: 'Otro' },
+                  ]"
+                />
               </div>
 
               <div class="form-group">
-                <label>Prioridad *</label>
-                <select v-model="form.prioridad">
-                  <option value="Alta">Alta</option>
-                  <option value="Media">Media</option>
-                  <option value="Baja">Baja</option>
-                </select>
+                <BaseSelect
+                  v-model="form.prioridad"
+                  etiqueta="Prioridad"
+                  obligatorio
+                  :opciones="[
+                    { valor: 'Alta', etiqueta: 'Alta' },
+                    { valor: 'Media', etiqueta: 'Media' },
+                    { valor: 'Baja', etiqueta: 'Baja' },
+                  ]"
+                />
               </div>
 
               <div class="form-group">
@@ -238,6 +239,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionProducto } from '@/utils/opcionesSelect';
 import { computed, onMounted, reactive, ref } from 'vue';
 
 import productoService from '@/services/modules/productoService';

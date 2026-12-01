@@ -47,10 +47,16 @@
 
       <div class="dm-campo dm-campo-ancho">
         <label for="dm-version">Versión del modelo</label>
-        <select id="dm-version" v-model="filtros.modelo_version" :class="{ invalido: errores.modelo_version }">
-          <option value="">Todas las versiones</option>
-          <option v-for="version in versiones" :key="version" :value="version">{{ version }}</option>
-        </select>
+        <BaseSelect
+          :class="{ 'tiene-error': errores.modelo_version }"
+          id="dm-version"
+          v-model="filtros.modelo_version"
+          variante="filtro"
+          aria-label="Versión del modelo"
+          vacio="Todas las versiones"
+          :valor-vacio="''"
+          :opciones="versiones.map((v) => ({ valor: v, etiqueta: v }))"
+        />
         <small v-if="errores.modelo_version" class="dm-error-campo">{{ errores.modelo_version }}</small>
       </div>
 

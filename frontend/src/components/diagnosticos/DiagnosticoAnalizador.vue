@@ -66,21 +66,13 @@
 
       <div class="diagnostico-form-grid">
         <div class="form-group span-2">
-          <label>Inspección *</label>
-          <select v-model="form.id_inspeccion">
-            <option value="">Selecciona inspección</option>
-
-            <option
-              v-for="inspeccion in inspecciones"
-              :key="inspeccion.id"
-              :value="inspeccion.id"
-            >
-              #{{ inspeccion.id }}
-              —
-              {{ inspeccion.parcela?.codigo_parcela || 'Sin parcela' }}
-              ({{ formatDate(inspeccion.fecha_visita) }})
-            </option>
-          </select>
+          <BaseSelect
+            v-model="form.id_inspeccion"
+            etiqueta="Inspección"
+            obligatorio
+            placeholder="Selecciona la inspección"
+            :opciones="inspecciones.map(opcionInspeccion)"
+          />
         </div>
       </div>
 
@@ -128,6 +120,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionInspeccion } from '@/utils/opcionesSelect';
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 
 // Mismos límites que valida Laravel y el servicio CNN.

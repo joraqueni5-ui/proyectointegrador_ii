@@ -60,21 +60,29 @@
     <div class="insp-filtros">
       <label class="insp-campo insp-campo-ancho">
         <span>Parcela</span>
-        <select v-model="filtroParcela">
-          <option value="">Todas las parcelas</option>
-          <option v-for="p in parcelas" :key="p.id" :value="p.id">
-            {{ p.codigo_parcela }}{{ p.nombre_referencial ? ` — ${p.nombre_referencial}` : '' }}
-          </option>
-        </select>
+        <BaseSelect
+          v-model="filtroParcela"
+          variante="filtro"
+          aria-label="Parcela"
+          vacio="Todas las parcelas"
+          :valor-vacio="''"
+          :opciones="parcelas.map((p) => opcionParcela(p))"
+        />
       </label>
 
       <label class="insp-campo">
         <span>Tipo</span>
-        <select v-model="filtroTipoInspeccion">
-          <option value="">Todos</option>
-          <option value="Cultivo">Cultivo</option>
-          <option value="Pre_siembra">Pre siembra</option>
-        </select>
+        <BaseSelect
+          v-model="filtroTipoInspeccion"
+          aria-label="Tipo"
+          :opciones="[
+            { valor: 'Cultivo', etiqueta: 'Cultivo' },
+            { valor: 'Pre_siembra', etiqueta: 'Pre siembra' },
+          ]"
+          vacio="Todos"
+          :valor-vacio="''"
+          variante="filtro"
+        />
       </label>
 
       <label class="insp-campo">
@@ -171,6 +179,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionParcela } from '@/utils/opcionesSelect';
 import { ref, computed, watch, onMounted } from 'vue';
 
 import inspeccionService from '@/services/modules/inspeccionService';
@@ -339,7 +349,7 @@ async function fetchResumen() {
 
 async function fetchParcelas() {
   try {
-    const { data } = await parcelaService.listar({ todos: 1 });
+    const { data } = await parcelaService.listar({ todos: 1, resumen: 1 });
 
     parcelas.value = normalizeList(data).filter((p) => p.estado !== 'Inactiva');
   } catch (err) {

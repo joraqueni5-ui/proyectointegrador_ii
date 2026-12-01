@@ -119,29 +119,44 @@
         </div>
 
         <div class="cosechas-filters">
-          <select v-if="!trashMode" v-model="filtroCalidad" class="cosechas-select">
-            <option value="">Calidad: todas</option>
-            <option value="Primera">Primera</option>
-            <option value="Segunda">Segunda</option>
-            <option value="Tercera">Tercera</option>
-            <option value="Descarte">Descarte</option>
-          </select>
+          <BaseSelect
+            v-if="!trashMode"
+            v-model="filtroCalidad"
+            aria-label="Calidad"
+            :opciones="[
+              { valor: 'Primera', etiqueta: 'Primera' },
+              { valor: 'Segunda', etiqueta: 'Segunda' },
+              { valor: 'Tercera', etiqueta: 'Tercera' },
+              { valor: 'Descarte', etiqueta: 'Descarte' },
+            ]"
+            vacio="Calidad: todas"
+            :valor-vacio="''"
+            variante="filtro"
+          />
 
-          <select v-if="!trashMode" v-model="filtroDestino" class="cosechas-select">
-            <option value="">Destino: todos</option>
-            <option value="Venta">Venta</option>
-            <option value="Semilla">Semilla</option>
-            <option value="Autoconsumo">Autoconsumo</option>
-            <option value="Mixto">Mixto</option>
-          </select>
+          <BaseSelect
+            v-if="!trashMode"
+            v-model="filtroDestino"
+            aria-label="Destino"
+            :opciones="[
+              { valor: 'Venta', etiqueta: 'Venta' },
+              { valor: 'Semilla', etiqueta: 'Semilla' },
+              { valor: 'Autoconsumo', etiqueta: 'Autoconsumo' },
+              { valor: 'Mixto', etiqueta: 'Mixto' },
+            ]"
+            vacio="Destino: todos"
+            :valor-vacio="''"
+            variante="filtro"
+          />
 
-          <select v-model="filtroParcela" class="cosechas-select cosechas-select-lg">
-            <option value="">Todas las parcelas</option>
-            <option v-for="p in parcelas" :key="p.id" :value="p.id">
-              {{ p.codigo_parcela }}
-              {{ p.nombre_referencial ? `— ${p.nombre_referencial}` : '' }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="filtroParcela"
+            variante="filtro"
+            aria-label="Parcela"
+            vacio="Todas las parcelas"
+            :valor-vacio="''"
+            :opciones="parcelas.map((p) => opcionParcela(p))"
+          />
 
           <div class="search-box cosechas-search">
             <i class="ti ti-search"></i>
@@ -340,6 +355,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionParcela } from '@/utils/opcionesSelect';
 import { ref, computed, onMounted } from 'vue';
 
 import cosechaService from '@/services/modules/cosechaService';
@@ -485,6 +502,7 @@ async function fetchParcelas() {
   try {
     const { data } = await parcelaService.listar({
       todos: 1,
+      resumen: 1,
     });
 
     parcelas.value = normalizeList(data)

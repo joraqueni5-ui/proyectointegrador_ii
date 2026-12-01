@@ -24,32 +24,32 @@
 
           <div class="cosecha-form-grid">
             <div class="form-group span-2">
-  <label>Parcela *</label>
-  <select v-model="form.id_parcela" @change="onParcelaChange">
-    <option value="">Selecciona una parcela</option>
-    <option v-for="p in parcelasConCultivoActivo" :key="p.id" :value="p.id">
-      {{ p.codigo_parcela }}
-      {{ p.nombre_referencial ? `— ${p.nombre_referencial}` : '' }}
-      {{ p.productor ? ` | ${nombreProductor(p.productor)}` : '' }}
-      {{ p.superficie_ha ? ` (${p.superficie_ha} ha)` : '' }}
-    </option>
-  </select>
-  <small v-if="!parcelasConCultivoActivo.length" class="field-help">
-    No hay parcelas con cultivos activos disponibles para cosechar.
-  </small>
+  <BaseSelect
+    v-model="form.id_parcela"
+    etiqueta="Parcela"
+    obligatorio
+    placeholder="Busca por nombre, productor, comunidad o código"
+    :opciones="parcelasConCultivoActivo.map((p) => opcionParcela(p, { cultivo: cultivoActivoDe(p) }))"
+    texto-vacio="No hay parcelas con cultivos activos disponibles para cosechar."
+    pie="Solo se muestran parcelas con un cultivo activo."
+    @cambio="onParcelaChange"
+  />
 </div>
 
             <div class="form-group">
-              <label>Variedad / cultivo</label>
-              <select v-model="form.id_cultivo">
-                <option value="">Sin especificar</option>
-                <option v-for="c in cultivosFiltrados" :key="c.id" :value="c.id">
-                  {{ c.variedad_papa }} — {{ limpiarEstado(c.estado) }}
-                </option>
-              </select>
-              <small class="field-help">
-                Solo se muestran cultivos activos de la parcela seleccionada.
-              </small>
+              <BaseSelect
+                v-model="form.id_cultivo"
+                etiqueta="Variedad / cultivo"
+                placeholder="Sin especificar"
+                limpiable
+                :valor-vacio="''"
+                :opciones="cultivosFiltrados.map((c) => opcionCultivo(c))"
+                :disabled="!form.id_parcela"
+                motivo-deshabilitado="Primero elige una parcela."
+                :nota="notaCultivo"
+                pie="Solo se muestran cultivos activos de la parcela seleccionada."
+                @cambio="notaCultivo = ''"
+              />
             </div>
 
             <div class="form-group">
@@ -93,23 +93,31 @@
             </div>
 
             <div class="form-group">
-              <label>Calidad *</label>
-              <select v-model="form.calidad">
-                <option value="Primera">Primera</option>
-                <option value="Segunda">Segunda</option>
-                <option value="Tercera">Tercera</option>
-                <option value="Descarte">Descarte</option>
-              </select>
+              <BaseSelect
+                v-model="form.calidad"
+                etiqueta="Calidad"
+                obligatorio
+                :opciones="[
+                  { valor: 'Primera', etiqueta: 'Primera' },
+                  { valor: 'Segunda', etiqueta: 'Segunda' },
+                  { valor: 'Tercera', etiqueta: 'Tercera' },
+                  { valor: 'Descarte', etiqueta: 'Descarte' },
+                ]"
+              />
             </div>
 
             <div class="form-group">
-              <label>Destino *</label>
-              <select v-model="form.destino">
-                <option value="Venta">Venta</option>
-                <option value="Semilla">Semilla</option>
-                <option value="Autoconsumo">Autoconsumo</option>
-                <option value="Mixto">Mixto</option>
-              </select>
+              <BaseSelect
+                v-model="form.destino"
+                etiqueta="Destino"
+                obligatorio
+                :opciones="[
+                  { valor: 'Venta', etiqueta: 'Venta' },
+                  { valor: 'Semilla', etiqueta: 'Semilla' },
+                  { valor: 'Autoconsumo', etiqueta: 'Autoconsumo' },
+                  { valor: 'Mixto', etiqueta: 'Mixto' },
+                ]"
+              />
             </div>
 
             <div class="form-group">
@@ -173,6 +181,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionCultivo, opcionParcela } from '@/utils/opcionesSelect';
 import { computed, reactive, ref, watch } from 'vue';
 
 const props = defineProps({
@@ -322,13 +332,16 @@ function resetForm() {
   Object.assign(form, defaultForm());
 }
 
+// Al cambiar la parcela se limpia el cultivo; si tiene un único cultivo activo, se completa solo.
 function onParcelaChange() {
-  if (!form.id_cultivo) return;
+  form.id_cultivo = '';
+  notaCultivo.value = '';
 
-  const pertenece = cultivosFiltrados.value.some((c) => Number(c.id) === Number(form.id_cultivo));
+  const activos = cultivosFiltrados.value.filter((c) => c.estado === 'Activo');
 
-  if (!pertenece) {
-    form.id_cultivo = '';
+  if (activos.length === 1) {
+    form.id_cultivo = activos[0].id;
+    notaCultivo.value = 'Se completó solo porque la parcela tiene un único cultivo activo.';
   }
 }
 
@@ -437,5 +450,11 @@ function limpiarEstado(estado) {
 function formatInputDate(value) {
   if (!value) return '';
   return String(value).slice(0, 10);
+}
+
+const notaCultivo = ref('');
+
+function cultivoActivoDe(parcela) {
+  return props.cultivos.find((c) => c.estado === 'Activo' && Number(c.id_parcela || c.parcela?.id) === Number(parcela.id)) || null;
 }
 </script>

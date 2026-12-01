@@ -44,16 +44,20 @@
           </div>
 
           <div>
-            <label>Categoría *</label>
-            <select v-model="form.categoria">
-              <option value="">Seleccione</option>
-              <option value="Semilla">Semilla</option>
-              <option value="Bioinsumo">Bioinsumo</option>
-              <option value="Agroquimico">Agroquímico</option>
-              <option value="Fertilizante">Fertilizante</option>
-              <option value="Equipo">Equipo</option>
-              <option value="Otro">Otro</option>
-            </select>
+            <BaseSelect
+              v-model="form.categoria"
+              etiqueta="Categoría"
+              obligatorio
+              :opciones="[
+                { valor: 'Semilla', etiqueta: 'Semilla' },
+                { valor: 'Bioinsumo', etiqueta: 'Bioinsumo' },
+                { valor: 'Agroquimico', etiqueta: 'Agroquímico' },
+                { valor: 'Fertilizante', etiqueta: 'Fertilizante' },
+                { valor: 'Equipo', etiqueta: 'Equipo' },
+                { valor: 'Otro', etiqueta: 'Otro' },
+              ]"
+              placeholder="Seleccione"
+            />
           </div>
 
           <div>
@@ -143,6 +147,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { reactive, ref, watch } from 'vue';
 
 const props = defineProps({

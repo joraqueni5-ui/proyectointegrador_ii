@@ -19,36 +19,30 @@
         />
       </div>
 
-      <select
-        :value="idInspeccion"
-        @change="$emit('update:idInspeccion', $event.target.value)"
-      >
-        <option value="">Todas las inspecciones</option>
+      <BaseSelect
+        :model-value="idInspeccion"
+        variante="filtro"
+        aria-label="Inspección"
+        vacio="Todas las inspecciones"
+        :valor-vacio="''"
+        :opciones="inspecciones.map((i) => comoTexto(opcionInspeccion(i)))"
+        @update:model-value="(v) => $emit('update:idInspeccion', v)"
+      />
 
-        <option
-          v-for="inspeccion in inspecciones"
-          :key="inspeccion.id"
-          :value="inspeccion.id"
-        >
-          #{{ inspeccion.id }}
-          —
-          {{ inspeccion.parcela?.codigo_parcela || 'Sin parcela' }}
-          <template v-if="inspeccion.fecha_visita">
-            ({{ formatDate(inspeccion.fecha_visita) }})
-          </template>
-        </option>
-      </select>
-
-      <select
-        :value="estadoValidacion"
-        @change="$emit('update:estadoValidacion', $event.target.value)"
-      >
-        <option value="">Todos los estados</option>
-        <option value="Pendiente">Pendiente</option>
-        <option value="Confirmado">Confirmado</option>
-        <option value="Corregido">Corregido</option>
-        <option value="Rechazado">Rechazado</option>
-      </select>
+      <BaseSelect
+        :model-value="estadoValidacion"
+        aria-label="Estado de validación"
+        :opciones="[
+          { valor: 'Pendiente', etiqueta: 'Pendiente' },
+          { valor: 'Confirmado', etiqueta: 'Confirmado' },
+          { valor: 'Corregido', etiqueta: 'Corregido' },
+          { valor: 'Rechazado', etiqueta: 'Rechazado' },
+        ]"
+        vacio="Todos los estados"
+        :valor-vacio="''"
+        variante="filtro"
+        @update:model-value="(v) => $emit('update:estadoValidacion', v)"
+      />
 
       <button
         class="btn btn-s"
@@ -72,6 +66,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { comoTexto, opcionInspeccion } from '@/utils/opcionesSelect';
 defineProps({
   inspecciones: {
     type: Array,

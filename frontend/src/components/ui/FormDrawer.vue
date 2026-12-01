@@ -86,7 +86,7 @@ let bloqueado = false;
 // Esc cierra el panel aunque el foco se haya perdido (por ejemplo al cambiar de paso); si hay una
 // confirmación encima, Esc cierra primero la confirmación.
 function alTeclado(evento) {
-  if (evento.key === 'Escape' && !document.querySelector('.ui-conf__fondo')) pedirCierre();
+  if (evento.key === 'Escape' && !document.querySelector('.ui-conf__fondo, .ui-sel__panel')) pedirCierre();
 }
 
 watch(

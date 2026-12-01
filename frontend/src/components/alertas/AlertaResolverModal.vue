@@ -110,23 +110,19 @@
         ================================================== -->
 
         <div class="form-group">
-          <label for="resultadoFinal">
-            Resultado final
-
-            <span class="required"> * </span>
-          </label>
-
-          <select id="resultadoFinal" v-model="form.resultado_seguimiento" :disabled="saving">
-            <option value="">Selecciona el resultado final</option>
-
-            <option value="Controlado">Controlado</option>
-
-            <option value="Mejorando">Mejorando</option>
-
-            <option value="Sin_cambios">Sin cambios</option>
-
-            <option value="Empeorando">Empeorando</option>
-          </select>
+          <BaseSelect
+            v-model="form.resultado_seguimiento"
+            etiqueta="Resultado final"
+            obligatorio
+            :opciones="[
+              { valor: 'Controlado', etiqueta: 'Controlado' },
+              { valor: 'Mejorando', etiqueta: 'Mejorando' },
+              { valor: 'Sin_cambios', etiqueta: 'Sin cambios' },
+              { valor: 'Empeorando', etiqueta: 'Empeorando' },
+            ]"
+            placeholder="Selecciona el resultado final"
+            :disabled="saving"
+          />
 
           <small class="campo-ayuda">
             Selecciona el estado observado al finalizar este seguimiento.
@@ -237,6 +233,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { computed, reactive, ref, watch } from 'vue';
 
 /* ============================================================

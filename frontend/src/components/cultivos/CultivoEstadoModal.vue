@@ -24,13 +24,16 @@
         </div>
 
         <div class="form-group">
-          <label>Nuevo estado</label>
-          <select v-model="estadoLocal">
-            <option value="Activo">Activo</option>
-            <option value="Cosechado">Cosechado</option>
-            <option value="Perdido">Perdido</option>
-            <option value="Abandonado">Abandonado</option>
-          </select>
+          <BaseSelect
+            v-model="estadoLocal"
+            etiqueta="Nuevo estado"
+            :opciones="[
+              { valor: 'Activo', etiqueta: 'Activo' },
+              { valor: 'Cosechado', etiqueta: 'Cosechado' },
+              { valor: 'Perdido', etiqueta: 'Perdido' },
+              { valor: 'Abandonado', etiqueta: 'Abandonado' },
+            ]"
+          />
         </div>
 
         <div v-if="error" class="cultivo-form-error">
@@ -54,6 +57,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { ref, watch } from 'vue';
 
 const props = defineProps({

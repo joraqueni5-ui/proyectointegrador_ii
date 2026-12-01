@@ -70,6 +70,7 @@
       v-model="formAbierto"
       :parcela="parcelaEditar"
       :productores="productores"
+      :cargando-productores="cargandoApoyo"
       :guardando="guardando"
       :errores-servidor="erroresServidor"
       :error-general="errorGeneral"
@@ -115,6 +116,7 @@ const toast = useToast();
 
 const parcelas = ref([]);
 const productores = ref([]);
+const cargandoApoyo = ref(true);
 const etapas = ref([]);
 const cargando = ref(true);
 const errorPagina = ref('');
@@ -148,6 +150,7 @@ async function cargarApoyo() {
 
   if (p.status === 'fulfilled') productores.value = normalizeList(p.value.data);
   if (e.status === 'fulfilled') etapas.value = normalizeList(e.value.data).sort((a, b) => a.orden - b.orden);
+  cargandoApoyo.value = false;
 }
 
 onMounted(async () => {

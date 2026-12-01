@@ -90,20 +90,28 @@
         </div>
 
         <div class="cultivos-filters">
-          <select v-model="filtroEstado" class="cultivos-select">
-            <option value="">Todos los estados</option>
-            <option value="Activo">Activo</option>
-            <option value="Cosechado">Cosechado</option>
-            <option value="Perdido">Perdido</option>
-            <option value="Abandonado">Abandonado</option>
-          </select>
+          <BaseSelect
+            v-model="filtroEstado"
+            aria-label="Estado"
+            :opciones="[
+              { valor: 'Activo', etiqueta: 'Activo' },
+              { valor: 'Cosechado', etiqueta: 'Cosechado' },
+              { valor: 'Perdido', etiqueta: 'Perdido' },
+              { valor: 'Abandonado', etiqueta: 'Abandonado' },
+            ]"
+            vacio="Todos los estados"
+            :valor-vacio="''"
+            variante="filtro"
+          />
 
-          <select v-model="filtroParcela" class="cultivos-select cultivos-select-lg">
-            <option value="">Todas las parcelas</option>
-            <option v-for="p in parcelas" :key="p.id" :value="p.id">
-              {{ p.codigo_parcela }}{{ p.nombre_referencial ? ` — ${p.nombre_referencial}` : '' }}
-            </option>
-          </select>
+          <BaseSelect
+            v-model="filtroParcela"
+            variante="filtro"
+            aria-label="Parcela"
+            vacio="Todas las parcelas"
+            :valor-vacio="''"
+            :opciones="parcelas.map((p) => opcionParcela(p))"
+          />
 
           <div class="search-box cultivos-search">
             <i class="ti ti-search"></i>
@@ -163,6 +171,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionParcela } from '@/utils/opcionesSelect';
 import { ref, computed, onMounted } from 'vue';
 
 import cultivoVariedadService from '@/services/modules/cultivoVariedadService';
@@ -320,6 +330,7 @@ async function fetchParcelas() {
   try {
     const { data } = await parcelaService.listar({
       todos: 1,
+      resumen: 1,
     });
 
     parcelas.value = normalizeList(data);

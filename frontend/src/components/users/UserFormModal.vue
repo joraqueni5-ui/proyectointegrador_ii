@@ -86,39 +86,43 @@
             </div>
 
             <div class="form-group">
-              <label>Extensión CI *</label>
-              <select
+              <BaseSelect
+                :class="{ 'tiene-error': errores.ci_extension }"
                 v-model="form.ci_extension"
-                :class="{ invalido: errores.ci_extension }"
-                @change="validarCampo('ci_extension')"
-              >
-                <option value="">Selecciona</option>
-                <option value="LP">LP</option>
-                <option value="CB">CB</option>
-                <option value="SC">SC</option>
-                <option value="OR">OR</option>
-                <option value="PT">PT</option>
-                <option value="CH">CH</option>
-                <option value="TJ">TJ</option>
-                <option value="BE">BE</option>
-                <option value="PD">PD</option>
-              </select>
+                etiqueta="Extensión CI"
+                obligatorio
+                :opciones="[
+                  { valor: 'LP', etiqueta: 'LP' },
+                  { valor: 'CB', etiqueta: 'CB' },
+                  { valor: 'SC', etiqueta: 'SC' },
+                  { valor: 'OR', etiqueta: 'OR' },
+                  { valor: 'PT', etiqueta: 'PT' },
+                  { valor: 'CH', etiqueta: 'CH' },
+                  { valor: 'TJ', etiqueta: 'TJ' },
+                  { valor: 'BE', etiqueta: 'BE' },
+                  { valor: 'PD', etiqueta: 'PD' },
+                ]"
+                placeholder="Selecciona"
+                @cambio="validarCampo('ci_extension')"
+              />
               <small v-if="errores.ci_extension" class="field-error">{{ errores.ci_extension }}</small>
             </div>
 
             <div class="form-group">
-              <label>Sexo *</label>
-              <select
+              <BaseSelect
+                :class="{ 'tiene-error': errores.sexo }"
                 v-model="form.sexo"
-                :class="{ invalido: errores.sexo }"
-                @change="validarCampo('sexo')"
-              >
-                <option value="">Selecciona</option>
-                <option value="Masculino">Masculino</option>
-                <option value="Femenino">Femenino</option>
-                <option value="Otro">Otro</option>
-                <option value="Prefiero no decir">Prefiero no decir</option>
-              </select>
+                etiqueta="Sexo"
+                obligatorio
+                :opciones="[
+                  { valor: 'Masculino', etiqueta: 'Masculino' },
+                  { valor: 'Femenino', etiqueta: 'Femenino' },
+                  { valor: 'Otro', etiqueta: 'Otro' },
+                  { valor: 'Prefiero no decir', etiqueta: 'Prefiero no decir' },
+                ]"
+                placeholder="Selecciona"
+                @cambio="validarCampo('sexo')"
+              />
               <small v-if="errores.sexo" class="field-error">{{ errores.sexo }}</small>
             </div>
           </div>
@@ -214,18 +218,17 @@
 
           <div class="user-form-grid">
             <div class="form-group">
-              <label>Rol *</label>
-              <select
+              <BaseSelect
+                :class="{ 'tiene-error': errores.id_rol }"
                 v-model="form.id_rol"
-                :class="{ invalido: errores.id_rol }"
+                etiqueta="Rol"
+                obligatorio
+                placeholder="Selecciona un rol"
+                :opciones="roles.map((r) => ({ valor: r.id, etiqueta: r.nombre }))"
                 :disabled="mode === 'edit' && esPropioUsuario"
-                @change="validarCampo('id_rol')"
-              >
-                <option value="">Selecciona un rol</option>
-                <option v-for="r in roles" :key="r.id" :value="r.id">
-                  {{ r.nombre }}
-                </option>
-              </select>
+                motivo-deshabilitado="No puedes cambiar tu propio rol."
+                @cambio="validarCampo('id_rol')"
+              />
               <small v-if="errores.id_rol" class="field-error">{{ errores.id_rol }}</small>
               <small v-else-if="mode === 'edit' && esPropioUsuario" class="field-help">
                 No puedes cambiar tu propio rol.
@@ -233,11 +236,15 @@
             </div>
 
             <div v-if="mode === 'edit'" class="form-group">
-              <label>Estado</label>
-              <select v-model="form.activo" :disabled="esPropioUsuario">
-                <option :value="true">Activo</option>
-                <option :value="false">Inactivo</option>
-              </select>
+              <BaseSelect
+                v-model="form.activo"
+                etiqueta="Estado"
+                :opciones="[
+                  { valor: true, etiqueta: 'Activo' },
+                  { valor: false, etiqueta: 'Inactivo' },
+                ]"
+                :disabled="esPropioUsuario"
+              />
               <small v-if="esPropioUsuario" class="field-help">No puedes desactivar tu propia cuenta.</small>
             </div>
 
@@ -287,6 +294,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { computed, reactive, ref, watch } from 'vue';
 
 import {

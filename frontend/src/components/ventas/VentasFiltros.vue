@@ -31,16 +31,20 @@
         />
       </div>
 
-      <select
-        :value="estado"
-        @change="$emit('update:estado', $event.target.value)"
-      >
-        <option value="">Todos los estados</option>
-        <option value="Pagada">Pagada</option>
-        <option value="Pendiente">Pendiente</option>
-        <option value="Parcial">Parcial</option>
-        <option value="Anulada">Anulada</option>
-      </select>
+      <BaseSelect
+        :model-value="estado"
+        aria-label="Estado"
+        :opciones="[
+          { valor: 'Pagada', etiqueta: 'Pagada' },
+          { valor: 'Pendiente', etiqueta: 'Pendiente' },
+          { valor: 'Parcial', etiqueta: 'Parcial' },
+          { valor: 'Anulada', etiqueta: 'Anulada' },
+        ]"
+        vacio="Todos los estados"
+        :valor-vacio="''"
+        variante="filtro"
+        @update:model-value="(v) => $emit('update:estado', v)"
+      />
 
       <button
         class="btn btn-p"
@@ -64,6 +68,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 defineProps({
   busqueda: {
     type: String,

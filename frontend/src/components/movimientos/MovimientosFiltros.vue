@@ -8,42 +8,38 @@
     </div>
 
     <div class="inventario-filters movimientos-filters">
-      <select
-        :value="idProducto"
-        @change="$emit('update:idProducto', $event.target.value)"
-      >
-        <option value="">Todos los productos</option>
-        <option
-          v-for="producto in productos"
-          :key="producto.id"
-          :value="producto.id"
-        >
-          {{ producto.nombre_producto }}
-        </option>
-      </select>
+      <BaseSelect
+        :model-value="idProducto"
+        variante="filtro"
+        aria-label="Producto"
+        vacio="Todos los productos"
+        :valor-vacio="''"
+        :opciones="productos.map((p) => comoTexto(opcionProducto(p)))"
+        @update:model-value="(v) => $emit('update:idProducto', v)"
+      />
 
-      <select
-        :value="idAlmacen"
-        @change="$emit('update:idAlmacen', $event.target.value)"
-      >
-        <option value="">Todos los almacenes</option>
-        <option
-          v-for="almacen in almacenes"
-          :key="almacen.id"
-          :value="almacen.id"
-        >
-          {{ almacen.nombre_almacen }}
-        </option>
-      </select>
+      <BaseSelect
+        :model-value="idAlmacen"
+        variante="filtro"
+        aria-label="Almacén"
+        vacio="Todos los almacenes"
+        :valor-vacio="''"
+        :opciones="almacenes.map((a) => comoTexto(opcionAlmacen(a)))"
+        @update:model-value="(v) => $emit('update:idAlmacen', v)"
+      />
 
-      <select
-        :value="tipo"
-        @change="$emit('update:tipo', $event.target.value)"
-      >
-        <option value="">Todos</option>
-        <option value="Entrada">Entradas</option>
-        <option value="Salida">Salidas</option>
-      </select>
+      <BaseSelect
+        :model-value="tipo"
+        aria-label="Tipo de movimiento"
+        :opciones="[
+          { valor: 'Entrada', etiqueta: 'Entradas' },
+          { valor: 'Salida', etiqueta: 'Salidas' },
+        ]"
+        vacio="Todos"
+        :valor-vacio="''"
+        variante="filtro"
+        @update:model-value="(v) => $emit('update:tipo', v)"
+      />
 
       <button
         class="inventario-btn-secondary"
@@ -67,6 +63,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { comoTexto, opcionAlmacen, opcionProducto } from '@/utils/opcionesSelect';
 defineProps({
   productos: {
     type: Array,

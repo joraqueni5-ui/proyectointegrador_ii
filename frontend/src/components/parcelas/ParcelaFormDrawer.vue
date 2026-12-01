@@ -22,6 +22,7 @@
           etiqueta="Productor"
           obligatorio
           :opciones="opcionesProductor"
+          :cargando="cargandoProductores && !productores.length"
           :disabled="Boolean(parcela)"
           placeholder="Escribe el nombre o el carnet"
           :ayuda="parcela ? 'El productor no se cambia al editar.' : ''"
@@ -196,6 +197,7 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   parcela: { type: Object, default: null },
   productores: { type: Array, default: () => [] },
+  cargandoProductores: { type: Boolean, default: false },
   guardando: { type: Boolean, default: false },
   erroresServidor: { type: Object, default: () => ({}) },
   errorGeneral: { type: String, default: '' },

@@ -20,11 +20,16 @@
           />
         </div>
 
-        <select v-model.number="perPage" @change="resetPage">
-          <option :value="10">10 por página</option>
-          <option :value="25">25 por página</option>
-          <option :value="50">50 por página</option>
-        </select>
+        <BaseSelect
+          v-model="perPage"
+          aria-label="perPage"
+          :opciones="[
+            { valor: 10, etiqueta: '10 por página' },
+            { valor: 25, etiqueta: '25 por página' },
+            { valor: 50, etiqueta: '50 por página' },
+          ]"
+          @cambio="resetPage"
+        />
       </div>
     </div>
 
@@ -125,6 +130,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { computed, ref, watch } from 'vue';
 
 const props = defineProps({

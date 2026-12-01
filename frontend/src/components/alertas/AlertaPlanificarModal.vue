@@ -51,25 +51,15 @@
         ================================================== -->
 
         <div class="form-group">
-          <label for="responsableAlerta">
-            Responsable
-
-            <span class="required"> * </span>
-          </label>
-
-          <select
-            id="responsableAlerta"
+          <BaseSelect
             v-model="form.id_responsable"
-            :disabled="saving || cargandoTecnicos"
-          >
-            <option value="">
-              {{ cargandoTecnicos ? 'Cargando responsables...' : 'Selecciona un responsable' }}
-            </option>
-
-            <option v-for="tecnico in tecnicos" :key="tecnico.id" :value="String(tecnico.id)">
-              {{ etiquetaTecnico(tecnico) }}
-            </option>
-          </select>
+            etiqueta="Responsable"
+            obligatorio
+            :cargando="cargandoTecnicos"
+            :disabled="saving"
+            placeholder="Selecciona un responsable"
+            :opciones="tecnicos.map((t) => ({ ...opcionTecnico(t), valor: String(t.id) }))"
+          />
 
           <small v-if="errorTecnicos" class="campo-ayuda-error">
             {{ errorTecnicos }}
@@ -190,6 +180,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { opcionTecnico } from '@/utils/opcionesSelect';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import usuarioService from '@/services/modules/usuarioService';
 

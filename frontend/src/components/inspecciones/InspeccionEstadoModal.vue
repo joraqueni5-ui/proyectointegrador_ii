@@ -23,14 +23,17 @@
         </div>
 
         <div class="form-group">
-          <label>Nuevo estado</label>
-          <select v-model="form.estado">
-            <option value="Pendiente">Pendiente</option>
-            <option value="En_proceso">En proceso</option>
-            <option value="Completada">Completada</option>
-            <option value="Validada">Validada</option>
-            <option value="No_realizada">No realizada</option>
-          </select>
+          <BaseSelect
+            v-model="form.estado"
+            etiqueta="Nuevo estado"
+            :opciones="[
+              { valor: 'Pendiente', etiqueta: 'Pendiente' },
+              { valor: 'En_proceso', etiqueta: 'En proceso' },
+              { valor: 'Completada', etiqueta: 'Completada' },
+              { valor: 'Validada', etiqueta: 'Validada' },
+              { valor: 'No_realizada', etiqueta: 'No realizada' },
+            ]"
+          />
         </div>
 
         <div v-if="form.estado === 'No_realizada'" class="inspeccion-form-grid">
@@ -75,6 +78,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { reactive, ref, watch } from 'vue';
 
 const props = defineProps({

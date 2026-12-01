@@ -39,6 +39,8 @@ function alTeclado(evento) {
   if (!tope || !tope.el.isConnected) return;
 
   if (evento.key === 'Escape') {
+    if (document.querySelector('.ui-sel__panel')) return; // Esc cierra primero la lista abierta
+
     evento.stopPropagation();
 
     if (typeof tope.cerrar === 'function') tope.cerrar();

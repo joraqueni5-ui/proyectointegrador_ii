@@ -8,15 +8,22 @@
     </div>
 
     <div class="inventario-filters productos-filters">
-      <select :value="categoria" @change="$emit('update:categoria', $event.target.value)">
-        <option value="">Todas las categorías</option>
-        <option value="Semilla">Semilla</option>
-        <option value="Bioinsumo">Bioinsumo</option>
-        <option value="Agroquimico">Agroquímico</option>
-        <option value="Fertilizante">Fertilizante</option>
-        <option value="Equipo">Equipo</option>
-        <option value="Otro">Otro</option>
-      </select>
+      <BaseSelect
+        :model-value="categoria"
+        aria-label="Categoría"
+        :opciones="[
+          { valor: 'Semilla', etiqueta: 'Semilla' },
+          { valor: 'Bioinsumo', etiqueta: 'Bioinsumo' },
+          { valor: 'Agroquimico', etiqueta: 'Agroquímico' },
+          { valor: 'Fertilizante', etiqueta: 'Fertilizante' },
+          { valor: 'Equipo', etiqueta: 'Equipo' },
+          { valor: 'Otro', etiqueta: 'Otro' },
+        ]"
+        vacio="Todas las categorías"
+        :valor-vacio="''"
+        variante="filtro"
+        @update:model-value="(v) => $emit('update:categoria', v)"
+      />
 
       <div class="productos-search">
         <i class="ti ti-search"></i>
@@ -62,6 +69,7 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
 defineProps({
   search: {
     type: String,

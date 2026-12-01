@@ -33,149 +33,136 @@
       </div>
 
       <div v-if="usaProducto" class="form-group">
-        <label>Producto</label>
-        <select
-          :value="filtros.id_producto"
-          @change="updateField('id_producto', $event.target.value)"
-        >
-          <option value="">Todos los productos</option>
-          <option
-            v-for="producto in productos"
-            :key="producto.id"
-            :value="producto.id"
-          >
-            {{ producto.nombre_producto }}
-          </option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.id_producto"
+          etiqueta="Producto"
+          variante="filtro"
+          vacio="Todos los productos"
+          :valor-vacio="''"
+          :opciones="productos.map((p) => comoTexto(opcionProducto(p)))"
+          @update:model-value="(v) => updateField('id_producto', v)"
+        />
       </div>
 
       <div v-if="usaCategoria" class="form-group">
-        <label>Categoría</label>
-        <select
-          :value="filtros.categoria"
-          @change="updateField('categoria', $event.target.value)"
-        >
-          <option value="">Todas las categorías</option>
-          <option value="Semilla">Semilla</option>
-          <option value="Bioinsumo">Bioinsumo</option>
-          <option value="Agroquimico">Agroquímico</option>
-          <option value="Fertilizante">Fertilizante</option>
-          <option value="Equipo">Equipo</option>
-          <option value="Otro">Otro</option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.categoria"
+          etiqueta="Categoría"
+          :opciones="[
+            { valor: 'Semilla', etiqueta: 'Semilla' },
+            { valor: 'Bioinsumo', etiqueta: 'Bioinsumo' },
+            { valor: 'Agroquimico', etiqueta: 'Agroquímico' },
+            { valor: 'Fertilizante', etiqueta: 'Fertilizante' },
+            { valor: 'Equipo', etiqueta: 'Equipo' },
+            { valor: 'Otro', etiqueta: 'Otro' },
+          ]"
+          vacio="Todas las categorías"
+          :valor-vacio="''"
+          variante="filtro"
+          @update:model-value="(v) => updateField('categoria', v)"
+        />
       </div>
 
       <div v-if="usaAlmacen" class="form-group">
-        <label>Almacén</label>
-        <select
-          :value="filtros.id_almacen"
-          @change="updateField('id_almacen', $event.target.value)"
-        >
-          <option value="">Todos los almacenes</option>
-          <option
-            v-for="almacen in almacenes"
-            :key="almacen.id"
-            :value="almacen.id"
-          >
-            {{ almacen.nombre_almacen }}
-          </option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.id_almacen"
+          etiqueta="Almacén"
+          variante="filtro"
+          vacio="Todos los almacenes"
+          :valor-vacio="''"
+          :opciones="almacenes.map((a) => comoTexto(opcionAlmacen(a)))"
+          @update:model-value="(v) => updateField('id_almacen', v)"
+        />
       </div>
 
       <div v-if="usaResponsable" class="form-group">
-        <label>Responsable del almacén</label>
-        <select
-          :value="filtros.id_responsable"
-          @change="updateField('id_responsable', $event.target.value)"
-        >
-          <option value="">Todos los responsables</option>
-          <option
-            v-for="responsable in responsables"
-            :key="responsable.id"
-            :value="responsable.id"
-          >
-            {{ responsable.nombre }}
-          </option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.id_responsable"
+          etiqueta="Responsable del almacén"
+          variante="filtro"
+          vacio="Todos los responsables"
+          :valor-vacio="''"
+          :opciones="responsables.map((r) => ({ valor: String(r.id), etiqueta: r.nombre }))"
+          @update:model-value="(v) => updateField('id_responsable', v)"
+        />
       </div>
 
       <div v-if="usaProductor" class="form-group">
-        <label>Productor</label>
-        <select
-          :value="filtros.id_productor"
-          @change="updateField('id_productor', $event.target.value)"
-        >
-          <option value="">Todos los productores</option>
-          <option
-            v-for="productor in productores"
-            :key="productor.id"
-            :value="productor.id"
-          >
-            {{ productor.nombre_completo }}
-          </option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.id_productor"
+          etiqueta="Productor"
+          variante="filtro"
+          vacio="Todos los productores"
+          :valor-vacio="''"
+          :opciones="productores.map((p) => comoTexto(opcionProductor(p)))"
+          @update:model-value="(v) => updateField('id_productor', v)"
+        />
       </div>
 
       <div v-if="usaEstado" class="form-group">
-        <label>Estado</label>
-        <select
-          :value="filtros.estado"
-          @change="updateField('estado', $event.target.value)"
-        >
-          <option value="">Todos los estados</option>
-          <option
-            v-for="estado in estadosDisponibles"
-            :key="estado"
-            :value="estado"
-          >
-            {{ estado }}
-          </option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.estado"
+          etiqueta="Estado"
+          variante="filtro"
+          vacio="Todos los estados"
+          :valor-vacio="''"
+          :opciones="estadosDisponibles.map((e) => ({ valor: e, etiqueta: e }))"
+          @update:model-value="(v) => updateField('estado', v)"
+        />
       </div>
 
       <div v-if="usaMetodoPago" class="form-group">
-        <label>Método de pago</label>
-        <select
-          :value="filtros.metodo_pago"
-          @change="updateField('metodo_pago', $event.target.value)"
-        >
-          <option value="">Todos los métodos</option>
-          <option value="Efectivo">Efectivo</option>
-          <option value="Transferencia">Transferencia</option>
-          <option value="QR">QR</option>
-          <option value="Credito">Crédito</option>
-          <option value="Otro">Otro</option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.metodo_pago"
+          etiqueta="Método de pago"
+          :opciones="[
+            { valor: 'Efectivo', etiqueta: 'Efectivo' },
+            { valor: 'Transferencia', etiqueta: 'Transferencia' },
+            { valor: 'QR', etiqueta: 'QR' },
+            { valor: 'Credito', etiqueta: 'Crédito' },
+            { valor: 'Otro', etiqueta: 'Otro' },
+          ]"
+          vacio="Todos los métodos"
+          :valor-vacio="''"
+          variante="filtro"
+          @update:model-value="(v) => updateField('metodo_pago', v)"
+        />
       </div>
 
       <div v-if="usaTipoMovimiento" class="form-group">
-        <label>Tipo de movimiento</label>
-        <select
-          :value="filtros.tipo_movimiento"
-          @change="updateField('tipo_movimiento', $event.target.value)"
-        >
-          <option value="">Todos</option>
-          <option value="Entrada">Entrada</option>
-          <option value="Salida">Salida</option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.tipo_movimiento"
+          etiqueta="Tipo de movimiento"
+          :opciones="[
+            { valor: 'Entrada', etiqueta: 'Entrada' },
+            { valor: 'Salida', etiqueta: 'Salida' },
+          ]"
+          vacio="Todos"
+          :valor-vacio="''"
+          variante="filtro"
+          @update:model-value="(v) => updateField('tipo_movimiento', v)"
+        />
       </div>
 
       <div v-if="usaMotivo" class="form-group">
-        <label>Motivo</label>
-        <select
-          :value="filtros.motivo"
-          @change="updateField('motivo', $event.target.value)"
-        >
-          <option value="">Todos los motivos</option>
-          <option value="Compra">Compra</option>
-          <option value="Venta">Venta</option>
-          <option value="Devolucion">Devolución</option>
-          <option value="Ajuste_entrada">Ajuste entrada</option>
-          <option value="Ajuste_salida">Ajuste salida</option>
-          <option value="Traslado_entrada">Traslado entrada</option>
-          <option value="Traslado_salida">Traslado salida</option>
-          <option value="Otro">Otro</option>
-        </select>
+        <BaseSelect
+          :model-value="filtros.motivo"
+          etiqueta="Motivo"
+          :opciones="[
+            { valor: 'Compra', etiqueta: 'Compra' },
+            { valor: 'Venta', etiqueta: 'Venta' },
+            { valor: 'Devolucion', etiqueta: 'Devolución' },
+            { valor: 'Ajuste_entrada', etiqueta: 'Ajuste entrada' },
+            { valor: 'Ajuste_salida', etiqueta: 'Ajuste salida' },
+            { valor: 'Traslado_entrada', etiqueta: 'Traslado entrada' },
+            { valor: 'Traslado_salida', etiqueta: 'Traslado salida' },
+            { valor: 'Otro', etiqueta: 'Otro' },
+          ]"
+          vacio="Todos los motivos"
+          :valor-vacio="''"
+          variante="filtro"
+          @update:model-value="(v) => updateField('motivo', v)"
+        />
       </div>
 
       <div v-if="usaMontos" class="form-group">
@@ -206,6 +193,8 @@
 </template>
 
 <script setup>
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import { comoTexto, opcionAlmacen, opcionProducto, opcionProductor } from '@/utils/opcionesSelect';
 const props = defineProps({
   filtros: {
     type: Object,
