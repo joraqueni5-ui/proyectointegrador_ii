@@ -119,7 +119,7 @@ class RiesgoTizonTest extends TestCase
         $this->assertSame('Comunidad de prueba', $a['comunidad']['nombre']);
 
         Http::assertSentCount(1); // las tres consultas usaron la misma respuesta en caché
-        Http::assertSent(fn ($req) => str_contains($req->url(), 'timezone=America%2FLa_Paz') && str_contains($req->url(), 'forecast_days=7'));
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'timezone=America%2FLa_Paz') && str_contains($req->url(), 'forecast_days=7') && str_contains($req->url(), 'elevation=3850'));
     }
 
     public function test_si_open_meteo_no_responde_no_hay_error_500(): void

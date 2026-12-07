@@ -31,7 +31,7 @@ class ClimaService
                 ->whereColumn('p.id_comunidad', 'c.id')
                 ->where('pa.estado', 'Activa'))
             ->orderBy('c.nombre_comunidad')
-            ->get(['c.id', 'c.nombre_comunidad', 'c.municipio', 'c.latitud', 'c.longitud']);
+            ->get(['c.id', 'c.nombre_comunidad', 'c.municipio', 'c.latitud', 'c.longitud', 'c.altitud_msnm']);
     }
 
     /**
@@ -47,7 +47,10 @@ class ClimaService
         $c = config('riesgo_tizon');
         $lat = $comunidades->map(fn ($x) => round((float) $x->latitud, 4))->implode(',');
         $lon = $comunidades->map(fn ($x) => round((float) $x->longitud, 4))->implode(',');
-        $clave = 'clima:open-meteo:'.md5($lat.'|'.$lon.'|'.$c['dias']);
+        // Altitud registrada de cada comunidad: Open-Meteo corrige la temperatura a esa altura
+        // («nan» = usa la del modelo de terreno). En el altiplano esto cambia la mínima varios grados.
+        $alt = $comunidades->map(fn ($x) => $x->altitud_msnm ? (int) $x->altitud_msnm : 'nan')->implode(',');
+        $clave = 'clima:open-meteo:'.md5($lat.'|'.$lon.'|'.$alt.'|'.$c['dias']);
 
         if (($guardado = Cache::get($clave)) !== null) {
             return $guardado;
@@ -60,6 +63,7 @@ class ClimaService
                 ->get($c['url'], [
                     'latitude' => $lat,
                     'longitude' => $lon,
+                    'elevation' => $alt,
                     'hourly' => 'temperature_2m,relative_humidity_2m',
                     'current' => 'temperature_2m,relative_humidity_2m,weather_code',
                     'timezone' => $c['zona_horaria'],
