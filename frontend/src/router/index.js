@@ -181,6 +181,12 @@ const routes = [
         meta: { permiso: 'ver_diagnosticos' },
       },
       {
+        path: 'diagnosticos/nuevo',
+        component: () => import('../views/dashboard/diagnostico/NuevoDiagnosticoView.vue'),
+        name: 'nuevo-diagnostico',
+        meta: { permiso: 'crear_diagnosticos' },
+      },
+      {
         path: 'diagnosticos/validar/:id?',
         component: () => import('../views/dashboard/diagnostico/ValidacionView.vue'),
         name: 'validacion-diagnosticos',
