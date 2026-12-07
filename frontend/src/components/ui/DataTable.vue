@@ -32,7 +32,7 @@
             </td>
             <td v-if="conAcciones" class="al-der ui-dt__acciones">
               <button v-if="mostrarVer" type="button" class="ui-dt__ver" @click="$emit('ver', fila)">Ver</button>
-              <RowMenu v-if="acciones" :acciones="acciones(fila)" :etiqueta="String(fila[columnas[0]?.clave] ?? '')" @accion="(id) => $emit('accion', { id, fila })" />
+              <RowMenu v-if="acciones && acciones(fila).length" :acciones="acciones(fila)" :etiqueta="String(fila[columnas[0]?.clave] ?? '')" @accion="(id) => $emit('accion', { id, fila })" />
             </td>
           </tr>
         </tbody>
@@ -58,7 +58,7 @@
                 <span v-if="valorSecundario(columnas[0], fila)" class="ui-dt__secundario">{{ valorSecundario(columnas[0], fila) }}</span>
               </slot>
             </div>
-            <RowMenu v-if="acciones" :acciones="acciones(fila)" :etiqueta="String(fila[columnas[0]?.clave] ?? '')" @accion="(id) => $emit('accion', { id, fila })" />
+            <RowMenu v-if="acciones && acciones(fila).length" :acciones="acciones(fila)" :etiqueta="String(fila[columnas[0]?.clave] ?? '')" @accion="(id) => $emit('accion', { id, fila })" />
           </header>
           <dl class="ui-dt__datos">
             <div v-for="c in columnas.slice(1)" :key="c.clave">

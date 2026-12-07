@@ -129,4 +129,25 @@ class ValidacionDiagnosticoB5Test extends TestCase
         $this->assertNotContains($seguro, $ids);
         $this->assertNotContains($antiguo, $ids);
     }
+
+    public function test_el_listado_trae_conteos_de_toda_la_tabla_y_busca_por_texto(): void
+    {
+        $a = $this->pendiente();
+        $b = $this->pendiente(91.2, $this->crearInspeccion());
+        DB::table('diagnosticos_cnn')->where('id', $b)->update(['estado_validacion' => 'Rechazado']);
+        DB::table('parcelas')->where('id', $this->idParcela)->update(['nombre_referencial' => 'Lote Ñuñoa_50%']);
+
+        Sanctum::actingAs($this->usuarios['Agrónomo']);
+        $r = $this->getJson('/api/diagnosticos?per_page=1')->assertOk()->json();
+
+        $this->assertCount(1, $r['data']);
+        $this->assertSame(['Pendiente' => 1, 'Confirmado' => 0, 'Corregido' => 0, 'Rechazado' => 1, 'con_duda' => 0, 'total' => 2], $r['conteos']);
+        $this->assertSame(2, $r['total']); // el paginado de siempre no cambia
+
+        $this->assertCount(2, $this->getJson('/api/diagnosticos?buscar=tard')->json('data')); // enfermedad
+        $this->assertCount(2, $this->getJson('/api/diagnosticos?buscar=mamani')->json('data')); // productor
+        $this->assertCount(2, $this->getJson('/api/diagnosticos?buscar=_50%25')->json('data')); // comodines literales
+        $this->assertCount(0, $this->getJson('/api/diagnosticos?buscar=_51%25')->json('data'));
+        $this->getJson('/api/diagnosticos?buscar='.str_repeat('x', 81))->assertUnprocessable()->assertJsonValidationErrors('buscar');
+    }
 }

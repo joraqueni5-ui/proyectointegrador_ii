@@ -33,25 +33,50 @@ class DiagnosticoController extends Controller
             'id_inspeccion' => ['nullable', 'integer', 'exists:inspecciones,id'],
             'estado_validacion' => ['nullable', 'in:Pendiente,Confirmado,Corregido,Rechazado'],
             'con_duda' => ['nullable', 'boolean'],
+            'buscar' => ['nullable', 'string', 'max:80'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ], [
             'con_duda.boolean' => 'El filtro «Con duda» debe ser 1 o 0.',
+            'buscar.max' => 'La búsqueda no debe superar los 80 caracteres.',
         ]);
 
         $diagnosticos = DiagnosticoCNN::with([
-            'enfermedad:id,nombre_comun,nivel_riesgo_base,medidas_control',
-            'inspeccion:id,fecha_visita,id_parcela,estado',
+            'enfermedad:id,nombre_comun,nombre_cientifico,codigo_enfermedad,nivel_riesgo_base,medidas_control',
+            'inspeccion:id,fecha_visita,id_parcela,id_usuario,estado',
+            'inspeccion.usuario:id,name,paterno',
             'inspeccion.parcela:id,codigo_parcela,nombre_referencial,id_productor',
-            'inspeccion.parcela.productor:id,nombre_completo,nombres,apellido_paterno,apellido_materno',
+            'inspeccion.parcela.productor:id,id_comunidad,nombre_completo,nombres,apellido_paterno,apellido_materno',
+            'inspeccion.parcela.productor.comunidad:id,nombre_comunidad',
             'validadoPor:id,name,paterno,materno',
         ])
             ->when($filtros['id_inspeccion'] ?? null, fn ($query, $id) => $query->where('id_inspeccion', $id))
             ->when($filtros['estado_validacion'] ?? null, fn ($query, $estado) => $query->where('estado_validacion', $estado))
             ->when($request->boolean('con_duda'), fn ($query) => $query->conDuda())
+            ->when(trim((string) ($filtros['buscar'] ?? '')), function ($query, $texto) {
+                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $texto).'%';
+
+                $query->where(function ($q) use ($like) {
+                    $q->whereHas('enfermedad', fn ($e) => $e->where('nombre_comun', 'ILIKE', $like))
+                        ->orWhereHas('inspeccion.parcela', fn ($p) => $p->where('codigo_parcela', 'ILIKE', $like)->orWhere('nombre_referencial', 'ILIKE', $like))
+                        ->orWhereHas('inspeccion.parcela.productor', fn ($p) => $p->where('nombre_completo', 'ILIKE', $like));
+                });
+            })
             ->latest()
             ->paginate($filtros['per_page'] ?? 15);
 
-        return response()->json($diagnosticos);
+        // B5: conteos de toda la tabla (no solo de la página) para las píldoras y los KPI. Campo nuevo; el resto no cambia.
+        $conteos = DiagnosticoCNN::query()->selectRaw('estado_validacion, count(*) as n')->groupBy('estado_validacion')->pluck('n', 'estado_validacion');
+
+        return response()->json(array_merge($diagnosticos->toArray(), [
+            'conteos' => [
+                'Pendiente' => (int) ($conteos['Pendiente'] ?? 0),
+                'Confirmado' => (int) ($conteos['Confirmado'] ?? 0),
+                'Corregido' => (int) ($conteos['Corregido'] ?? 0),
+                'Rechazado' => (int) ($conteos['Rechazado'] ?? 0),
+                'con_duda' => DiagnosticoCNN::query()->conDuda()->count(),
+                'total' => (int) $conteos->sum(),
+            ],
+        ]));
     }
 
     public function show(Request $request, DiagnosticoCNN $diagnostico)
