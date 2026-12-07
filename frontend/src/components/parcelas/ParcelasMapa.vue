@@ -52,7 +52,9 @@ import { ESTADOS_SANIDAD, diaDeCultivo, radioParcela, sanidadDe } from '@/utils/
 const props = defineProps({
   parcelas: { type: Array, default: () => [] },
   seleccionadaId: { type: [Number, String, null], default: null },
-  capa: { type: String, default: 'sanidad' }, // sanidad | visitas
+  capa: { type: String, default: 'sanidad' }, // sanidad | visitas | riesgo
+  // Capa «Riesgo por clima» (B6): { idComunidad: 'Alto' | 'Medio' | 'Bajo' | null } — máximo de los próximos 3 días.
+  riesgoPorComunidad: { type: Object, default: () => ({}) },
   inicio: { type: Boolean, default: false }, // variante del Inicio: leyenda a la derecha y tarjeta con foto
 });
 
@@ -76,7 +78,22 @@ function grupoVisita(p) {
   return d <= 7 ? COLORES_VISITA.reciente : COLORES_VISITA.mes;
 }
 
-const colorDe = (p) => (props.capa === 'visitas' ? grupoVisita(p).color : sanidadDe(p).color);
+const COLORES_RIESGO = {
+  Alto: { clave: 'Alto', etiqueta: 'Riesgo alto (3 días)', color: '#f07a2a' },
+  Medio: { clave: 'Medio', etiqueta: 'Riesgo medio', color: '#d97706' },
+  Bajo: { clave: 'Bajo', etiqueta: 'Riesgo bajo', color: '#2e7d5a' },
+  sin: { clave: 'sin', etiqueta: 'Sin pronóstico o en descanso', color: '#8ba3b5' },
+};
+
+function grupoRiesgo(p) {
+  if (p.estado_sanitario === 'descanso') return COLORES_RIESGO.sin;
+
+  const comunidad = p.productor?.id_comunidad ?? p.productor?.comunidad?.id;
+
+  return COLORES_RIESGO[props.riesgoPorComunidad?.[comunidad]] || COLORES_RIESGO.sin;
+}
+
+const colorDe = (p) => (props.capa === 'visitas' ? grupoVisita(p).color : props.capa === 'riesgo' ? grupoRiesgo(p).color : sanidadDe(p).color);
 const falloFoto = ref(false);
 
 const base = ref(null);
@@ -88,7 +105,9 @@ const circulos = new Map();
 const conUbicacion = (p) => Number.isFinite(Number(p.latitud)) && Number.isFinite(Number(p.longitud)) && p.latitud !== null && p.longitud !== null;
 
 const leyenda = computed(() =>
-  props.capa === 'visitas'
+  props.capa === 'riesgo'
+    ? Object.values(COLORES_RIESGO).map((e) => ({ ...e, total: props.parcelas.filter((p) => grupoRiesgo(p).clave === e.clave).length }))
+    : props.capa === 'visitas'
     ? Object.values(COLORES_VISITA).map((e) => ({ ...e, total: props.parcelas.filter((p) => grupoVisita(p).clave === e.clave).length }))
     : Object.values(ESTADOS_SANIDAD).map((e) => ({ ...e, total: props.parcelas.filter((p) => p.estado_sanitario === e.clave).length }))
 );
@@ -162,7 +181,7 @@ function dibujar(ajustar = false) {
 }
 
 watch(() => props.parcelas, () => dibujar(false), { deep: false });
-watch(() => props.capa, () => dibujar(false));
+watch(() => [props.capa, props.riesgoPorComunidad], () => dibujar(false));
 watch(() => props.seleccionadaId, () => (falloFoto.value = false));
 
 watch(

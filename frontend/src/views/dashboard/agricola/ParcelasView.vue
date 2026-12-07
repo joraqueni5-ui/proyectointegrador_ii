@@ -56,9 +56,14 @@
     <!-- Derecha: mapa -->
     <section class="pv__mapa" aria-label="Mapa de sanidad">
       <button class="pv__cerrar-mapa" type="button" @click="mapaAbierto = false"><i class="ti ti-list" aria-hidden="true"></i> Ver lista</button>
+      <div class="pv__capas" role="radiogroup" aria-label="Capa del mapa">
+        <button v-for="c in CAPAS" :key="c.valor" type="button" role="radio" :aria-checked="capa === c.valor" :class="{ 'is-activa': capa === c.valor }" @click="cambiarCapa(c.valor)">{{ c.etiqueta }}</button>
+      </div>
       <ParcelasMapa
         ref="mapa"
         :parcelas="visibles"
+        :capa="capa"
+        :riesgo-por-comunidad="riesgoPorComunidad"
         :seleccionada-id="seleccionadaId"
         @seleccionar="alSeleccionarEnMapa"
         @ver-ficha="abrirFicha"
@@ -99,6 +104,8 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import ParcelaCard from '@/components/parcelas/ParcelaCard.vue';
 import ParcelasMapa from '@/components/parcelas/ParcelasMapa.vue';
+import { useRiesgoTizon } from '@/composables/useRiesgoTizon';
+import { puedeVerClima } from '@/utils/riesgoTizon';
 import ParcelaFormDrawer from '@/components/parcelas/ParcelaFormDrawer.vue';
 import ParcelaFicha from '@/components/parcelas/ParcelaFicha.vue';
 import ParcelaEstadoDialog from '@/components/parcelas/ParcelaEstadoDialog.vue';
@@ -121,6 +128,23 @@ const etapas = ref([]);
 const cargando = ref(true);
 const errorPagina = ref('');
 const busqueda = ref(String(route.query.buscar || ''));
+
+// Capas del mapa: sanidad, riesgo por clima (B6, si el rol lo ve) y visitas. ?capa=riesgo llega desde el Inicio.
+const CAPAS = [
+  { valor: 'sanidad', etiqueta: 'Sanidad' },
+  ...(puedeVerClima() ? [{ valor: 'riesgo', etiqueta: 'Riesgo por clima' }] : []),
+  { valor: 'visitas', etiqueta: 'Visitas' },
+];
+const capa = ref(CAPAS.some((c) => c.valor === route.query.capa) ? String(route.query.capa) : 'sanidad');
+const { resumen: riesgo, cargar: cargarRiesgo } = useRiesgoTizon();
+const riesgoPorComunidad = computed(() => Object.fromEntries((riesgo.value?.comunidades || []).map((c) => [c.id, c.maximo_3_dias])));
+
+if (puedeVerClima()) cargarRiesgo();
+
+function cambiarCapa(valor) {
+  capa.value = valor;
+  router.replace({ query: { ...route.query, capa: valor === 'sanidad' ? undefined : valor } });
+}
 const filtro = ref('todas');
 const seleccionadaId = ref(null);
 const resaltada = ref(null);
@@ -611,5 +635,36 @@ watch(mapaAbierto, async (abierto) => {
     padding-left: 16px;
     padding-right: 16px;
   }
+}
+.pv__capas {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 600;
+  display: inline-flex;
+  padding: 4px;
+  transform: translateX(-50%);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+}
+
+.pv__capas button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #4a6070;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pv__capas button.is-activa {
+  background: #0d3d2b;
+  color: #fff;
 }
 </style>

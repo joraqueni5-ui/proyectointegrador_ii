@@ -42,6 +42,20 @@
           <p v-else class="texto-secundario">Esta parcela no tiene un cultivo activo en este momento.</p>
         </section>
 
+        <section v-if="verClima" class="pf__bloque">
+          <h3>Riesgo de tizón por clima · próximos 3 días <span class="pf__ref">Referencial</span></h3>
+          <p v-if="!riesgo" class="texto-secundario">Consultando el pronóstico…</p>
+          <p v-else-if="!riesgo.disponible" class="texto-secundario">{{ riesgo.motivo }}</p>
+          <p v-else-if="!diasRiesgo.length" class="texto-secundario">Sin pronóstico para la comunidad de esta parcela (sin coordenadas).</p>
+          <ol v-else class="pf__riesgo">
+            <li v-for="d in diasRiesgo" :key="d.fecha" :style="{ '--c': COLOR_RIESGO_CLARO[d.nivel] || COLOR_RIESGO_CLARO.sin }">
+              <strong>{{ d.dia }}</strong>
+              <span class="pf__riesgo-nivel">{{ d.nivel || 'Sin datos' }}</span>
+              <small>mín. {{ d.temperatura_minima === null ? '—' : numero(d.temperatura_minima, { decimales: 1 }) }} °C · {{ d.horas_humedad ?? '—' }} h húmedas</small>
+            </li>
+          </ol>
+        </section>
+
         <section class="pf__bloque">
           <h3>Historial de sanidad</h3>
           <p v-if="cargandoEventos" class="texto-secundario">Cargando historial…</p>
@@ -104,6 +118,8 @@
 <script setup>
 import { computed } from 'vue';
 import { ESTILOS_EVENTO } from '@/utils/eventosSanidad';
+import { useRiesgoTizon } from '@/composables/useRiesgoTizon';
+import { COLOR_RIESGO_CLARO, puedeVerClima } from '@/utils/riesgoTizon';
 import DetailDrawer from '@/components/ui/DetailDrawer.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import PriorityBadge from '@/components/ui/PriorityBadge.vue';
@@ -125,6 +141,18 @@ const props = defineProps({
 });
 
 const estilos = ESTILOS_EVENTO;
+
+// Riesgo de tizón de la comunidad de la parcela (B6): los próximos 3 días del resumen compartido.
+const verClima = puedeVerClima();
+const { resumen: riesgo, cargar: cargarRiesgo } = useRiesgoTizon();
+
+if (verClima) cargarRiesgo();
+
+const diasRiesgo = computed(() => {
+  const idComunidad = props.parcela?.productor?.id_comunidad ?? props.parcela?.productor?.comunidad?.id;
+
+  return (riesgo.value?.comunidades?.find((c) => c.id === idComunidad)?.dias || []).slice(0, 3);
+});
 
 const campanaActual = etiquetaCampana();
 const productor = computed(() => props.parcela?.productor);
@@ -382,5 +410,48 @@ function dibujar(mapa, L) {
   .pf {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.pf__ref {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4a6070;
+}
+
+.pf__riesgo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pf__riesgo li {
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  border-left: 4px solid var(--c);
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.pf__riesgo strong {
+  font-size: 13px;
+  text-transform: capitalize;
+}
+
+.pf__riesgo-nivel {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--c);
+}
+
+.pf__riesgo small {
+  font-size: 11px;
+  color: #4a6070;
 }
 </style>
