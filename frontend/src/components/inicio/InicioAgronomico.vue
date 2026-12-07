@@ -1,0 +1,320 @@
+<template>
+  <div class="pagina ia">
+    <header class="ia__cabeza">
+      <div>
+        <h1>{{ saludo }}, {{ nombre }}</h1>
+        <p v-if="datos">Campaña {{ datos.encabezado.campana }} · {{ numero(datos.encabezado.parcelas_activas, { decimales: 0 }) }} parcelas activas en {{ numero(datos.encabezado.comunidades, { decimales: 0 }) }} comunidades</p>
+      </div>
+      <div class="ia__periodo" role="radiogroup" aria-label="Periodo de los indicadores">
+        <button v-for="p in PERIODOS" :key="p.valor" type="button" role="radio" :aria-checked="periodo === p.valor" :class="{ 'is-activo': periodo === p.valor }" @click="periodo = p.valor">{{ p.etiqueta }}</button>
+      </div>
+    </header>
+
+    <p v-if="error" class="aviso-error" role="alert">{{ error }}</p>
+
+    <div class="ia__fila1" :class="{ 'sin-mapa': !puedeVerMapa }">
+      <section v-if="puedeVerMapa" class="ia__mapa" aria-labelledby="ia-mapa">
+        <header>
+          <h2 id="ia-mapa">Mapa de {{ capa === 'visitas' ? 'visitas' : 'sanidad' }}</h2>
+          <div class="ia__capas" role="radiogroup" aria-label="Capa del mapa">
+            <button v-for="c in CAPAS" :key="c.valor" type="button" role="radio" :aria-checked="capa === c.valor" :class="{ 'is-activo': capa === c.valor }" @click="capa = c.valor">{{ c.etiqueta }}</button>
+          </div>
+        </header>
+        <div class="ia__mapa-caja">
+          <ParcelasMapa :parcelas="parcelas" :seleccionada-id="seleccionada" :capa="capa" inicio @seleccionar="(p) => (seleccionada = p.id)" @ver-ficha="(p) => router.push({ path: '/dashboard/parcelas', query: { parcela: p.id } })" />
+        </div>
+      </section>
+
+      <ParaHoy :datos="datos?.para_hoy" :cargando="cargando && !datos" :id-usuario="usuario.id" />
+    </div>
+
+    <div v-if="kpis.length" class="ia__kpis" :style="{ '--n': kpis.length }">
+      <KpiCard v-for="k in kpis" :key="k.clave" v-bind="k.props" :class="{ 'ia__cargando': cargando }" />
+    </div>
+
+    <DiagnosticosPorValidar v-if="puedeVerDiagnosticos" :diagnosticos="pendientes" :total="totalPendientes" :cargando="cargandoDiag" :puede-validar="puedeValidar" />
+  </div>
+</template>
+
+<script setup>
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import KpiCard from '@/components/ui/KpiCard.vue';
+import ParcelasMapa from '@/components/parcelas/ParcelasMapa.vue';
+import ParaHoy from '@/components/inicio/ParaHoy.vue';
+import DiagnosticosPorValidar from '@/components/inicio/DiagnosticosPorValidar.vue';
+import dashboardService from '@/services/modules/dashboardService';
+import parcelaService from '@/services/modules/parcelaService';
+import diagnosticoService from '@/services/modules/diagnosticoService';
+import { obtenerMensajeError } from '@/services/errorService';
+import { normalizeList } from '@/utils/datos';
+import { bolivianos, numero, porcentaje } from '@/utils/formato';
+import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
+
+// Inicio de Administrador, Agrónomo, Superadmin (y Agricultor, con lo que su permiso permite).
+const router = useRouter();
+const usuario = usuarioGuardado();
+const puede = (p) => tienePermiso(usuario, p);
+
+const PERIODOS = [
+  { valor: 'semana', etiqueta: 'Esta semana' },
+  { valor: 'mes', etiqueta: 'Mes' },
+  { valor: 'campana', etiqueta: 'Campaña' },
+];
+// «Riesgo por clima» se agrega en B6.
+const CAPAS = [
+  { valor: 'sanidad', etiqueta: 'Sanidad' },
+  { valor: 'visitas', etiqueta: 'Visitas' },
+];
+
+const puedeVerMapa = ['gestionar_parcelas', 'ver_inspecciones', 'ver_diagnosticos', 'ver_alertas', 'ver_reportes'].some(puede);
+const puedeVerDiagnosticos = puede('ver_diagnosticos');
+const puedeValidar = puede('validar_diagnosticos');
+
+const periodo = ref('semana');
+const capa = ref('sanidad');
+const datos = ref(null);
+const cargando = ref(true);
+const error = ref('');
+const parcelas = ref([]);
+const seleccionada = ref(null);
+const pendientes = ref([]);
+const totalPendientes = ref(0);
+const cargandoDiag = ref(puedeVerDiagnosticos);
+
+const nombre = String(usuario.name || 'de nuevo').split(' ')[0];
+const saludo = (() => {
+  const h = new Date().getHours();
+
+  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+})();
+
+async function cargarInicio() {
+  cargando.value = true;
+  error.value = '';
+
+  try {
+    datos.value = (await dashboardService.inicio({ periodo: periodo.value })).data;
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudo cargar el Inicio. Revisa tu conexión e intenta de nuevo.');
+  } finally {
+    cargando.value = false;
+  }
+}
+
+onMounted(() => {
+  cargarInicio();
+
+  if (puedeVerMapa) {
+    parcelaService.listar({ todos: 1, resumen: 1 }).then(({ data }) => (parcelas.value = normalizeList(data))).catch(() => {});
+  }
+
+  if (puedeVerDiagnosticos) {
+    diagnosticoService
+      .listar({ estado_validacion: 'Pendiente', per_page: 8 })
+      .then(({ data }) => {
+        pendientes.value = data.data || [];
+        totalPendientes.value = data.total || 0;
+      })
+      .catch(() => {})
+      .finally(() => (cargandoDiag.value = false));
+  }
+});
+
+watch(periodo, cargarInicio);
+
+const etiquetaPeriodo = computed(() => datos.value?.periodo?.etiqueta || '');
+
+// Solo los indicadores que el backend devolvió (cada uno según el permiso del rol).
+const kpis = computed(() => {
+  const k = datos.value?.kpis || {};
+  const lista = [];
+
+  if (k.sanas) {
+    lista.push({
+      clave: 'sanas',
+      props: {
+        etiqueta: 'Parcelas sanas',
+        valor: porcentaje(k.sanas.pct, 0),
+        contexto: `${k.sanas.sanas} de ${k.sanas.en_uso} en uso · hoy (sin historial semanal)`,
+        icono: 'ti-leaf',
+      },
+    });
+  }
+
+  if (k.visitas) {
+    lista.push({
+      clave: 'visitas',
+      props: {
+        etiqueta: 'Visitas',
+        valor: `${k.visitas.hechas} / ${k.visitas.programadas}`,
+        contexto: `hechas / programadas ${etiquetaPeriodo.value}`,
+        serie: k.visitas.serie.map((s) => s.hechas),
+        icono: 'ti-clipboard-check',
+      },
+    });
+  }
+
+  if (k.aciertos) {
+    lista.push({
+      clave: 'aciertos',
+      props: {
+        etiqueta: 'Aciertos de la IA',
+        valor: k.aciertos.pct === null ? '—' : porcentaje(k.aciertos.pct, 0),
+        contexto: `${k.aciertos.confirmados} confirmados de ${k.aciertos.validados} validados ${etiquetaPeriodo.value}`,
+        serie: k.aciertos.serie.map((s) => (s.validados ? (s.confirmados / s.validados) * 100 : 0)),
+        icono: 'ti-sparkles',
+      },
+    });
+  }
+
+  if (k.ventas) {
+    lista.push({
+      clave: 'ventas',
+      props: {
+        etiqueta: 'Ventas',
+        valor: bolivianos(k.ventas.total_bs),
+        contexto: `${etiquetaPeriodo.value} · antes ${bolivianos(k.ventas.anterior_bs)}`,
+        variacion: k.ventas.variacion_pct,
+        serie: k.ventas.serie.map((s) => s.total),
+        icono: 'ti-coins',
+      },
+    });
+  }
+
+  return lista;
+});
+</script>
+
+<style scoped>
+.ia__cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 20px;
+}
+
+.ia__cabeza h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.ia__cabeza p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: #4a6070;
+}
+
+.ia__periodo,
+.ia__capas {
+  display: inline-flex;
+  padding: 4px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.ia__capas {
+  background: #eef3f0;
+  box-shadow: none;
+}
+
+.ia__periodo button,
+.ia__capas button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #4a6070;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ia__periodo button.is-activo,
+.ia__capas button.is-activo {
+  background: #0d3d2b;
+  color: #fff;
+}
+
+.ia__fila1 {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.ia__fila1.sin-mapa {
+  grid-template-columns: 1fr;
+}
+
+.ia__mapa {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 20px;
+}
+
+.ia__mapa header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ia__mapa h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.ia__mapa-caja {
+  height: 440px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.ia__kpis {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.ia__cargando {
+  opacity: 0.5;
+}
+
+@media (max-width: 1023px) {
+  .ia__fila1 {
+    grid-template-columns: 1fr;
+  }
+
+  .ia__kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .ia__cabeza h1 {
+    font-size: 23px;
+  }
+
+  .ia__mapa-caja {
+    height: 340px;
+  }
+
+  .ia__kpis {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

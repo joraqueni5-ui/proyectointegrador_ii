@@ -2,24 +2,28 @@
   <div class="pm">
     <MapaBase ref="base" @listo="alListo" />
 
-    <ul class="pm__leyenda" aria-label="Leyenda del mapa">
+    <ul class="pm__leyenda" :class="{ 'pm__leyenda--der': inicio }" aria-label="Leyenda del mapa">
       <li v-for="e in leyenda" :key="e.clave">
         <i :style="{ background: e.color }"></i>{{ e.etiqueta }} <b>{{ e.total }}</b>
       </li>
       <li v-if="sinUbicacion" class="pm__sin"><i></i>Sin ubicación <b>{{ sinUbicacion }}</b></li>
     </ul>
 
-    <aside v-if="seleccionada" class="pm__tarjeta" aria-live="polite">
+    <aside v-if="seleccionada" class="pm__tarjeta" :class="{ 'pm__tarjeta--inicio': inicio }" aria-live="polite">
       <header>
+        <span v-if="inicio" class="pm__foto">
+          <img v-if="seleccionada.ultima_foto && !falloFoto" :src="urlArchivo(seleccionada.ultima_foto)" alt="Último diagnóstico" @error="falloFoto = true" />
+          <i v-else class="ti ti-leaf" aria-hidden="true"></i>
+        </span>
         <div>
           <strong>{{ seleccionada.nombre_visible }}</strong>
-          <span class="pm__prod">{{ productor }}</span>
+          <span class="pm__prod">{{ inicio ? lineaInicio : productor }}</span>
         </div>
         <PriorityBadge v-if="seleccionada.estado_sanitario === 'alerta' && seleccionada.alerta_puntaje !== null" :puntaje="seleccionada.alerta_puntaje" />
         <StatusBadge v-else :tono="sanidad.tono" :texto="sanidad.clave === 'sana' ? 'Sana' : sanidad.clave === 'sin_visita' ? 'Sin visita +30 días' : sanidad.clave === 'descanso' ? 'En descanso' : 'Con alerta'" />
       </header>
 
-      <dl class="pm__datos">
+      <dl v-if="!inicio" class="pm__datos">
         <div><dt>Superficie</dt><dd>{{ hectareas(seleccionada.superficie_ha) }}</dd></div>
         <div><dt>Cultivo</dt><dd>{{ cultivo.dia }}<small v-if="cultivo.etapa">{{ cultivo.etapa }}</small></dd></div>
         <div><dt>Altitud</dt><dd>{{ seleccionada.altitud_msnm ? altitud(seleccionada.altitud_msnm) : '—' }}</dd></div>
@@ -27,7 +31,7 @@
 
       <footer>
         <BaseButton @click="$emit('ver-ficha', seleccionada)">Ver ficha</BaseButton>
-        <BaseButton variante="secundario" @click="$emit('programar-visita', seleccionada)">Programar visita</BaseButton>
+        <BaseButton v-if="!inicio" variante="secundario" @click="$emit('programar-visita', seleccionada)">Programar visita</BaseButton>
       </footer>
     </aside>
   </div>
@@ -35,6 +39,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { urlArchivo } from '@/services/api';
 import MapaBase from '@/components/mapa/MapaBase.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import PriorityBadge from '@/components/ui/PriorityBadge.vue';
@@ -47,9 +52,32 @@ import { ESTADOS_SANIDAD, diaDeCultivo, radioParcela, sanidadDe } from '@/utils/
 const props = defineProps({
   parcelas: { type: Array, default: () => [] },
   seleccionadaId: { type: [Number, String, null], default: null },
+  capa: { type: String, default: 'sanidad' }, // sanidad | visitas
+  inicio: { type: Boolean, default: false }, // variante del Inicio: leyenda a la derecha y tarjeta con foto
 });
 
 const emit = defineEmits(['seleccionar', 'ver-ficha', 'programar-visita']);
+
+// Capa «Visitas» (Inicio): color según los días desde la última visita.
+const COLORES_VISITA = {
+  reciente: { clave: 'reciente', etiqueta: 'Visitada hace 7 días o menos', color: '#2e7d5a' },
+  mes: { clave: 'mes', etiqueta: 'Entre 8 y 30 días', color: '#d97706' },
+  vieja: { clave: 'vieja', etiqueta: 'Más de 30 días o nunca', color: '#f07a2a' },
+  descanso: { clave: 'descanso', etiqueta: 'En descanso o inactiva', color: '#8ba3b5' },
+};
+
+function grupoVisita(p) {
+  if (p.estado_sanitario === 'descanso') return COLORES_VISITA.descanso;
+
+  const d = p.dias_sin_visita;
+
+  if (d === null || d === undefined || d > 30) return COLORES_VISITA.vieja;
+
+  return d <= 7 ? COLORES_VISITA.reciente : COLORES_VISITA.mes;
+}
+
+const colorDe = (p) => (props.capa === 'visitas' ? grupoVisita(p).color : sanidadDe(p).color);
+const falloFoto = ref(false);
 
 const base = ref(null);
 let mapa = null;
@@ -60,8 +88,19 @@ const circulos = new Map();
 const conUbicacion = (p) => Number.isFinite(Number(p.latitud)) && Number.isFinite(Number(p.longitud)) && p.latitud !== null && p.longitud !== null;
 
 const leyenda = computed(() =>
-  Object.values(ESTADOS_SANIDAD).map((e) => ({ ...e, total: props.parcelas.filter((p) => p.estado_sanitario === e.clave).length }))
+  props.capa === 'visitas'
+    ? Object.values(COLORES_VISITA).map((e) => ({ ...e, total: props.parcelas.filter((p) => grupoVisita(p).clave === e.clave).length }))
+    : Object.values(ESTADOS_SANIDAD).map((e) => ({ ...e, total: props.parcelas.filter((p) => p.estado_sanitario === e.clave).length }))
 );
+
+// Tarjeta del Inicio: «productor · comunidad · superficie».
+const lineaInicio = computed(() => {
+  const p = seleccionada.value;
+  const pr = p?.productor;
+  const nombre = pr ? [String(pr.nombres || '').split(' ')[0], pr.apellido_paterno].filter(Boolean).join(' ') || pr.nombre_completo : '';
+
+  return [nombre, pr?.comunidad?.nombre_comunidad, p ? hectareas(p.superficie_ha) : ''].filter(Boolean).join(' · ');
+});
 const sinUbicacion = computed(() => props.parcelas.filter((p) => !conUbicacion(p)).length);
 
 const seleccionada = computed(() => props.parcelas.find((p) => p.id === props.seleccionadaId) || null);
@@ -94,7 +133,7 @@ function estilo(p, elegida) {
     radius: radioParcela(p.superficie_ha),
     color: elegida ? '#0d3d2b' : '#ffffff',
     weight: elegida ? 4 : 2,
-    fillColor: sanidadDe(p).color,
+    fillColor: colorDe(p),
     fillOpacity: 0.92,
   };
 }
@@ -123,6 +162,8 @@ function dibujar(ajustar = false) {
 }
 
 watch(() => props.parcelas, () => dibujar(false), { deep: false });
+watch(() => props.capa, () => dibujar(false));
+watch(() => props.seleccionadaId, () => (falloFoto.value = false));
 
 watch(
   () => props.seleccionadaId,
@@ -287,5 +328,39 @@ onBeforeUnmount(() => {
     top: 68px;
     left: 12px;
   }
+}
+.pm__leyenda--der {
+  left: auto;
+  right: 12px;
+}
+
+.pm__tarjeta--inicio {
+  right: auto;
+  left: 14px;
+}
+
+.pm__tarjeta--inicio header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pm__foto {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+  background: #edfaf4;
+  color: #2e7d5a;
+  font-size: 28px;
+  overflow: hidden;
+}
+
+.pm__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 </style>
