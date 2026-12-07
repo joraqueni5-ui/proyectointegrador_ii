@@ -105,6 +105,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     */
 
     Route::prefix('dashboard')->group(function () {
+        Route::get('inicio', [DashboardController::class, 'inicio']);
         Route::get('kpis', [DashboardController::class, 'kpis']);
         Route::get('mapa-parcelas', [DashboardController::class, 'mapaParcelas']);
         Route::get('alertas-recientes', [DashboardController::class, 'alertasRecientes']);

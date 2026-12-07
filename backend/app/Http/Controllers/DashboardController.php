@@ -14,6 +14,19 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
+    // GET /api/dashboard/inicio?periodo=semana|mes|campana (B2): cada bloque según los permisos del usuario.
+    public function inicio(Request $request, \App\Services\DashboardInicioService $servicio)
+    {
+        $this->checkPermiso($request, 'ver_dashboard');
+
+        $datos = $request->validate(
+            ['periodo' => ['nullable', 'in:semana,mes,campana']],
+            ['periodo.in' => 'El periodo debe ser «semana», «mes» o «campana».']
+        );
+
+        return response()->json($servicio->calcular($request->user(), $datos['periodo'] ?? 'semana'));
+    }
+
     public function kpis(Request $request)
     {
         $this->checkPermiso($request, 'ver_dashboard');
