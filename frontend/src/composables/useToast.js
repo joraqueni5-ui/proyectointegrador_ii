@@ -27,5 +27,7 @@ export function useToast() {
     cerrar,
     exito: (mensaje, enlace = null) => mostrar({ mensaje, enlace, tipo: 'exito' }),
     error: (mensaje) => mostrar({ mensaje, tipo: 'error', duracion: 6000 }),
+    // Aviso informativo (ni éxito ni error): por ejemplo «otra persona ya validó este diagnóstico».
+    info: (mensaje) => mostrar({ mensaje, tipo: 'info', duracion: 5000 }),
   };
 }

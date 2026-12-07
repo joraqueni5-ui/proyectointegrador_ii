@@ -440,10 +440,9 @@ function closeDetalle() {
   diagnosticoDetalle.value = null;
 }
 
+// B5: la validación se hace en su propia pantalla (cola de pendientes con atajos y vista previa de la alerta).
 function openValidar(diagnostico) {
-  diagnosticoValidar.value = diagnostico;
-  pageError.value = '';
-  showValidarModal.value = true;
+  router.push({ name: 'validacion-diagnosticos', params: { id: diagnostico.id } });
 }
 
 function closeValidar() {

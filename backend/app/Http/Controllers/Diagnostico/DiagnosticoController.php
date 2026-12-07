@@ -58,10 +58,16 @@ class DiagnosticoController extends Controller
     {
         $this->checkPermiso($request, 'ver_diagnosticos');
 
+        // B5: también el técnico, el cultivo con su etapa, las coordenadas y la comunidad (cabecera de la validación).
         return response()->json($diagnostico->load([
-            'inspeccion:id,fecha_visita,id_parcela,estado,observaciones',
-            'inspeccion.parcela:id,codigo_parcela,nombre_referencial,id_productor',
-            'inspeccion.parcela.productor:id,nombre_completo,nombres,apellido_paterno,apellido_materno,carnet_identidad',
+            'inspeccion:id,fecha_visita,hora_visita,id_parcela,id_usuario,id_cultivo,id_etapa_fenologica,estado,observaciones,pct_plantas_afectadas',
+            'inspeccion.usuario:id,name,paterno',
+            'inspeccion.cultivo:id,variedad_papa,id_etapa_fenologica',
+            'inspeccion.cultivo.etapaFenologica:id,nombre',
+            'inspeccion.etapaFenologica:id,nombre',
+            'inspeccion.parcela:id,codigo_parcela,nombre_referencial,id_productor,latitud,longitud',
+            'inspeccion.parcela.productor:id,id_comunidad,nombre_completo,nombres,apellido_paterno,apellido_materno,carnet_identidad',
+            'inspeccion.parcela.productor.comunidad:id,nombre_comunidad,municipio',
             'enfermedad',
             'enfermedad.productosRecomendados.inventarios.almacen',
             'validadoPor:id,name,paterno,materno',

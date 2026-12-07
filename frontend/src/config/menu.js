@@ -23,6 +23,7 @@ export const MENU = [
     icono: 'ti-microscope',
     hijos: [
       { etiqueta: 'Diagnósticos', to: '/dashboard/diagnosticos', permiso: 'ver_diagnosticos' },
+      { etiqueta: 'Validación', to: '/dashboard/diagnosticos/validar', permiso: 'validar_diagnosticos' },
       { etiqueta: 'Enfermedades', to: '/dashboard/enfermedades', permiso: 'gestionar_enfermedades' },
       { etiqueta: 'Desempeño del modelo', to: '/dashboard/desempeno-modelo', permiso: { todos: ['ver_diagnosticos', 'ver_reportes'] } },
     ],

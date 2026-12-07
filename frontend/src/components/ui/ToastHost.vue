@@ -2,7 +2,7 @@
   <Teleport to="body">
     <div class="ui-avisos" aria-live="polite">
       <div v-for="a in avisos.items" :key="a.id" class="ui-aviso" :class="`ui-aviso--${a.tipo}`" role="status">
-        <i :class="['ti', a.tipo === 'error' ? 'ti-alert-circle' : 'ti-circle-check']" aria-hidden="true"></i>
+        <i :class="['ti', a.tipo === 'error' ? 'ti-alert-circle' : a.tipo === 'info' ? 'ti-info-circle' : 'ti-circle-check']" aria-hidden="true"></i>
         <span class="ui-aviso__mensaje">{{ a.mensaje }}</span>
         <RouterLink v-if="a.enlace" :to="a.enlace.to" class="ui-aviso__enlace" @click="cerrar(a.id)">
           {{ a.enlace.texto || 'Ver' }}
@@ -59,6 +59,14 @@ const { cerrar } = useToast();
 
 .ui-aviso--error > i:first-child {
   color: #fecaca;
+}
+
+.ui-aviso--info {
+  background: #1e3a8a;
+}
+
+.ui-aviso--info > i:first-child {
+  color: #bfdbfe;
 }
 
 .ui-aviso__mensaje {
