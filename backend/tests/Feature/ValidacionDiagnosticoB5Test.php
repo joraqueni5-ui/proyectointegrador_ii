@@ -150,4 +150,16 @@ class ValidacionDiagnosticoB5Test extends TestCase
         $this->assertCount(0, $this->getJson('/api/diagnosticos?buscar=_51%25')->json('data'));
         $this->getJson('/api/diagnosticos?buscar='.str_repeat('x', 81))->assertUnprocessable()->assertJsonValidationErrors('buscar');
     }
+
+    public function test_el_filtro_mios_trae_solo_los_diagnosticos_de_mis_visitas(): void
+    {
+        $mio = $this->pendiente(); // la inspección del escenario es del Técnico
+        $ajeno = $this->pendiente(91.2, $this->crearInspeccion('En_proceso', $this->usuarios['Agrónomo']->id));
+
+        Sanctum::actingAs($this->usuarios['Técnico']);
+        $ids = array_column($this->getJson('/api/diagnosticos?mios=1')->assertOk()->json('data'), 'id');
+
+        $this->assertSame([$mio], $ids);
+        $this->assertNotContains($ajeno, $ids);
+    }
 }

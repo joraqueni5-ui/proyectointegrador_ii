@@ -34,6 +34,7 @@ class DiagnosticoController extends Controller
             'estado_validacion' => ['nullable', 'in:Pendiente,Confirmado,Corregido,Rechazado'],
             'con_duda' => ['nullable', 'boolean'],
             'buscar' => ['nullable', 'string', 'max:80'],
+            'mios' => ['nullable', 'boolean'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ], [
             'con_duda.boolean' => 'El filtro «Con duda» debe ser 1 o 0.',
@@ -52,6 +53,8 @@ class DiagnosticoController extends Controller
             ->when($filtros['id_inspeccion'] ?? null, fn ($query, $id) => $query->where('id_inspeccion', $id))
             ->when($filtros['estado_validacion'] ?? null, fn ($query, $estado) => $query->where('estado_validacion', $estado))
             ->when($request->boolean('con_duda'), fn ($query) => $query->conDuda())
+            // B2: «Hoy» del técnico, los diagnósticos de sus propias visitas.
+            ->when($request->boolean('mios'), fn ($query) => $query->whereHas('inspeccion', fn ($i) => $i->where('id_usuario', $request->user()->id)))
             ->when(trim((string) ($filtros['buscar'] ?? '')), function ($query, $texto) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $texto).'%';
 
