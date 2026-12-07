@@ -59,7 +59,8 @@ class DashboardInicioService
             $paraHoy['stock_bajo'] = DB::table('inventarios as i')
                 ->join('productos as p', 'p.id', '=', 'i.id_producto')
                 ->where('p.activo', true)
-                ->whereColumn('i.stock_actual', '<', 'i.stock_minimo')
+                // Misma definición que Inventario → Alertas de stock: sin stock o en el mínimo o por debajo.
+                ->where(fn ($q) => $q->where('i.stock_actual', '<=', 0)->orWhere(fn ($m) => $m->where('i.stock_minimo', '>', 0)->whereColumn('i.stock_actual', '<=', 'i.stock_minimo')))
                 ->count();
         }
 
