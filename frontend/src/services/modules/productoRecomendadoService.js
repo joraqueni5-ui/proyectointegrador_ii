@@ -5,6 +5,11 @@ const productoRecomendadoService = {
     return api.get(`/enfermedades/${idEnfermedad}/productos-recomendados`);
   },
 
+  // Productos activos aún no vinculados, con su stock (no exige permiso de inventario).
+  disponibles(idEnfermedad) {
+    return api.get(`/enfermedades/${idEnfermedad}/productos-recomendados/disponibles`);
+  },
+
   vincular(idEnfermedad, data) {
     return api.post(`/enfermedades/${idEnfermedad}/productos-recomendados`, data);
   },

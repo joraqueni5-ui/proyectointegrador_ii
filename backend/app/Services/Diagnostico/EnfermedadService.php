@@ -10,8 +10,14 @@ class EnfermedadService
 {
     public function listar(array $filtros = [])
     {
+        // B5: nombres de los productos recomendados (chips de las tarjetas) en una sola consulta extra.
         return Enfermedad::query()
             ->withCount('diagnosticos')
+            ->with([
+                'productosRecomendados:id,nombre_producto,unidad_medida',
+                // Producto agrega stock_total: con los inventarios cargados no consulta por cada producto.
+                'productosRecomendados.inventarios:id,id_producto,stock_actual',
+            ])
             ->when(
                 isset($filtros['activo']),
                 fn ($q) => $q->where('activo', filter_var($filtros['activo'], FILTER_VALIDATE_BOOLEAN))

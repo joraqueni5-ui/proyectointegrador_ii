@@ -1,496 +1,304 @@
 <template>
-  <div class="enfermedades-page fade-in">
-    <!-- Contextbar -->
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size:14px"></i>
-        <span>›</span>
-        <span>Diagnóstico IA</span>
-        <span>›</span>
-        <span class="cur">Enfermedades</span>
+  <div class="pagina">
+    <PageHeader
+      titulo="Enfermedades"
+      :resumen="resumen"
+      :migas="[{ texto: 'Inicio', to: '/dashboard' }, { texto: 'Diagnóstico' }, { texto: 'Enfermedades' }]"
+    >
+      <div class="pagina-acciones">
+        <BaseButton v-if="puedeGestionar" icono="ti-plus" @click="abrirCrear">Nueva enfermedad</BaseButton>
       </div>
+    </PageHeader>
 
-      <div class="cbar-right">
-        <button class="btn btn-p" type="button" @click="openCreate">
-          <i class="ti ti-plus"></i>
-          Nueva enfermedad
-        </button>
-      </div>
+    <p v-if="errorPagina" class="aviso-error" role="alert">{{ errorPagina }}</p>
+
+    <FilterBar
+      v-model:busqueda="busqueda"
+      v-model:activo="filtro"
+      placeholder="Nombre común, científico o código"
+      :filtros="pildoras"
+      :filtros-extra="(tipo ? 1 : 0) + (riesgo ? 1 : 0)"
+    >
+      <template #mas>
+        <BaseSelect v-model="tipo" etiqueta="Tipo" limpiable :opciones="['Hongo', 'Bacteria', 'Virus', 'Nematodo', 'Otro'].map((t) => ({ valor: t, etiqueta: t }))" placeholder="Todos los tipos" />
+        <BaseSelect v-model="riesgo" etiqueta="Riesgo base" limpiable :opciones="[{ valor: 'Critico', etiqueta: 'Crítico' }, { valor: 'Alto', etiqueta: 'Alto' }, { valor: 'Medio', etiqueta: 'Medio' }, { valor: 'Bajo', etiqueta: 'Bajo' }]" placeholder="Todos los riesgos" />
+      </template>
+    </FilterBar>
+
+    <div v-if="cargando" class="ve-rejilla" aria-hidden="true"><div v-for="n in 6" :key="n" class="ve-esqueleto"></div></div>
+    <EmptyState
+      v-else-if="!filtradas.length"
+      icono="ti-virus-off"
+      :titulo="enfermedades.length ? 'Ninguna enfermedad coincide' : 'Todavía no hay enfermedades'"
+      :texto="enfermedades.length ? 'Prueba con otra palabra o quita los filtros.' : 'Registra la primera para poder corregir diagnósticos.'"
+    />
+    <div v-else class="ve-rejilla">
+      <EnfermedadTarjeta v-for="e in filtradas" :key="e.id" :enfermedad="e" :acciones="acciones(e)" :resaltada="resaltada === e.id" @ver="abrirDetalle" @accion="alAccion" />
     </div>
 
-    <!-- Header -->
-    <div class="pg-header enfermedades-header">
-      <div>
-        <div class="pg-title">Catálogo de enfermedades</div>
-        <div class="pg-sub">
-          Gestiona enfermedades agrícolas, síntomas, riesgo fitosanitario y medidas de control.
-        </div>
-      </div>
-
-      <button class="btn btn-s" type="button" :disabled="loading" @click="fetchEnfermedades">
-        <i class="ti ti-refresh"></i>
-        {{ loading ? 'Actualizando...' : 'Actualizar' }}
-      </button>
-    </div>
-
-    <div v-if="pageError" class="enfermedades-error">
-      {{ pageError }}
-    </div>
-
-    <!-- KPIs -->
-    <div v-if="!loading" class="enfermedades-stats mb20">
-      <div class="enfermedad-kpi-main">
-        <div class="enfermedad-kpi-label">Catálogo fitosanitario</div>
-        <div class="enfermedad-kpi-value">
-          {{ enfermedades.length }}
-        </div>
-        <div class="enfermedad-kpi-help">
-          enfermedades registradas
-        </div>
-      </div>
-
-      <div class="sc">
-        <div class="slabel">Activas</div>
-        <div class="sval">{{ totalActivas }}</div>
-        <div class="ssub">
-          <i class="ti ti-circle-check up"></i>
-          disponibles
-        </div>
-      </div>
-
-      <div class="sc amber">
-        <div class="slabel">Riesgo alto/crítico</div>
-        <div class="sval">{{ totalRiesgoAlto }}</div>
-        <div class="ssub">
-          <i class="ti ti-alert-triangle"></i>
-          requieren atención
-        </div>
-      </div>
-
-      <div class="sc blue">
-        <div class="slabel">Con diagnósticos</div>
-        <div class="sval">{{ totalConDiagnosticos }}</div>
-        <div class="ssub">
-          <i class="ti ti-microscope up"></i>
-          vinculadas
-        </div>
-      </div>
-    </div>
-
-    <!-- Contenido -->
-    <div class="card enfermedades-card">
-      <div class="enfermedades-toolbar">
-        <div>
-          <h3>Listado de enfermedades</h3>
-          <p>Filtra por nombre, código, tipo, riesgo o estado.</p>
-        </div>
-
-        <div class="enfermedades-filters">
-          <BaseSelect
-            v-model="filtroEstado"
-            aria-label="Estado"
-            :opciones="[
-              { valor: '1', etiqueta: 'Activas' },
-              { valor: '0', etiqueta: 'Inactivas' },
-            ]"
-            vacio="Todos los estados"
-            :valor-vacio="''"
-            variante="filtro"
-          />
-
-          <BaseSelect
-            v-model="filtroTipo"
-            aria-label="Tipo"
-            :opciones="[
-              { valor: 'Hongo', etiqueta: 'Hongo' },
-              { valor: 'Bacteria', etiqueta: 'Bacteria' },
-              { valor: 'Virus', etiqueta: 'Virus' },
-              { valor: 'Nematodo', etiqueta: 'Nematodo' },
-              { valor: 'Otro', etiqueta: 'Otro' },
-            ]"
-            vacio="Todos los tipos"
-            :valor-vacio="''"
-            variante="filtro"
-          />
-
-          <BaseSelect
-            v-model="filtroRiesgo"
-            aria-label="Nivel de riesgo"
-            :opciones="[
-              { valor: 'Bajo', etiqueta: 'Bajo' },
-              { valor: 'Medio', etiqueta: 'Medio' },
-              { valor: 'Alto', etiqueta: 'Alto' },
-              { valor: 'Critico', etiqueta: 'Crítico' },
-            ]"
-            vacio="Todos los riesgos"
-            :valor-vacio="''"
-            variante="filtro"
-          />
-
-          <div class="search-box enfermedades-search">
-            <i class="ti ti-search"></i>
-            <input
-              v-model="search"
-              placeholder="Buscar enfermedad..."
-            />
-          </div>
-        </div>
-      </div>
-
-      <div v-if="loading" class="loading-state">
-        <div class="spinner"></div>
-        <span>Cargando enfermedades...</span>
-      </div>
-
-      <div v-else-if="filteredEnfermedades.length === 0" class="enfermedades-empty">
-        <i class="ti ti-virus-off"></i>
-        <span>No se encontraron enfermedades</span>
-      </div>
-
-      <div v-else class="enfermedades-grid">
-        <article
-          v-for="enfermedad in filteredEnfermedades"
-          :key="enfermedad.id"
-          class="enfermedad-card"
-          :class="`riesgo-${normalizarClase(enfermedad.nivel_riesgo_base)}`"
-        >
-          <div class="enfermedad-card-top">
-            <div class="enfermedad-icon" :class="`icon-${normalizarClase(enfermedad.nivel_riesgo_base)}`">
-              <i class="ti ti-virus"></i>
-            </div>
-
-            <div class="enfermedad-status">
-              <span class="b" :class="enfermedad.activo ? 'bg' : 'bgr'">
-                {{ enfermedad.activo ? 'Activa' : 'Inactiva' }}
-              </span>
-            </div>
-          </div>
-
-          <div class="enfermedad-card-body">
-            <span class="enfermedad-code">
-              {{ enfermedad.codigo_enfermedad }}
-            </span>
-
-            <h3>{{ enfermedad.nombre_comun }}</h3>
-
-            <p v-if="enfermedad.nombre_cientifico" class="enfermedad-scientific">
-              {{ enfermedad.nombre_cientifico }}
-            </p>
-
-            <p class="enfermedad-desc">
-              {{ resumen(enfermedad.descripcion || enfermedad.sintomas) }}
-            </p>
-
-            <div class="enfermedad-tags">
-              <span class="b bb">{{ enfermedad.tipo }}</span>
-
-              <span class="b" :class="badgeRiesgo(enfermedad.nivel_riesgo_base)">
-                Riesgo {{ enfermedad.nivel_riesgo_base }}
-              </span>
-
-              <span class="b bgr">
-                {{ enfermedad.diagnosticos_count ?? 0 }} diagnósticos
-              </span>
-            </div>
-          </div>
-
-          <div class="enfermedad-card-actions">
-            <button class="enfermedad-action view" type="button" @click="openView(enfermedad)">
-              <i class="ti ti-eye"></i>
-              Ver
-            </button>
-
-            <button class="enfermedad-action edit" type="button" @click="openEdit(enfermedad)">
-              <i class="ti ti-pencil"></i>
-              Editar
-            </button>
-
-            <button
-              class="enfermedad-action products"
-              type="button"
-              title="Gestionar productos recomendados"
-              @click="openProductos(enfermedad)"
-            >
-              <i class="ti ti-package"></i>
-              Productos
-            </button>
-
-            <button
-              class="enfermedad-action state"
-              :class="enfermedad.activo ? 'danger' : 'success'"
-              type="button"
-              @click="openEstado(enfermedad)"
-            >
-              <i :class="enfermedad.activo ? 'ti ti-ban' : 'ti ti-check'"></i>
-              {{ enfermedad.activo ? 'Desactivar' : 'Activar' }}
-            </button>
-          </div>
-        </article>
-      </div>
-    </div>
-
-    <EnfermedadFormModal
-      v-if="showFormModal"
-      :mode="modalMode"
-      :enfermedad="selectedEnfermedad"
-      :saving="saving"
-      :error="formError"
-      @close="closeFormModal"
-      @save="handleSave"
+    <EnfermedadDetailDrawer
+      v-model="detalleAbierto"
+      :enfermedad="detalle"
+      :cargando="cargandoDetalle"
+      :puede-gestionar="puedeGestionar"
+      @editar="abrirEditar"
+      @cambiar-estado="pedirCambioEstado"
+      @productos="abrirProductos"
     />
 
-    <EnfermedadViewModal
-      v-if="showViewModal"
-      :enfermedad="selectedEnfermedad"
-      @close="closeViewModal"
-    />
+    <EnfermedadFormDrawer v-model="formAbierto" :enfermedad="editar" :guardando="guardando" :errores-servidor="erroresServidor" :error-general="errorGeneral" @guardar="guardar" />
 
-    <EnfermedadEstadoModal
-      v-if="showEstadoModal"
-      :enfermedad="selectedEnfermedad"
-      :saving="saving"
-      :error="estadoError"
-      @close="closeEstadoModal"
-      @confirm="handleCambiarEstado"
-    />
+    <EnfermedadProductosDrawer v-model="productosAbierto" :enfermedad="paraProductos" @cambio="cargar" />
 
-    <EnfermedadProductosModal
-      v-if="showProductosModal"
-      :enfermedad="selectedEnfermedad"
-      @close="closeProductosModal"
-      @updated="fetchEnfermedades"
-    />
+    <ConfirmDialog
+      v-model="confirmarAbierto"
+      :titulo="`¿Desactivar ${porDesactivar?.nombre_comun || ''}?`"
+      texto-confirmar="Sí, desactivar"
+      texto-cargando="Desactivando…"
+      :cargando="cambiandoEstado"
+      @confirmar="cambiarEstado(porDesactivar)"
+    >
+      Ya no se podrá elegir al corregir un diagnóstico. Sus diagnósticos y alertas anteriores no cambian, y se puede volver a activar.
+    </ConfirmDialog>
   </div>
 </template>
 
 <script setup>
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
-import { ref, computed, onMounted } from 'vue';
-
+import FilterBar from '@/components/ui/FilterBar.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import EnfermedadTarjeta from '@/components/enfermedades/EnfermedadTarjeta.vue';
+import EnfermedadDetailDrawer from '@/components/enfermedades/EnfermedadDetailDrawer.vue';
+import EnfermedadFormDrawer from '@/components/enfermedades/EnfermedadFormDrawer.vue';
+import EnfermedadProductosDrawer from '@/components/enfermedades/EnfermedadProductosDrawer.vue';
 import enfermedadService from '@/services/modules/enfermedadService';
 import { obtenerMensajeError } from '@/services/errorService';
-
-import EnfermedadFormModal from '@/components/enfermedades/EnfermedadFormModal.vue';
-import EnfermedadViewModal from '@/components/enfermedades/EnfermedadViewModal.vue';
-import EnfermedadEstadoModal from '@/components/enfermedades/EnfermedadEstadoModal.vue';
-import EnfermedadProductosModal from '@/components/enfermedades/EnfermedadProductosModal.vue';
-
-import '@/styles/enfermedades.css';
+import { useToast } from '@/composables/useToast';
 import { normalizeList } from '@/utils/datos';
+import { numero } from '@/utils/formato';
+import { CODIGOS_CNN } from '@/config/referenciasEnfermedades';
+import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
+
+const route = useRoute();
+const toast = useToast();
+const puedeGestionar = tienePermiso(usuarioGuardado(), 'gestionar_enfermedades');
 
 const enfermedades = ref([]);
+const cargando = ref(true);
+const errorPagina = ref('');
+const busqueda = ref(String(route.query.buscar || ''));
+const filtro = ref('todas');
+const tipo = ref(null);
+const riesgo = ref(null);
+const resaltada = ref(null);
 
-const loading = ref(true);
-const saving = ref(false);
+const PESO_RIESGO = { Critico: 4, 'Crítico': 4, Alto: 3, Medio: 2, Bajo: 1 };
 
-const pageError = ref('');
-const formError = ref('');
-const estadoError = ref('');
+async function cargar() {
+  try {
+    const { data } = await enfermedadService.listar();
 
-const search = ref('');
-const filtroTipo = ref('');
-const filtroRiesgo = ref('');
-const filtroEstado = ref('');
+    // Primero las 3 clases de la CNN; luego por riesgo y por nombre.
+    enfermedades.value = normalizeList(data).sort(
+      (a, b) =>
+        Number(CODIGOS_CNN.includes(b.codigo_enfermedad)) - Number(CODIGOS_CNN.includes(a.codigo_enfermedad)) ||
+        (PESO_RIESGO[b.nivel_riesgo_base] || 0) - (PESO_RIESGO[a.nivel_riesgo_base] || 0) ||
+        a.nombre_comun.localeCompare(b.nombre_comun, 'es')
+    );
+  } catch (e) {
+    errorPagina.value = obtenerMensajeError(e, 'No se pudieron cargar las enfermedades. Revisa tu conexión e intenta de nuevo.');
+  } finally {
+    cargando.value = false;
+  }
+}
 
-const showFormModal = ref(false);
-const showViewModal = ref(false);
-const showEstadoModal = ref(false);
-const showProductosModal = ref(false);
+onMounted(cargar);
+watch(() => route.query.buscar, (q) => (busqueda.value = String(q || '')));
 
-const modalMode = ref('create');
-const selectedEnfermedad = ref(null);
+const activas = computed(() => enfermedades.value.filter((e) => e.activo));
+const resumen = computed(() =>
+  cargando.value ? '' : `${numero(enfermedades.value.length, { decimales: 0 })} en el catálogo · ${numero(activas.value.length, { decimales: 0 })} activas · 3 las reconoce la CNN`
+);
 
-const totalActivas = computed(() => {
-  return enfermedades.value.filter((e) => e.activo).length;
-});
+const pildoras = computed(() => [
+  { valor: 'todas', etiqueta: 'Todas', conteo: enfermedades.value.length },
+  { valor: 'activas', etiqueta: 'Activas', conteo: activas.value.length },
+  { valor: 'inactivas', etiqueta: 'Inactivas', conteo: enfermedades.value.length - activas.value.length },
+  { valor: 'cnn', etiqueta: 'Las detecta la CNN', conteo: enfermedades.value.filter((e) => CODIGOS_CNN.includes(e.codigo_enfermedad)).length },
+  { valor: 'sin_productos', etiqueta: 'Sin productos', conteo: enfermedades.value.filter((e) => !(e.productos_recomendados || []).length).length },
+]);
 
-const totalRiesgoAlto = computed(() => {
-  return enfermedades.value.filter((e) =>
-    ['Alto', 'Critico'].includes(e.nivel_riesgo_base)
-  ).length;
-});
+const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-const totalConDiagnosticos = computed(() => {
-  return enfermedades.value.filter((e) => Number(e.diagnosticos_count || 0) > 0).length;
-});
-
-const filteredEnfermedades = computed(() => {
-  const q = search.value.trim().toLowerCase();
+const filtradas = computed(() => {
+  const q = sinTildes(busqueda.value).trim();
 
   return enfermedades.value.filter((e) => {
-    const texto = [
-      e.nombre_comun,
-      e.codigo_enfermedad,
-      e.nombre_cientifico,
-      e.tipo,
-      e.nivel_riesgo_base,
-      e.sintomas,
-      e.descripcion,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
+    if (q && !sinTildes([e.nombre_comun, e.nombre_cientifico, e.codigo_enfermedad].join(' ')).includes(q)) return false;
+    if (filtro.value === 'activas' && !e.activo) return false;
+    if (filtro.value === 'inactivas' && e.activo) return false;
+    if (filtro.value === 'cnn' && !CODIGOS_CNN.includes(e.codigo_enfermedad)) return false;
+    if (filtro.value === 'sin_productos' && (e.productos_recomendados || []).length) return false;
+    if (tipo.value && e.tipo !== tipo.value) return false;
+    if (riesgo.value && (e.nivel_riesgo_base === 'Crítico' ? 'Critico' : e.nivel_riesgo_base) !== riesgo.value) return false;
 
-    const matchSearch = !q || texto.includes(q);
-    const matchTipo = !filtroTipo.value || e.tipo === filtroTipo.value;
-    const matchRiesgo = !filtroRiesgo.value || e.nivel_riesgo_base === filtroRiesgo.value;
-
-    const matchEstado =
-      filtroEstado.value === ''
-        ? true
-        : Boolean(e.activo) === Boolean(Number(filtroEstado.value));
-
-    return matchSearch && matchTipo && matchRiesgo && matchEstado;
+    return true;
   });
 });
 
-onMounted(fetchEnfermedades);
+function resaltar(id) {
+  resaltada.value = id;
+  setTimeout(() => (resaltada.value = null), 2200);
+}
 
-async function fetchEnfermedades() {
-  loading.value = true;
-  pageError.value = '';
+const acciones = (e) =>
+  puedeGestionar
+    ? [
+        { id: 'editar', etiqueta: 'Editar', icono: 'ti-pencil' },
+        { id: 'productos', etiqueta: 'Productos recomendados', icono: 'ti-package' },
+        e.activo ? { id: 'desactivar', etiqueta: 'Desactivar', icono: 'ti-circle-off', peligro: true } : { id: 'activar', etiqueta: 'Activar', icono: 'ti-circle-check' },
+      ]
+    : [];
+
+function alAccion({ id, fila }) {
+  if (id === 'editar') abrirEditar(fila);
+  else if (id === 'productos') abrirProductos(fila);
+  else pedirCambioEstado(fila);
+}
+
+// ---------- detalle
+const detalleAbierto = ref(false);
+const detalle = ref(null);
+const cargandoDetalle = ref(false);
+
+async function abrirDetalle(e) {
+  detalle.value = e;
+  detalleAbierto.value = true;
+  cargandoDetalle.value = true;
 
   try {
-    const { data } = await enfermedadService.listar();
-    enfermedades.value = normalizeList(data);
+    detalle.value = (await enfermedadService.obtener(e.id)).data;
   } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las enfermedades.');
-    enfermedades.value = [];
+    toast.error(obtenerMensajeError(err, 'No se pudo cargar el detalle.'));
   } finally {
-    loading.value = false;
+    cargandoDetalle.value = false;
   }
 }
 
-function openCreate() {
-  selectedEnfermedad.value = null;
-  modalMode.value = 'create';
-  pageError.value = '';
-  showFormModal.value = true;
+// ---------- crear / editar
+const formAbierto = ref(false);
+const editar = ref(null);
+const guardando = ref(false);
+const erroresServidor = ref({});
+const errorGeneral = ref('');
+
+function abrirCrear() {
+  editar.value = null;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
+  formAbierto.value = true;
 }
 
-function openEdit(enfermedad) {
-  selectedEnfermedad.value = enfermedad;
-  modalMode.value = 'edit';
-  pageError.value = '';
-  showFormModal.value = true;
+function abrirEditar(e) {
+  editar.value = e;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
+  detalleAbierto.value = false;
+  formAbierto.value = true;
 }
 
-async function openView(enfermedad) {
-  pageError.value = '';
+async function guardar(payload) {
+  if (guardando.value) return;
+
+  guardando.value = true;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
 
   try {
-    const { data } = await enfermedadService.obtener(enfermedad.id);
-    selectedEnfermedad.value = data;
-    showViewModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudo cargar el detalle de la enfermedad.');
-  }
-}
+    const { data } = editar.value ? await enfermedadService.actualizar(editar.value.id, payload) : await enfermedadService.crear(payload);
 
-function openEstado(enfermedad) {
-  selectedEnfermedad.value = enfermedad;
-  estadoError.value = '';
-  showEstadoModal.value = true;
-}
+    await cargar();
+    formAbierto.value = false;
+    resaltar(data?.id ?? editar.value?.id);
+    toast.exito(`Enfermedad «${payload.nombre_comun}» ${editar.value ? 'actualizada' : 'creada'}`);
+  } catch (e) {
+    const errores = e?.response?.data?.errors;
 
-function closeFormModal() {
-  formError.value = '';
-  showFormModal.value = false;
-  selectedEnfermedad.value = null;
-}
-
-function closeViewModal() {
-  showViewModal.value = false;
-  selectedEnfermedad.value = null;
-}
-
-function closeEstadoModal() {
-  showEstadoModal.value = false;
-  selectedEnfermedad.value = null;
-  estadoError.value = '';
-}
-
-async function handleSave(payload) {
-  saving.value = true;
-  formError.value = '';
-
-  try {
-    if (modalMode.value === 'create') {
-      await enfermedadService.crear(payload);
+    if (errores) {
+      erroresServidor.value = Object.fromEntries(Object.entries(errores).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+      errorGeneral.value = 'Revisa los campos marcados en rojo.';
     } else {
-      await enfermedadService.actualizar(selectedEnfermedad.value.id, payload);
+      errorGeneral.value = obtenerMensajeError(e, 'No se pudo guardar la enfermedad.');
     }
-
-    await fetchEnfermedades();
-    closeFormModal();
-  } catch (err) {
-    console.error(err);
-    formError.value = obtenerMensajeError(err, 'Error al guardar enfermedad.');
   } finally {
-    saving.value = false;
+    guardando.value = false;
   }
 }
 
-async function handleCambiarEstado() {
-  if (!selectedEnfermedad.value?.id) {
-    return;
-  }
+// ---------- productos
+const productosAbierto = ref(false);
+const paraProductos = ref(null);
 
-  saving.value = true;
-  estadoError.value = '';
+function abrirProductos(e) {
+  paraProductos.value = e;
+  detalleAbierto.value = false;
+  productosAbierto.value = true;
+}
+
+// ---------- activar / desactivar
+const confirmarAbierto = ref(false);
+const porDesactivar = ref(null);
+const cambiandoEstado = ref(false);
+
+function pedirCambioEstado(e) {
+  detalleAbierto.value = false;
+
+  if (!e.activo) return cambiarEstado(e);
+
+  porDesactivar.value = e;
+  confirmarAbierto.value = true;
+}
+
+async function cambiarEstado(e) {
+  if (cambiandoEstado.value || !e) return;
+
+  cambiandoEstado.value = true;
 
   try {
-    await enfermedadService.cambiarEstado(selectedEnfermedad.value.id);
-    await fetchEnfermedades();
-    closeEstadoModal();
+    await enfermedadService.cambiarEstado(e.id);
+    await cargar();
+    resaltar(e.id);
+    toast.exito(`«${e.nombre_comun}» ${e.activo ? 'desactivada' : 'activada'}`);
   } catch (err) {
-    console.error(err);
-    estadoError.value = obtenerMensajeError(err, 'Error al cambiar el estado.');
+    toast.error(obtenerMensajeError(err, 'No se pudo cambiar el estado.'));
   } finally {
-    saving.value = false;
+    cambiandoEstado.value = false;
+    confirmarAbierto.value = false;
   }
-}
-
-function badgeRiesgo(riesgo) {
-  return {
-    Bajo: 'bg',
-    Medio: 'bb',
-    Alto: 'ba',
-    Critico: 'br',
-  }[riesgo] || 'bgr';
-}
-
-function normalizarClase(value) {
-  return String(value || 'medio')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
-
-function resumen(texto) {
-  if (!texto) {
-    return 'Sin descripción registrada. Agrega síntomas o medidas de control para enriquecer el catálogo.';
-  }
-
-  const limpio = String(texto).trim();
-
-  if (limpio.length <= 120) {
-    return limpio;
-  }
-
-  return `${limpio.slice(0, 120)}...`;
-}
-
-function openProductos(enfermedad) {
-  selectedEnfermedad.value = enfermedad;
-  pageError.value = '';
-  showProductosModal.value = true;
-}
-
-function closeProductosModal() {
-  showProductosModal.value = false;
-  selectedEnfermedad.value = null;
 }
 </script>
+
+<style scoped>
+.ve-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.ve-esqueleto {
+  height: 230px;
+  border-radius: 18px;
+  background: #eef2f6;
+}
+
+@media (max-width: 639px) {
+  .ve-rejilla {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

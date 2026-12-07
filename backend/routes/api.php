@@ -192,6 +192,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
 
     Route::prefix('enfermedades/{enfermedad}/productos-recomendados')->group(function () {
         Route::get('/', [ProductoRecomendadoController::class, 'index']);
+        Route::get('disponibles', [ProductoRecomendadoController::class, 'disponibles']);
         Route::post('/', [ProductoRecomendadoController::class, 'store']);
         Route::put('{producto}', [ProductoRecomendadoController::class, 'update']);
         Route::delete('{producto}', [ProductoRecomendadoController::class, 'destroy']);

@@ -26,6 +26,27 @@ class ProductoRecomendadoController extends Controller
         );
     }
 
+    /**
+     * GET /api/enfermedades/{id}/productos-recomendados/disponibles (B5, solo lectura): productos activos
+     * que todavía no se recomiendan para esta enfermedad, con su stock. Quien gestiona enfermedades
+     * (Agrónomo) no tiene ver_inventario, y sin esta lista no podía vincular productos.
+     */
+    public function disponibles(Request $request, Enfermedad $enfermedad)
+    {
+        $this->checkPermiso($request, 'gestionar_enfermedades');
+
+        $vinculados = $enfermedad->productosRecomendados()->pluck('productos.id');
+
+        return response()->json(
+            Producto::query()
+                ->where('activo', true)
+                ->whereNotIn('id', $vinculados)
+                ->with('inventarios:id,id_producto,stock_actual')
+                ->orderBy('nombre_producto')
+                ->get(['id', 'codigo_producto', 'nombre_producto', 'categoria', 'unidad_medida'])
+        );
+    }
+
     public function store(StoreProductoRecomendadoRequest $request, Enfermedad $enfermedad)
     {
         $this->checkPermiso($request, 'gestionar_enfermedades');
