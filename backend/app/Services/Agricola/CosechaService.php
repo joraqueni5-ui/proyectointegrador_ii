@@ -17,7 +17,8 @@ class CosechaService
 {
     private array $relations = [
         'parcela:id,codigo_parcela,nombre_referencial,superficie_ha,id_productor',
-        'parcela.productor:id,nombre_completo,nombres,apellido_paterno,apellido_materno,carnet_identidad',
+        'parcela.productor:id,id_comunidad,nombre_completo,nombres,apellido_paterno,apellido_materno,carnet_identidad',
+        'parcela.productor.comunidad:id,nombre_comunidad,municipio',
         'cultivo:id,variedad_papa,id_parcela,fecha_siembra,estado',
         'usuario:id,name,paterno',
     ];

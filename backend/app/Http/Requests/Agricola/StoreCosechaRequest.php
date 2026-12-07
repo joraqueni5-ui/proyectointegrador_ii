@@ -71,12 +71,16 @@ class StoreCosechaRequest extends FormRequest
                 'nullable',
                 'numeric',
                 'min:0',
+                'max:999999.99',
+                'decimal:0,2',
             ],
 
             'ingreso_estimado_bs' => [
                 'nullable',
                 'numeric',
                 'min:0',
+                'max:99999999.99',
+                'decimal:0,2',
             ],
 
             'observaciones' => [
@@ -89,6 +93,18 @@ class StoreCosechaRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (Validator $validator) {
+            // El servidor calcula el ingreso (t × 10 qq × precio) si no se envía: debe caber en la columna.
+            $precio = $this->input('precio_unitario_bs');
+            $cantidad = $this->input('cantidad_toneladas');
+            $ingreso = $this->input('ingreso_estimado_bs');
+
+            if (($ingreso === null || $ingreso === '') && is_numeric($precio) && is_numeric($cantidad) && (float) $cantidad * 10 * (float) $precio > 99999999.99) {
+                $validator->errors()->add(
+                    'precio_unitario_bs',
+                    'Con esa cantidad y ese precio el ingreso superaría Bs 99.999.999,99. Revisa la cantidad o el precio por quintal.'
+                );
+            }
+
             $idCultivo = $this->input('id_cultivo');
             $idParcela = $this->input('id_parcela');
 
@@ -154,9 +170,13 @@ class StoreCosechaRequest extends FormRequest
 
             'precio_unitario_bs.numeric' => 'El precio unitario debe ser un número.',
             'precio_unitario_bs.min' => 'El precio unitario no puede ser negativo.',
+            'precio_unitario_bs.max' => 'El precio unitario no puede superar Bs 999.999,99 por quintal.',
+            'precio_unitario_bs.decimal' => 'El precio unitario admite como máximo 2 decimales.',
 
             'ingreso_estimado_bs.numeric' => 'El ingreso estimado debe ser un número.',
             'ingreso_estimado_bs.min' => 'El ingreso estimado no puede ser negativo.',
+            'ingreso_estimado_bs.max' => 'El ingreso estimado no puede superar Bs 99.999.999,99.',
+            'ingreso_estimado_bs.decimal' => 'El ingreso estimado admite como máximo 2 decimales.',
         ];
     }
 }

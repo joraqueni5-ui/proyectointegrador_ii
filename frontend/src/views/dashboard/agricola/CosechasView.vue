@@ -1,731 +1,536 @@
 <template>
-  <div class="cosechas-page fade-in">
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size:14px"></i>
-        <span>›</span>
-        <span>Módulo Agrícola</span>
-        <span>›</span>
-        <span class="cur">{{ trashMode ? 'Papelera de cosechas' : 'Cosechas' }}</span>
+  <div class="pagina">
+    <PageHeader
+      :titulo="papelera ? 'Papelera de cosechas' : 'Cosechas'"
+      :resumen="resumen"
+      :migas="[{ texto: 'Inicio', to: '/dashboard' }, { texto: 'Campo' }, { texto: 'Cosechas', to: papelera ? '/dashboard/cosechas' : undefined }, ...(papelera ? [{ texto: 'Papelera' }] : [])]"
+    >
+      <div class="pagina-acciones">
+        <BaseButton v-if="papelera" variante="secundario" icono="ti-arrow-left" @click="cambiarModo(false)">Volver a cosechas</BaseButton>
+        <template v-else>
+          <BaseButton variante="secundario" icono="ti-trash" @click="cambiarModo(true)">Papelera</BaseButton>
+          <BaseButton variante="secundario" icono="ti-file-spreadsheet" :disabled="!filtradas.length" @click="exportar">Excel</BaseButton>
+          <BaseButton v-if="puedeRegistrar" icono="ti-plus" @click="abrirCrear()">Registrar cosecha</BaseButton>
+        </template>
       </div>
+    </PageHeader>
 
-      <div class="cbar-right">
-        <button
-          class="btn"
-          :class="trashMode ? 'btn-s' : 'btn-d'"
-          type="button"
-          :disabled="loading"
-          @click="toggleTrashMode"
-        >
-          <i :class="trashMode ? 'ti ti-arrow-left' : 'ti ti-trash'"></i>
-          {{ trashMode ? 'Volver a cosechas' : 'Papelera' }}
-        </button>
+    <p v-if="errorPagina" class="aviso-error" role="alert">{{ errorPagina }}</p>
 
-        <button
-          v-if="!trashMode"
-          class="btn btn-p"
-          type="button"
-          @click="openCreate"
-        >
-          <i class="ti ti-plus"></i>
-          Registrar cosecha
-        </button>
-      </div>
+    <p v-if="papelera" class="vk-aviso">
+      <i class="ti ti-info-circle" aria-hidden="true"></i>
+      Las cosechas de la papelera no cuentan en la producción ni en los reportes. Restaura una si se envió por error; su cultivo vuelve a quedar como «Cosechado».
+    </p>
+
+    <div v-else class="rejilla-kpi">
+      <KpiCard etiqueta="Producción" :valor="toneladas(totalToneladas, 1)" :contexto="`${numero(filtradas.length, { decimales: 0 })} cosechas · ${alcance}`" icono="ti-basket" />
+      <KpiCard
+        etiqueta="Rendimiento"
+        :valor="rendimientoPonderado !== null ? `${numero(rendimientoPonderado, { decimales: 1 })} t/ha` : '—'"
+        :contexto="rendimientoPonderado !== null ? `toneladas ÷ hectáreas cosechadas (${hectareas(superficieCosechada)})` : 'sin superficie registrada'"
+        icono="ti-trending-up"
+      />
+      <KpiCard etiqueta="Ingreso estimado" :valor="bolivianos(totalIngreso)" :contexto="conIngreso ? `en ${conIngreso} de ${filtradas.length} cosechas con precio` : 'ninguna cosecha tiene precio'" icono="ti-coins" />
+      <KpiCard etiqueta="Calidad primera" :valor="porcentaje(porcentajePrimera)" contexto="de las toneladas cosechadas" icono="ti-award" />
     </div>
 
-    <div class="pg-header cosechas-header">
-      <div>
-        <div class="pg-title">
-          {{ trashMode ? 'Papelera de cosechas' : 'Control de Producción' }}
-        </div>
-        <div class="pg-sub">
-          {{ trashMode
-            ? 'Cosechas eliminadas lógicamente que pueden ser restauradas.'
-            : 'Registro de cosechas por parcela, variedad y rendimiento productivo.'
-          }}
-        </div>
-      </div>
+    <FilterBar
+      v-model:busqueda="busqueda"
+      v-model:activo="calidad"
+      placeholder="Variedad, parcela, productor, comunidad o código"
+      :filtros="papelera ? [] : pildoras"
+      :filtros-extra="(destino ? 1 : 0) + (parcela ? 1 : 0) + (comunidad ? 1 : 0) + (campana ? 1 : 0)"
+    >
+      <template #mas>
+        <BaseSelect v-model="campana" etiqueta="Campaña" limpiable :opciones="opcionesCampana" placeholder="Todas las campañas" />
+        <BaseSelect v-model="destino" etiqueta="Destino" limpiable :opciones="DESTINOS.map((d) => ({ valor: d, etiqueta: d }))" placeholder="Todos los destinos" />
+        <BaseSelect v-model="parcela" etiqueta="Parcela" limpiable :opciones="opcionesParcelaFiltro" placeholder="Todas las parcelas" />
+        <BaseSelect v-model="comunidad" etiqueta="Comunidad" limpiable :opciones="opcionesComunidadFiltro" placeholder="Todas las comunidades" />
+      </template>
+    </FilterBar>
 
-      <button class="btn btn-s" type="button" :disabled="loading" @click="fetchAll">
-        <i class="ti ti-refresh"></i>
-        {{ loading ? 'Actualizando...' : 'Actualizar' }}
-      </button>
-    </div>
+    <DataTable
+      :columnas="papelera ? columnasPapelera : columnas"
+      :filas="filtradas"
+      :total="cosechas.length"
+      :por-pagina="1000"
+      :cargando="cargando"
+      :acciones="puedeRegistrar ? acciones : null"
+      :resaltar-id="resaltado"
+      :vacio-icono="papelera ? 'ti-trash-off' : 'ti-basket'"
+      :vacio-titulo="textoVacio.titulo"
+      :vacio-texto="textoVacio.texto"
+      @ver="abrirDetalle"
+      @accion="alAccion"
+    >
+      <template #celda-cultivo="{ fila }">
+        <strong class="vk-nombre">{{ fila.cultivo?.variedad_papa || 'Sin cultivo' }}</strong>
+        <span class="vk-sec">{{ fila.parcela?.nombre_visible || fila.parcela?.codigo_parcela }} <span v-if="fila.parcela?.codigo_parcela" class="codigo">{{ fila.parcela.codigo_parcela }}</span></span>
+      </template>
+      <template #celda-productor="{ fila }">
+        <span class="vk-nombre">{{ nombreCortoProductor(fila.parcela?.productor) || '—' }}</span>
+        <span class="vk-sec">{{ fila.parcela?.productor?.comunidad?.nombre_comunidad }}</span>
+      </template>
+      <template #celda-fecha_cosecha="{ fila }">
+        {{ fecha(fila.fecha_cosecha) }}
+        <span class="vk-sec">Campaña {{ etiquetaCampana(fila.fecha_cosecha) }}</span>
+      </template>
+      <template #celda-cantidad_toneladas="{ fila }">
+        <strong>{{ toneladas(fila.cantidad_toneladas) }}</strong>
+        <span class="vk-sec">{{ fila.rendimiento_t_ha ? `${numero(fila.rendimiento_t_ha)} t/ha` : '—' }}</span>
+      </template>
+      <template #celda-calidad="{ fila }">
+        <StatusBadge :tono="tonoCalidad(fila.calidad)" :texto="fila.calidad || '—'" />
+        <span class="vk-sec">{{ fila.destino }}</span>
+      </template>
+      <template #celda-ingreso_estimado_bs="{ fila }">{{ fila.ingreso_estimado_bs ? bolivianos(fila.ingreso_estimado_bs) : '—' }}</template>
+      <template #celda-deleted_at="{ fila }">{{ fecha(fila.deleted_at) }}</template>
+    </DataTable>
 
-    <div v-if="pageError" class="cosechas-error">
-      {{ pageError }}
-    </div>
-
-    <div v-if="trashMode" class="cosechas-trash-info">
-      <i class="ti ti-info-circle"></i>
-      <span>
-        Las cosechas en papelera no aparecen en el listado principal. Puedes restaurarlas si fueron eliminadas por error.
-      </span>
-    </div>
-
-    <div v-if="!loading && !trashMode" class="cosechas-stats mb20">
-      <div class="cosecha-kpi-main">
-        <div class="cosecha-kpi-label">Producción total campaña</div>
-        <div class="cosecha-kpi-value">
-          {{ formatNumber(totalToneladas, 1) }} t
-        </div>
-        <div class="cosecha-kpi-help">
-          {{ cosechas.length }} cosechas registradas
-        </div>
-      </div>
-
-      <div class="sc blue">
-        <div class="slabel">Rendimiento promedio</div>
-        <div class="sval">
-          {{ rendimientoPromedio }}
-          <span class="cosecha-unit">t/ha</span>
-        </div>
-        <div class="ssub">
-          <i class="ti ti-trending-up up"></i>
-          promedio calculado
-        </div>
-      </div>
-
-      <div class="sc amber">
-        <div class="slabel">Ingreso estimado</div>
-        <div class="sval cosecha-money">
-          Bs. {{ formatNumber(totalIngreso, 0) }}
-        </div>
-        <div class="ssub">
-          valor acumulado
-        </div>
-      </div>
-
-      <div class="sc purple">
-        <div class="slabel">Parcelas cosechadas</div>
-        <div class="sval">{{ parcelasCosechadas }}</div>
-        <div class="ssub">
-          <i class="ti ti-map-2"></i>
-          con producción
-        </div>
-      </div>
-    </div>
-
-    <div class="card cosechas-card">
-      <div class="cosechas-toolbar">
-        <div>
-          <h3>{{ trashMode ? 'Cosechas en papelera' : 'Cosechas registradas' }}</h3>
-          <p>
-            {{ trashMode
-              ? 'Revisa y restaura cosechas eliminadas por error.'
-              : 'Filtra por parcela, productor, variedad, calidad o destino.'
-            }}
-          </p>
-        </div>
-
-        <div class="cosechas-filters">
-          <BaseSelect
-            v-if="!trashMode"
-            v-model="filtroCalidad"
-            aria-label="Calidad"
-            :opciones="[
-              { valor: 'Primera', etiqueta: 'Primera' },
-              { valor: 'Segunda', etiqueta: 'Segunda' },
-              { valor: 'Tercera', etiqueta: 'Tercera' },
-              { valor: 'Descarte', etiqueta: 'Descarte' },
-            ]"
-            vacio="Calidad: todas"
-            :valor-vacio="''"
-            variante="filtro"
-          />
-
-          <BaseSelect
-            v-if="!trashMode"
-            v-model="filtroDestino"
-            aria-label="Destino"
-            :opciones="[
-              { valor: 'Venta', etiqueta: 'Venta' },
-              { valor: 'Semilla', etiqueta: 'Semilla' },
-              { valor: 'Autoconsumo', etiqueta: 'Autoconsumo' },
-              { valor: 'Mixto', etiqueta: 'Mixto' },
-            ]"
-            vacio="Destino: todos"
-            :valor-vacio="''"
-            variante="filtro"
-          />
-
-          <BaseSelect
-            v-model="filtroParcela"
-            variante="filtro"
-            aria-label="Parcela"
-            vacio="Todas las parcelas"
-            :valor-vacio="''"
-            :opciones="parcelas.map((p) => opcionParcela(p))"
-          />
-
-          <div class="search-box cosechas-search">
-            <i class="ti ti-search"></i>
-            <input v-model="search" placeholder="Buscar cosecha..." />
-          </div>
-        </div>
-      </div>
-
-      <div v-if="loading" class="loading-state">
-        <div class="spinner"></div>
-        <span>{{ trashMode ? 'Cargando papelera...' : 'Cargando cosechas...' }}</span>
-      </div>
-
-      <div v-else class="cosechas-table-wrap">
-        <table class="tbl cosechas-table">
-          <thead>
-            <tr>
-              <th>Parcela</th>
-              <th>Productor</th>
-              <th>Variedad</th>
-              <th>Fecha</th>
-              <th>Toneladas</th>
-              <th>Rendimiento</th>
-              <th>Calidad</th>
-              <th>Destino</th>
-              <th>Ingreso</th>
-              <th v-if="trashMode">Eliminada</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr v-for="c in filteredCosechas" :key="c.id" :class="{ 'trash-row': trashMode }">
-              <td>
-                <div class="cosecha-parcela-cell">
-                  <strong>{{ c.parcela?.codigo_parcela || '—' }}</strong>
-                  <small>{{ c.parcela?.nombre_referencial || 'Sin referencia' }}</small>
-                </div>
-              </td>
-
-              <td>
-                <div class="cosecha-productor-cell">
-                  <div class="cosecha-avatar">
-                    {{ inicialProductor(c.parcela?.productor) }}
-                  </div>
-                  <span>{{ nombreProductor(c.parcela?.productor) }}</span>
-                </div>
-              </td>
-
-              <td>
-                <span class="b bb">
-                  {{ c.cultivo?.variedad_papa || 'Sin especificar' }}
-                </span>
-              </td>
-
-              <td>{{ formatDate(c.fecha_cosecha) }}</td>
-
-              <td>
-                <strong>{{ formatNumber(c.cantidad_toneladas, 2) }} t</strong>
-              </td>
-
-              <td>
-                <span v-if="c.rendimiento_t_ha" class="b bg">
-                  {{ formatNumber(c.rendimiento_t_ha, 2) }} t/ha
-                </span>
-                <span v-else class="muted">—</span>
-              </td>
-
-              <td>
-                <span class="b" :class="calidadClass(c.calidad)">
-                  {{ c.calidad || '—' }}
-                </span>
-              </td>
-
-              <td>
-                <span class="b bgr">
-                  {{ c.destino || '—' }}
-                </span>
-              </td>
-
-              <td>
-                <span v-if="c.ingreso_estimado_bs" class="cosecha-ingreso">
-                  Bs. {{ formatNumber(c.ingreso_estimado_bs, 0) }}
-                </span>
-                <span v-else class="muted">—</span>
-              </td>
-
-              <td v-if="trashMode">
-                <span class="b bgr">
-                  {{ formatDate(c.deleted_at) }}
-                </span>
-              </td>
-
-              <td>
-                <div class="cosechas-actions">
-                  <button
-                    class="cosecha-action view"
-                    type="button"
-                    title="Ver detalle"
-                    :disabled="saving"
-                    @click="openView(c)"
-                  >
-                    <i class="ti ti-eye"></i>
-                  </button>
-
-                  <button
-                    v-if="!trashMode"
-                    class="cosecha-action edit"
-                    type="button"
-                    title="Editar"
-                    :disabled="saving"
-                    @click="openEdit(c)"
-                  >
-                    <i class="ti ti-pencil"></i>
-                  </button>
-
-                  <button
-                    v-if="!trashMode"
-                    class="cosecha-action delete"
-                    type="button"
-                    title="Enviar a papelera"
-                    :disabled="saving"
-                    @click="openDelete(c)"
-                  >
-                    <i class="ti ti-trash"></i>
-                  </button>
-
-                  <button
-                    v-if="trashMode"
-                    class="cosecha-action restore"
-                    type="button"
-                    title="Restaurar"
-                    :disabled="saving"
-                    @click="openRestore(c)"
-                  >
-                    <i class="ti ti-restore"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr v-if="filteredCosechas.length === 0">
-              <td :colspan="trashMode ? 11 : 10">
-                <div class="cosechas-empty">
-                  <i :class="trashMode ? 'ti ti-trash-off' : 'ti ti-chart-histogram'"></i>
-                  <span>
-                    {{ trashMode
-                      ? 'No hay cosechas en papelera'
-                      : 'No se encontraron cosechas registradas'
-                    }}
-                  </span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <CosechaFormModal
-      v-if="showFormModal"
-      :mode="modalMode"
-      :cosecha="selectedCosecha"
+    <CosechaFormDrawer
+      v-model="formAbierto"
+      :cosecha="cosechaEditar"
       :parcelas="parcelas"
       :cultivos="cultivos"
-      :saving="saving"
-      :error="formError"
-      @close="closeFormModal"
-      @save="handleSave"
+      :cultivo-inicial="cultivoInicial"
+      :guardando="guardando"
+      :errores-servidor="erroresServidor"
+      :error-general="errorGeneral"
+      @guardar="guardar"
     />
 
-    <CosechaViewModal
-      v-if="showViewModal"
-      :cosecha="selectedCosecha"
-      @close="closeViewModal"
-    />
+    <CosechaDetailDrawer v-model="detalleAbierto" :cosecha="cosechaDetalle" @editar="abrirEditar" @eliminar="pedirEliminar" @restaurar="pedirRestaurar" />
 
-    <CosechaDeleteModal
-      v-if="showDeleteModal"
-      :cosecha="selectedCosecha"
-      :saving="saving"
-      :error="deleteError"
-      @close="closeDeleteModal"
-      @confirm="handleDelete"
-    />
-
-    <CosechaRestoreModal
-      v-if="showRestoreModal"
-      :cosecha="selectedCosecha"
-      :saving="saving"
-      :error="restoreError"
-      @close="closeRestoreModal"
-      @confirm="handleRestore"
-    />
+    <ConfirmDialog
+      v-model="confirmarAbierto"
+      :titulo="confirmar.titulo"
+      :texto-confirmar="confirmar.boton"
+      :texto-cargando="confirmar.cargando"
+      :peligro="confirmar.peligro"
+      :cargando="procesando"
+      @confirmar="ejecutarConfirmacion"
+    >
+      <p class="vk-confirmar">{{ confirmar.texto }}</p>
+      <p v-if="errorConfirmar" class="vk-confirmar-error" role="alert">{{ errorConfirmar }}</p>
+    </ConfirmDialog>
   </div>
 </template>
 
 <script setup>
+import { computed, onMounted, provide, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
-import { opcionParcela } from '@/utils/opcionesSelect';
-import { ref, computed, onMounted, provide } from 'vue';
-import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
-
+import KpiCard from '@/components/ui/KpiCard.vue';
+import FilterBar from '@/components/ui/FilterBar.vue';
+import DataTable from '@/components/ui/DataTable.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import CosechaFormDrawer from '@/components/cosechas/CosechaFormDrawer.vue';
+import CosechaDetailDrawer from '@/components/cosechas/CosechaDetailDrawer.vue';
 import cosechaService from '@/services/modules/cosechaService';
 import parcelaService from '@/services/modules/parcelaService';
 import cultivoVariedadService from '@/services/modules/cultivoVariedadService';
 import { obtenerMensajeError } from '@/services/errorService';
-
-import CosechaFormModal from '@/components/cosechas/CosechaFormModal.vue';
-import CosechaViewModal from '@/components/cosechas/CosechaViewModal.vue';
-import CosechaDeleteModal from '@/components/cosechas/CosechaDeleteModal.vue';
-import CosechaRestoreModal from '@/components/cosechas/CosechaRestoreModal.vue';
-
-import '@/styles/cosechas.css';
+import { useToast } from '@/composables/useToast';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 import { normalizeList } from '@/utils/datos';
+import { bolivianos, fecha, hectareas, numero, porcentaje, toneladas } from '@/utils/formato';
+import { campanaDe, etiquetaCampana } from '@/utils/campana';
+import { CALIDADES, DESTINOS, tonoCalidad } from '@/utils/cosecha';
+import { nombreCortoProductor, opcionParcela } from '@/utils/opcionesSelect';
+import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
+
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+
+const puedeRegistrar = computed(() => tienePermiso(usuarioGuardado(), 'registrar_cosechas'));
+const puedeVerCultivos = tienePermiso(usuarioGuardado(), 'gestionar_parcelas');
 
 const cosechas = ref([]);
 const parcelas = ref([]);
 const cultivos = ref([]);
+const cargando = ref(true);
+provide(CATALOGOS_CARGANDO, cargando);
+const errorPagina = ref('');
+const resaltado = ref(null);
+const papelera = ref(route.query.papelera === '1');
 
-const loading = ref(true);
-provide(CATALOGOS_CARGANDO, loading);
-const saving = ref(false);
+const busqueda = ref(String(route.query.buscar || ''));
+const calidad = ref('todas');
+const destino = ref(null);
+const parcela = ref(null);
+const comunidad = ref(null);
+const campana = ref(null);
 
-const pageError = ref('');
-const formError = ref('');
-const deleteError = ref('');
-const restoreError = ref('');
+// ---------- datos
+async function cargarCosechas() {
+  const { data } = papelera.value ? await cosechaService.papelera({ todos: 1 }) : await cosechaService.listar({ todos: 1 });
 
-const search = ref('');
-const filtroCalidad = ref('');
-const filtroDestino = ref('');
-const filtroParcela = ref('');
-
-const trashMode = ref(false);
-
-const showFormModal = ref(false);
-const showViewModal = ref(false);
-const showDeleteModal = ref(false);
-const showRestoreModal = ref(false);
-
-const modalMode = ref('create');
-const selectedCosecha = ref(null);
-
-const totalToneladas = computed(() => {
-  return cosechas.value.reduce((sum, c) => sum + Number(c.cantidad_toneladas || 0), 0);
-});
-
-const rendimientoPromedio = computed(() => {
-  const conRendimiento = cosechas.value.filter((c) => Number(c.rendimiento_t_ha) > 0);
-
-  if (!conRendimiento.length) {
-    return '—';
-  }
-
-  const total = conRendimiento.reduce((sum, c) => sum + Number(c.rendimiento_t_ha || 0), 0);
-
-  return (total / conRendimiento.length).toFixed(2);
-});
-
-const totalIngreso = computed(() => {
-  return cosechas.value.reduce((sum, c) => sum + Number(c.ingreso_estimado_bs || 0), 0);
-});
-
-const parcelasCosechadas = computed(() => {
-  return new Set(
-    cosechas.value
-      .map((c) => c.id_parcela || c.parcela?.id)
-      .filter(Boolean)
-  ).size;
-});
-
-const filteredCosechas = computed(() => {
-  const q = search.value.trim().toLowerCase();
-
-  return cosechas.value.filter((c) => {
-    const texto = [
-      c.parcela?.codigo_parcela,
-      c.parcela?.nombre_referencial,
-      nombreProductor(c.parcela?.productor),
-      c.parcela?.productor?.carnet_identidad,
-      c.cultivo?.variedad_papa,
-      c.calidad,
-      c.destino,
-      c.observaciones,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
-
-    const matchSearch = !q || texto.includes(q);
-
-    const matchCalidad =
-      trashMode.value || !filtroCalidad.value || c.calidad === filtroCalidad.value;
-
-    const matchDestino =
-      trashMode.value || !filtroDestino.value || c.destino === filtroDestino.value;
-
-    const idParcela = c.id_parcela || c.parcela?.id;
-
-    const matchParcela =
-      !filtroParcela.value || Number(idParcela) === Number(filtroParcela.value);
-
-    return matchSearch && matchCalidad && matchDestino && matchParcela;
-  });
-});
-
-onMounted(fetchAll);
-
-async function fetchAll() {
-  loading.value = true;
-  pageError.value = '';
-
-  try {
-    await Promise.all([
-      fetchCosechas(),
-      fetchParcelas(),
-      fetchCultivos(),
-    ]);
-  } finally {
-    loading.value = false;
-  }
+  cosechas.value = normalizeList(data);
 }
 
-async function fetchCosechas() {
-  try {
-    const { data } = trashMode.value
-      ? await cosechaService.papelera({ todos: 1 })
-      : await cosechaService.listar({ todos: 1 });
+// Parcelas y cultivos para el formulario. Cultivos exige gestionar_parcelas: sin ese permiso el
+// formulario sigue funcionando con los cultivos que vienen dentro de cada parcela (cultivo_activo).
+async function cargarCatalogos() {
+  const [p, c] = await Promise.all([
+    parcelaService.listar({ todos: 1, resumen: 1 }).catch(() => ({ data: [] })),
+    puedeVerCultivos ? cultivoVariedadService.listar({ todos: 1 }).catch(() => ({ data: [] })) : Promise.resolve({ data: [] }),
+  ]);
 
-    cosechas.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      trashMode.value
-        ? 'No se pudieron cargar las cosechas en papelera.'
-        : 'No se pudieron cargar las cosechas.'
-    );
+  parcelas.value = normalizeList(p.data);
+  cultivos.value = puedeVerCultivos
+    ? normalizeList(c.data)
+    : parcelas.value.filter((x) => x.cultivo_activo).map((x) => ({ ...x.cultivo_activo, id_parcela: x.id, estado: 'Activo' }));
+}
+
+async function cargar() {
+  cargando.value = true;
+  errorPagina.value = '';
+
+  try {
+    await Promise.all([cargarCosechas(), papelera.value ? null : cargarCatalogos()]);
+  } catch (e) {
+    errorPagina.value = obtenerMensajeError(e, 'No se pudieron cargar las cosechas. Revisa tu conexión e intenta de nuevo.');
     cosechas.value = [];
+  } finally {
+    cargando.value = false;
+  }
+
+  if (route.query.nueva && puedeRegistrar.value && !papelera.value) {
+    abrirCrear(route.query.cultivo);
+    router.replace({ query: { ...route.query, nueva: undefined, cultivo: undefined } });
   }
 }
 
-async function fetchParcelas() {
-  try {
-    const { data } = await parcelaService.listar({
-      todos: 1,
-      resumen: 1,
-    });
+onMounted(cargar);
+watch(() => route.query.buscar, (q) => (busqueda.value = String(q || '')));
 
-    parcelas.value = normalizeList(data)
-      .filter((p) => p.estado !== 'Inactiva');
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las parcelas.');
-    parcelas.value = [];
+function cambiarModo(aPapelera) {
+  papelera.value = aPapelera;
+  busqueda.value = '';
+  calidad.value = 'todas';
+  destino.value = parcela.value = comunidad.value = campana.value = null;
+  router.replace({ query: aPapelera ? { papelera: '1' } : {} });
+  cargar();
+}
+
+// ---------- filtros
+const campanaDeCosecha = (k) => campanaDe(k.fecha_cosecha)?.etiqueta || '';
+
+const pildoras = computed(() => [
+  { valor: 'todas', etiqueta: 'Todas', conteo: cosechas.value.length },
+  ...CALIDADES.map((c) => ({ valor: c, etiqueta: c, conteo: cosechas.value.filter((k) => k.calidad === c).length })),
+]);
+
+const opcionesCampana = computed(() =>
+  [...new Set(cosechas.value.map(campanaDeCosecha).filter(Boolean))].sort((a, b) => b.localeCompare(a)).map((e) => ({ valor: e, etiqueta: `Campaña ${e}` }))
+);
+
+const opcionesParcelaFiltro = computed(() => {
+  const vistas = new Map();
+
+  for (const k of cosechas.value) if (k.parcela) vistas.set(k.parcela.id, k.parcela);
+
+  return [...vistas.values()].map((p) => opcionParcela(p, { cultivo: undefined }));
+});
+
+const opcionesComunidadFiltro = computed(() => {
+  const vistas = new Map();
+
+  for (const k of cosechas.value) {
+    const c = k.parcela?.productor?.comunidad;
+
+    if (c) vistas.set(c.id, c.nombre_comunidad);
   }
-}
 
-async function fetchCultivos() {
-  try {
-    const { data } = await cultivoVariedadService.listar({
-      todos: 1,
-    });
+  return [...vistas].map(([valor, etiqueta]) => ({ valor, etiqueta })).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'));
+});
 
-    cultivos.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar los cultivos.');
-    cultivos.value = [];
-  }
-}
+const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
-async function toggleTrashMode() {
-  trashMode.value = !trashMode.value;
-  search.value = '';
-  filtroCalidad.value = '';
-  filtroDestino.value = '';
-  filtroParcela.value = '';
-  await fetchAll();
-}
+const filtradas = computed(() => {
+  const q = sinTildes(busqueda.value).trim();
 
-function openCreate() {
-  selectedCosecha.value = null;
-  modalMode.value = 'create';
-  pageError.value = '';
-  showFormModal.value = true;
-}
+  return cosechas.value.filter((k) => {
+    if (q) {
+      const p = k.parcela;
+      const texto = sinTildes(
+        [k.cultivo?.variedad_papa, p?.codigo_parcela, p?.nombre_visible, p?.productor?.nombre_completo, p?.productor?.carnet_identidad, p?.productor?.comunidad?.nombre_comunidad, k.calidad, k.destino, k.observaciones]
+          .filter(Boolean)
+          .join(' ')
+      );
 
-async function openEdit(cosecha) {
-  pageError.value = '';
-
-  try {
-    const { data } = await cosechaService.obtener(cosecha.id);
-    selectedCosecha.value = data;
-    modalMode.value = 'edit';
-    showFormModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudo cargar la cosecha para editar.');
-  }
-}
-
-function openView(cosecha) {
-  selectedCosecha.value = cosecha;
-  showViewModal.value = true;
-}
-
-function openDelete(cosecha) {
-  selectedCosecha.value = cosecha;
-  deleteError.value = '';
-  showDeleteModal.value = true;
-}
-
-function openRestore(cosecha) {
-  selectedCosecha.value = cosecha;
-  restoreError.value = '';
-  showRestoreModal.value = true;
-}
-
-function closeFormModal() {
-  formError.value = '';
-  showFormModal.value = false;
-  selectedCosecha.value = null;
-}
-
-function closeViewModal() {
-  showViewModal.value = false;
-  selectedCosecha.value = null;
-}
-
-function closeDeleteModal() {
-  showDeleteModal.value = false;
-  selectedCosecha.value = null;
-  deleteError.value = '';
-}
-
-function closeRestoreModal() {
-  showRestoreModal.value = false;
-  selectedCosecha.value = null;
-  restoreError.value = '';
-}
-
-async function handleSave(payload) {
-  saving.value = true;
-  formError.value = '';
-
-  try {
-    if (modalMode.value === 'create') {
-      await cosechaService.crear(payload);
-    } else {
-      await cosechaService.actualizar(selectedCosecha.value.id, payload);
+      if (!texto.includes(q)) return false;
     }
 
-    await Promise.all([
-  fetchCosechas(),
-  fetchCultivos(),
-]);
+    if (!papelera.value && calidad.value !== 'todas' && k.calidad !== calidad.value) return false;
+    if (destino.value && k.destino !== destino.value) return false;
+    if (parcela.value && Number(k.id_parcela) !== Number(parcela.value)) return false;
+    if (comunidad.value && k.parcela?.productor?.comunidad?.id !== comunidad.value) return false;
+    if (campana.value && campanaDeCosecha(k) !== campana.value) return false;
 
-closeFormModal();
-  } catch (err) {
-    console.error(err);
-    formError.value = obtenerMensajeError(err, 'Error al guardar cosecha.');
-  } finally {
-    saving.value = false;
-  }
-}
+    return true;
+  });
+});
 
-async function handleDelete() {
-  if (!selectedCosecha.value?.id) {
-    return;
-  }
+const hayFiltros = computed(() => Boolean(busqueda.value || calidad.value !== 'todas' || destino.value || parcela.value || comunidad.value || campana.value));
 
-  saving.value = true;
-  deleteError.value = '';
+const textoVacio = computed(() => {
+  if (papelera.value) return { titulo: 'La papelera está vacía', texto: 'Aquí aparecen las cosechas que se envían a la papelera.' };
+  if (cosechas.value.length) return { titulo: 'Ninguna cosecha coincide con la búsqueda', texto: 'Prueba con otra palabra o quita los filtros.' };
 
-  try {
-    await cosechaService.eliminar(selectedCosecha.value.id);
-    await Promise.all([
-  fetchCosechas(),
-  fetchCultivos(),
-]);
-    closeDeleteModal();
-  } catch (err) {
-    console.error(err);
-    deleteError.value = obtenerMensajeError(err, 'Error al enviar la cosecha a papelera.');
-  } finally {
-    saving.value = false;
-  }
-}
+  return { titulo: 'Todavía no hay cosechas', texto: 'Registra la primera cosecha desde aquí o desde un cultivo activo.' };
+});
 
-async function handleRestore() {
-  if (!selectedCosecha.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-  restoreError.value = '';
-
-  try {
-    await cosechaService.restaurar(selectedCosecha.value.id);
-    await Promise.all([
-  fetchCosechas(),
-  fetchCultivos(),
-]);
-    closeRestoreModal();
-  } catch (err) {
-    console.error(err);
-    restoreError.value = obtenerMensajeError(err, 'Error al restaurar la cosecha.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-function nombreProductor(productor) {
-  if (!productor) {
-    return '—';
-  }
-
-  return productor.nombre_completo || [
-    productor.nombres,
-    productor.apellido_paterno,
-    productor.apellido_materno,
+const descripcionFiltros = computed(() =>
+  [
+    busqueda.value && `búsqueda «${busqueda.value}»`,
+    calidad.value !== 'todas' && `calidad ${calidad.value}`,
+    destino.value && `destino ${destino.value}`,
+    parcela.value && opcionesParcelaFiltro.value.find((o) => o.valor === parcela.value)?.etiqueta,
+    comunidad.value && opcionesComunidadFiltro.value.find((o) => o.valor === comunidad.value)?.etiqueta,
+    campana.value && `Campaña ${campana.value}`,
   ]
     .filter(Boolean)
-    .join(' ') || '—';
+    .join(' · ')
+);
+
+// ---------- indicadores (siguen a los filtros)
+const alcance = computed(() => (campana.value ? `campaña ${campana.value}` : hayFiltros.value ? 'con los filtros aplicados' : 'todas las campañas'));
+const totalToneladas = computed(() => filtradas.value.reduce((s, k) => s + Number(k.cantidad_toneladas || 0), 0));
+
+// Rendimiento ponderado: toneladas totales entre hectáreas cosechadas (no el promedio de los t/ha de cada fila).
+const conSuperficie = computed(() => filtradas.value.filter((k) => Number(k.parcela?.superficie_ha) > 0));
+const superficieCosechada = computed(() => conSuperficie.value.reduce((s, k) => s + Number(k.parcela.superficie_ha), 0));
+const rendimientoPonderado = computed(() =>
+  superficieCosechada.value > 0 ? conSuperficie.value.reduce((s, k) => s + Number(k.cantidad_toneladas || 0), 0) / superficieCosechada.value : null
+);
+
+const conIngreso = computed(() => filtradas.value.filter((k) => Number(k.ingreso_estimado_bs) > 0).length);
+const totalIngreso = computed(() => filtradas.value.reduce((s, k) => s + Number(k.ingreso_estimado_bs || 0), 0));
+const porcentajePrimera = computed(() =>
+  totalToneladas.value > 0 ? (filtradas.value.filter((k) => k.calidad === 'Primera').reduce((s, k) => s + Number(k.cantidad_toneladas || 0), 0) / totalToneladas.value) * 100 : null
+);
+
+const resumen = computed(() => {
+  if (cargando.value) return '';
+  if (papelera.value) return `${numero(cosechas.value.length, { decimales: 0 })} ${cosechas.value.length === 1 ? 'cosecha' : 'cosechas'} en la papelera`;
+
+  const parcelasCosechadas = new Set(cosechas.value.map((k) => k.id_parcela)).size;
+
+  return `${numero(cosechas.value.length, { decimales: 0 })} cosechas en ${numero(parcelasCosechadas, { decimales: 0 })} parcelas · ${toneladas(cosechas.value.reduce((s, k) => s + Number(k.cantidad_toneladas || 0), 0), 1)} en total`;
+});
+
+// ---------- tabla
+const columnas = [
+  { clave: 'cultivo', titulo: 'Cosecha' },
+  { clave: 'productor', titulo: 'Productor' },
+  { clave: 'fecha_cosecha', titulo: 'Fecha' },
+  { clave: 'cantidad_toneladas', titulo: 'Cantidad', align: 'der' },
+  { clave: 'calidad', titulo: 'Calidad y destino' },
+  { clave: 'ingreso_estimado_bs', titulo: 'Ingreso estimado', align: 'der' },
+];
+
+const columnasPapelera = [...columnas.slice(0, 4), { clave: 'deleted_at', titulo: 'En papelera desde' }];
+
+const acciones = () =>
+  papelera.value
+    ? [{ id: 'restaurar', etiqueta: 'Restaurar', icono: 'ti-restore' }]
+    : [
+        { id: 'editar', etiqueta: 'Editar', icono: 'ti-pencil' },
+        { id: 'eliminar', etiqueta: 'Enviar a la papelera', icono: 'ti-trash', peligro: true },
+      ];
+
+function alAccion({ id, fila }) {
+  if (id === 'editar') abrirEditar(fila);
+  else if (id === 'eliminar') pedirEliminar(fila);
+  else if (id === 'restaurar') pedirRestaurar(fila);
 }
 
-function inicialProductor(productor) {
-  const nombre = nombreProductor(productor);
-
-  return nombre && nombre !== '—'
-    ? nombre.charAt(0).toUpperCase()
-    : '?';
+function resaltar(id) {
+  resaltado.value = id;
+  setTimeout(() => (resaltado.value = null), 2200);
 }
 
-function calidadClass(calidad) {
-  return {
-    Primera: 'bg',
-    Segunda: 'bb',
-    Tercera: 'ba',
-    Descarte: 'bgr',
-  }[calidad] || 'badge-gray';
+// ---------- crear / editar
+const formAbierto = ref(false);
+const cosechaEditar = ref(null);
+const cultivoInicial = ref(null);
+const guardando = ref(false);
+const erroresServidor = ref({});
+const errorGeneral = ref('');
+
+function abrirCrear(idCultivo = null) {
+  cosechaEditar.value = null;
+  cultivoInicial.value = idCultivo ? Number(idCultivo) : null;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
+  formAbierto.value = true;
 }
 
-function formatDate(value) {
-  if (!value) return '—';
+function abrirEditar(k) {
+  cosechaEditar.value = k;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
+  detalleAbierto.value = false;
+  formAbierto.value = true;
+}
 
-  const date = new Date(value);
+async function guardar(payload) {
+  if (guardando.value) return;
 
-  if (Number.isNaN(date.getTime())) {
-    return String(value).slice(0, 10);
+  guardando.value = true;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
+
+  try {
+    const editando = cosechaEditar.value;
+    const { data } = editando ? await cosechaService.actualizar(editando.id, payload) : await cosechaService.crear(payload);
+
+    await Promise.all([cargarCosechas(), cargarCatalogos()]);
+    formAbierto.value = false;
+    resaltar(data?.id ?? editando?.id);
+    toast.exito(editando ? 'Cosecha actualizada' : `Cosecha de ${toneladas(payload.cantidad_toneladas)} registrada; el cultivo quedó como «Cosechado»`);
+  } catch (e) {
+    const errores = e?.response?.data?.errors;
+
+    if (errores) {
+      erroresServidor.value = Object.fromEntries(Object.entries(errores).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+      errorGeneral.value = 'Revisa los campos marcados en rojo.';
+    } else {
+      errorGeneral.value = obtenerMensajeError(e, 'No se pudo guardar la cosecha. Intenta de nuevo.');
+    }
+  } finally {
+    guardando.value = false;
   }
-
-  return date.toLocaleDateString('es-BO', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
 }
 
-function formatNumber(value, decimals = 2) {
-  if (value === null || value === undefined || value === '') {
-    return '0';
-  }
+// ---------- detalle
+const detalleAbierto = ref(false);
+const cosechaDetalle = ref(null);
 
-  return Number(value).toLocaleString('es-BO', {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
+function abrirDetalle(k) {
+  cosechaDetalle.value = k;
+  detalleAbierto.value = true;
+}
+
+// ---------- papelera y restauración
+const confirmarAbierto = ref(false);
+const confirmar = ref({});
+const cosechaConfirmar = ref(null);
+const procesando = ref(false);
+const errorConfirmar = ref('');
+
+function pedirEliminar(k) {
+  cosechaConfirmar.value = k;
+  errorConfirmar.value = '';
+  confirmar.value = {
+    accion: 'eliminar',
+    titulo: `¿Enviar a la papelera la cosecha del ${fecha(k.fecha_cosecha)}?`,
+    texto: `${toneladas(k.cantidad_toneladas)} de ${k.cultivo?.variedad_papa || 'papa'} en ${k.parcela?.nombre_visible || k.parcela?.codigo_parcela}. Dejará de contar en la producción y, si su cultivo no tiene otra cosecha, el cultivo vuelve a quedar «Activo». Se puede restaurar desde la papelera.`,
+    boton: 'Sí, enviar a la papelera',
+    cargando: 'Enviando…',
+    peligro: true,
+  };
+  detalleAbierto.value = false;
+  confirmarAbierto.value = true;
+}
+
+function pedirRestaurar(k) {
+  cosechaConfirmar.value = k;
+  errorConfirmar.value = '';
+  confirmar.value = {
+    accion: 'restaurar',
+    titulo: `¿Restaurar la cosecha del ${fecha(k.fecha_cosecha)}?`,
+    texto: `${toneladas(k.cantidad_toneladas)} de ${k.cultivo?.variedad_papa || 'papa'}. Vuelve al listado y su cultivo queda como «Cosechado». No se puede si ese cultivo ya tiene otra cosecha registrada.`,
+    boton: 'Sí, restaurar',
+    cargando: 'Restaurando…',
+    peligro: false,
+  };
+  detalleAbierto.value = false;
+  confirmarAbierto.value = true;
+}
+
+async function ejecutarConfirmacion() {
+  if (procesando.value) return;
+
+  const k = cosechaConfirmar.value;
+  const restaurar = confirmar.value.accion === 'restaurar';
+
+  procesando.value = true;
+  errorConfirmar.value = '';
+
+  try {
+    if (restaurar) await cosechaService.restaurar(k.id);
+    else await cosechaService.eliminar(k.id);
+
+    await cargarCosechas();
+    if (!papelera.value) await cargarCatalogos();
+    confirmarAbierto.value = false;
+    toast.exito(restaurar ? 'Cosecha restaurada' : 'Cosecha enviada a la papelera');
+  } catch (e) {
+    errorConfirmar.value = obtenerMensajeError(e, restaurar ? 'No se pudo restaurar la cosecha.' : 'No se pudo enviar la cosecha a la papelera.');
+  } finally {
+    procesando.value = false;
+  }
+}
+
+// ---------- exportar
+async function exportar() {
+  try {
+    const { exportarCosechasExcel } = await import('@/utils/exportarCosechas');
+
+    await exportarCosechasExcel(filtradas.value, usuarioGuardado(), descripcionFiltros.value);
+  } catch {
+    toast.error('No se pudo generar el archivo. Intenta de nuevo.');
+  }
 }
 </script>
+
+<style scoped>
+.vk-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 14px;
+}
+
+.vk-aviso i {
+  margin-top: 2px;
+  font-size: 18px;
+}
+
+.vk-nombre {
+  display: block;
+  font-weight: 700;
+}
+
+.vk-sec {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #4a6070;
+}
+
+.vk-confirmar {
+  margin: 0;
+}
+
+.vk-confirmar-error {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+}
+</style>
