@@ -3,7 +3,7 @@
     <Sidebar :user="userData" :alertas-count="alertasCount" @logout="logout" />
 
     <div class="app-columna">
-      <TopBar :user="userData" :alertas-count="alertasCount" @logout="logout" />
+      <TopBar :user="userData" :alertas-count="alertasCount" :clima="clima" @logout="logout" />
 
       <main class="main-content">
         <div v-if="loading" class="layout-loading">
@@ -29,6 +29,8 @@ import ToastHost from '@/components/ui/ToastHost.vue';
 import alertaService from '@/services/modules/alertaService';
 import authService from '@/services/modules/authService';
 import { cargarConfigAgricola } from '@/utils/campana';
+import climaService from '@/services/modules/climaService';
+import { puedeVerClima } from '@/utils/riesgoTizon';
 import usuarioService from '@/services/modules/usuarioService';
 import { obtenerPermisos, tienePermiso } from '@/utils/permisos';
 
@@ -48,7 +50,34 @@ const userData = ref({
   face_photo: null,
 });
 
+// Clima actual (B6) de la comunidad con más parcelas activas; si no está disponible no se muestra nada.
+const clima = ref(null);
+const ICONO_CLIMA = (c) =>
+  c === 0 ? ['ti-sun', 'despejado'] : c <= 3 ? ['ti-cloud', 'nublado'] : c <= 48 ? ['ti-cloud-fog', 'niebla'] : c <= 67 || (c >= 80 && c <= 82) ? ['ti-cloud-rain', 'lluvia'] : c <= 77 || c === 85 || c === 86 ? ['ti-snowflake', 'nieve'] : ['ti-cloud-storm', 'tormenta'];
+
+async function cargarClima() {
+  if (!puedeVerClima()) return;
+
+  try {
+    const { data } = await climaService.actual();
+
+    if (!data?.disponible || data.temperatura === null || data.temperatura === undefined) return;
+
+    const [icono, estado] = ICONO_CLIMA(Number(data.codigo ?? 3));
+    const temp = Math.round(Number(data.temperatura));
+
+    clima.value = {
+      icono,
+      texto: `${data.comunidad.nombre} · ${temp} °C`,
+      detalle: `Clima actual en ${data.comunidad.nombre} (comunidad con más parcelas activas): ${estado}, ${temp} °C, humedad ${Math.round(Number(data.humedad))} %. Fuente: Open-Meteo.`,
+    };
+  } catch {
+    /* sin clima: la barra se ve igual que antes */
+  }
+}
+
 onMounted(() => {
+  cargarClima();
   cargarDatosLayout();
 });
 
