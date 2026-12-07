@@ -168,6 +168,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     Route::get('diagnosticos/desempeno-modelo', [DesempenoModeloController::class, 'index']);
     Route::get('diagnosticos/desempeno-modelo/pdf', [DesempenoModeloController::class, 'pdf']);
     Route::get('diagnosticos/exportar-dataset', [DatasetValidadoController::class, 'exportar']);
+    Route::get('diagnosticos/{diagnostico}/vista-previa-alerta', [DiagnosticoController::class, 'vistaPreviaAlerta']);
     Route::patch('diagnosticos/{diagnostico}/validar', [DiagnosticoController::class, 'validar']);
     Route::apiResource('diagnosticos', DiagnosticoController::class)
         ->only(['index', 'show', 'store'])

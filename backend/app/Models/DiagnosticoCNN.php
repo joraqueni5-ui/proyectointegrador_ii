@@ -32,6 +32,29 @@ class DiagnosticoCNN extends Model
         'fecha_validacion' => 'datetime',
     ];
 
+    /**
+     * Pendientes en los que conviene mirar con más cuidado: confianza baja o poca diferencia entre
+     * la 1.ª y la 2.ª clase (umbrales en config/diagnostico.php).
+     */
+    public function scopeConDuda($query)
+    {
+        return $query->where('estado_validacion', 'Pendiente')->where(function ($q) {
+            $q->where('porcentaje_confianza', '<', config('diagnostico.duda_confianza'))
+                ->orWhereRaw(
+                    "NULLIF(detalle_inferencia::jsonb #>> '{validacion_prediccion,margen}', '')::numeric < ?",
+                    [config('diagnostico.duda_margen')]
+                );
+        });
+    }
+
+    /** Margen entre la 1.ª y la 2.ª clase (puntos), si la CNN lo informó. */
+    public function margenPrediccion(): ?float
+    {
+        $margen = data_get($this->detalle_inferencia, 'validacion_prediccion.margen');
+
+        return is_numeric($margen) ? (float) $margen : null;
+    }
+
     public function inspeccion()
     {
         return $this->belongsTo(Inspeccion::class, 'id_inspeccion');

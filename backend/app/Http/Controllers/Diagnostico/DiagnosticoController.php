@@ -7,6 +7,7 @@ use App\DTOs\Diagnostico\ValidarDiagnosticoDTO;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Diagnostico\StoreDiagnosticoRequest;
 use App\Http\Requests\Diagnostico\ValidarDiagnosticoRequest;
+use App\Http\Requests\Diagnostico\VistaPreviaAlertaRequest;
 use App\Models\DiagnosticoCNN;
 use App\Services\Diagnostico\DiagnosticoService;
 use Illuminate\Http\Request;
@@ -31,7 +32,10 @@ class DiagnosticoController extends Controller
         $filtros = $request->validate([
             'id_inspeccion' => ['nullable', 'integer', 'exists:inspecciones,id'],
             'estado_validacion' => ['nullable', 'in:Pendiente,Confirmado,Corregido,Rechazado'],
+            'con_duda' => ['nullable', 'boolean'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ], [
+            'con_duda.boolean' => 'El filtro «Con duda» debe ser 1 o 0.',
         ]);
 
         $diagnosticos = DiagnosticoCNN::with([
@@ -43,6 +47,7 @@ class DiagnosticoController extends Controller
         ])
             ->when($filtros['id_inspeccion'] ?? null, fn ($query, $id) => $query->where('id_inspeccion', $id))
             ->when($filtros['estado_validacion'] ?? null, fn ($query, $estado) => $query->where('estado_validacion', $estado))
+            ->when($request->boolean('con_duda'), fn ($query) => $query->conDuda())
             ->latest()
             ->paginate($filtros['per_page'] ?? 15);
 
@@ -79,6 +84,12 @@ class DiagnosticoController extends Controller
         );
 
         return response()->json($diagnostico, 201);
+    }
+
+    // GET /api/diagnosticos/{id}/vista-previa-alerta: qué alerta se crearía al validar. No guarda nada.
+    public function vistaPreviaAlerta(VistaPreviaAlertaRequest $request, DiagnosticoCNN $diagnostico)
+    {
+        return response()->json($this->service->vistaPreviaAlerta($diagnostico, $request->validated()));
     }
 
     public function validar(ValidarDiagnosticoRequest $request, DiagnosticoCNN $diagnostico)

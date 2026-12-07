@@ -59,7 +59,9 @@ class ValidarDiagnosticoRequest extends FormRequest
                 'between:0,100',
             ],
 
+            // Al rechazar, el motivo es obligatorio (mínimo 10 caracteres, ver after()).
             'observaciones_validacion' => [
+                'required_if:estado_validacion,Rechazado',
                 'nullable',
                 'string',
                 'max:1000',
@@ -81,6 +83,17 @@ class ValidarDiagnosticoRequest extends FormRequest
                     $validator->errors()->add(
                         'estado_validacion',
                         'Este diagnóstico ya fue validado anteriormente.'
+                    );
+                }
+
+                if (
+                    $this->input('estado_validacion') === 'Rechazado' &&
+                    filled($this->input('observaciones_validacion')) &&
+                    mb_strlen((string) $this->input('observaciones_validacion')) < 10
+                ) {
+                    $validator->errors()->add(
+                        'observaciones_validacion',
+                        'Explica el motivo del rechazo con al menos 10 caracteres (por ejemplo «foto desenfocada» o «no es una hoja de papa»).'
                     );
                 }
 
@@ -107,6 +120,7 @@ class ValidarDiagnosticoRequest extends FormRequest
             'id_enfermedad.exists' => 'La enfermedad seleccionada no existe.',
             'nivel_severidad.in' => 'El nivel de severidad seleccionado no es válido.',
 
+            'observaciones_validacion.required_if' => 'Escribe el motivo del rechazo (por ejemplo «foto desenfocada» o «no es una hoja de papa»).',
             'observaciones_validacion.string' => 'Las observaciones deben ser texto.',
             'observaciones_validacion.max' => 'Las observaciones no deben superar los 1000 caracteres.',
 

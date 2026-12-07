@@ -248,6 +248,91 @@ class DiagnosticoService
         });
     }
 
+    /**
+     * Regla única para decidir si una validación genera alerta (la usan validar() y la vista previa):
+     * riesgo base Alto/Crítico o prioridad calculada de 30 puntos o más.
+     */
+    private function corresponderAlerta(Enfermedad $enfermedad, array $prioridad): bool
+    {
+        $riesgoBaseRelevante = in_array($enfermedad->nivel_riesgo_base, ['Alto', 'Critico', 'Crítico'], true);
+
+        return $riesgoBaseRelevante || $prioridad['puntaje'] >= 30;
+    }
+
+    /**
+     * Vista previa de la alerta que crearía una validación, sin guardar nada: se trabaja sobre
+     * copias en memoria del diagnóstico y de su inspección.
+     *
+     * @param  array{estado_validacion:string,id_enfermedad?:int|null,nivel_severidad?:string|null,pct_plantas_afectadas?:float|null}  $datos
+     */
+    public function vistaPreviaAlerta(DiagnosticoCNN $diagnostico, array $datos): array
+    {
+        $estado = $datos['estado_validacion'];
+
+        if ($diagnostico->estado_validacion !== 'Pendiente') {
+            return ['genera_alerta' => false, 'motivo' => 'Este diagnóstico ya fue validado.'];
+        }
+
+        if ($estado === 'Rechazado') {
+            return ['genera_alerta' => false, 'motivo' => 'Una foto rechazada no genera alerta.'];
+        }
+
+        $idEnfermedad = $estado === 'Corregido' ? (int) $datos['id_enfermedad'] : $diagnostico->id_enfermedad;
+        $enfermedad = $idEnfermedad
+            ? Enfermedad::with('productosRecomendados.inventarios')->find($idEnfermedad)
+            : null;
+
+        if (! $enfermedad) {
+            return ['genera_alerta' => false, 'motivo' => 'El diagnóstico no tiene una enfermedad asociada.'];
+        }
+
+        if ($enfermedad->codigo_enfermedad === self::CODIGO_SANA) {
+            return ['genera_alerta' => false, 'motivo' => 'Una planta sana no genera alerta.', 'enfermedad' => $enfermedad->nombre_comun];
+        }
+
+        $diagnostico->loadMissing('inspeccion');
+
+        $copia = clone $diagnostico;
+        $copia->forceFill([
+            'id_enfermedad' => $enfermedad->id,
+            'estado_validacion' => $estado,
+            'nivel_severidad' => $datos['nivel_severidad'] ?? $diagnostico->nivel_severidad,
+        ]);
+        $copia->setRelation('enfermedad', $enfermedad);
+
+        if ($diagnostico->inspeccion) {
+            $inspeccion = clone $diagnostico->inspeccion;
+
+            if (array_key_exists('pct_plantas_afectadas', $datos) && $datos['pct_plantas_afectadas'] !== null) {
+                $inspeccion->pct_plantas_afectadas = $datos['pct_plantas_afectadas'];
+            }
+
+            $copia->setRelation('inspeccion', $inspeccion);
+        }
+
+        $prioridad = $this->alertaPrioridad->calcular($copia);
+        $genera = $this->corresponderAlerta($enfermedad, $prioridad);
+
+        // Producto sugerido: el primero recomendado con stock; si ninguno tiene, el primero.
+        $productos = $enfermedad->productosRecomendados->map(fn ($p) => [
+            'id' => $p->id,
+            'nombre' => $p->nombre_producto,
+            'unidad' => $p->unidad_medida,
+            'stock' => (float) $p->inventarios->sum('stock_actual'),
+        ]);
+        $sugerido = $productos->firstWhere(fn ($p) => $p['stock'] > 0) ?? $productos->first();
+
+        return [
+            'genera_alerta' => $genera,
+            'motivo' => $genera ? null : 'Riesgo base bajo y prioridad menor a 30 puntos.',
+            'enfermedad' => $enfermedad->nombre_comun,
+            'puntaje' => $prioridad['puntaje'],
+            'nivel' => $prioridad['nivel'],
+            'motivos' => $prioridad['motivos'],
+            'producto_sugerido' => $sugerido,
+        ];
+    }
+
     private function generarAlertaSiEsNecesario(
         DiagnosticoCNN $diagnostico,
         int $userId
@@ -288,15 +373,7 @@ class DiagnosticoService
     |
     */
 
-        $riesgoBaseRelevante = in_array(
-            $enfermedad->nivel_riesgo_base,
-            ['Alto', 'Critico', 'Crítico'],
-            true
-        );
-
-        $prioridadRelevante = $prioridad['puntaje'] >= 30;
-
-        if (! $riesgoBaseRelevante && ! $prioridadRelevante) {
+        if (! $this->corresponderAlerta($enfermedad, $prioridad)) {
             return;
         }
 

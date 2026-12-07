@@ -191,7 +191,8 @@ class DiagnosticoTest extends TestCase
         $id = $this->crearDiagnosticoPendiente();
         Sanctum::actingAs($this->usuarios['Agrónomo']);
 
-        $this->patchJson("/api/diagnosticos/{$id}/validar", ['estado_validacion' => 'Rechazado'])->assertOk();
+        // B5: el motivo del rechazo es obligatorio (mínimo 10 caracteres); la severidad sigue sin exigirse.
+        $this->patchJson("/api/diagnosticos/{$id}/validar", ['estado_validacion' => 'Rechazado', 'observaciones_validacion' => 'Foto desenfocada'])->assertOk();
     }
 
     public function test_corregir_a_la_misma_enfermedad_no_se_permite(): void
@@ -227,8 +228,8 @@ class DiagnosticoTest extends TestCase
         $this->patchJson("/api/diagnosticos/{$id}/validar", $cuerpo)->assertOk();
 
         Sanctum::actingAs($this->usuarios['Administrador']);
-        $this->patchJson("/api/diagnosticos/{$id}/validar", ['estado_validacion' => 'Rechazado'])
-            ->assertStatus(422);
+        $this->patchJson("/api/diagnosticos/{$id}/validar", ['estado_validacion' => 'Rechazado', 'observaciones_validacion' => 'Foto desenfocada'])
+            ->assertStatus(422)->assertJsonValidationErrors('estado_validacion');
 
         $d = DB::table('diagnosticos_cnn')->where('id', $id)->first();
         $this->assertSame('Confirmado', $d->estado_validacion);
