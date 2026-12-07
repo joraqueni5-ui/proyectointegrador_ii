@@ -76,6 +76,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
 }
 
 .ui-fb__buscador {
+  position: relative;
   flex: 1 1 280px;
   min-width: 200px;
   max-width: 480px;
@@ -111,7 +112,11 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
 }
 
 .ui-fb__sr {
+  /* top/left fijos: sin ellos el texto oculto toma su posición en el documento y, si queda más
+     abajo que la pantalla, alarga la página (se podía desplazar hacia un espacio vacío). */
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;

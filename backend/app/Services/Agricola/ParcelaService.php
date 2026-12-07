@@ -62,84 +62,137 @@ class ParcelaService
      */
     public function lineaTiempo(Parcela $parcela, int $limite = 60, ?array $tipos = null, ?string $desde = null, ?string $hasta = null): array
     {
+        return $this->eventos([$parcela->id], $limite, $tipos, $desde, $hasta)['eventos'];
+    }
+
+    /**
+     * Historial fitosanitario de varias parcelas (una parcela, las de un productor o las de una
+     * comunidad). Mismas cinco consultas fijas que la línea de tiempo, con whereIn.
+     *
+     * @param  array{id_parcela?:int,id_productor?:int,id_comunidad?:int,desde?:string,hasta?:string,epoca?:string,tipos?:array,limite?:int}  $filtros
+     */
+    public function historialAgregado(array $filtros): array
+    {
+        $parcelas = Parcela::query()
+            ->with('productor:id,id_comunidad,nombre_completo,nombres,apellido_paterno', 'productor.comunidad:id,nombre_comunidad')
+            ->when($filtros['id_parcela'] ?? null, fn ($q, $id) => $q->whereKey($id))
+            ->when($filtros['id_productor'] ?? null, fn ($q, $id) => $q->where('id_productor', $id))
+            ->when($filtros['id_comunidad'] ?? null, fn ($q, $id) => $q->whereHas('productor', fn ($p) => $p->where('id_comunidad', $id)))
+            ->orderBy('codigo_parcela')
+            ->get(['id', 'id_productor', 'codigo_parcela', 'nombre_referencial', 'superficie_ha', 'estado']);
+
+        $resultado = $this->eventos(
+            $parcelas->pluck('id')->all(),
+            (int) ($filtros['limite'] ?? 300),
+            $filtros['tipos'] ?? null,
+            $filtros['desde'] ?? null,
+            $filtros['hasta'] ?? null,
+            $filtros['epoca'] ?? null
+        );
+
+        return [
+            'parcelas' => $parcelas->map(fn ($p) => [
+                'id' => $p->id, 'codigo_parcela' => $p->codigo_parcela, 'nombre_visible' => $p->nombre_visible, 'etiqueta' => $p->etiqueta,
+                'superficie_ha' => $p->superficie_ha, 'estado' => $p->estado,
+            ])->values()->all(),
+            'eventos' => $resultado['eventos'],
+            'total' => $resultado['total'],
+            'truncado' => $resultado['total'] > count($resultado['eventos']),
+        ];
+    }
+
+    /**
+     * @param  array<int,int>  $ids
+     * @param  string|null  $epoca  primera (enero–junio) | segunda (julio–diciembre)
+     * @return array{eventos: array, total: int}
+     */
+    private function eventos(array $ids, int $limite, ?array $tipos, ?string $desde, ?string $hasta, ?string $epoca = null): array
+    {
         $quiere = fn (string $tipo) => $tipos === null || in_array($tipo, $tipos, true);
-        $rango = function ($consulta, string $columna) use ($desde, $hasta) {
-            return $consulta->when($desde, fn ($q) => $q->whereDate($columna, '>=', $desde))
-                ->when($hasta, fn ($q) => $q->whereDate($columna, '<=', $hasta));
+        [$mesDesde, $mesHasta] = match ($epoca) {
+            'primera' => [1, 6],
+            'segunda' => [7, 12],
+            default => [null, null],
         };
+        $rango = function ($consulta, string $columna) use ($desde, $hasta, $mesDesde, $mesHasta) {
+            return $consulta->when($desde, fn ($q) => $q->whereDate($columna, '>=', $desde))
+                ->when($hasta, fn ($q) => $q->whereDate($columna, '<=', $hasta))
+                ->when($mesDesde, fn ($q) => $q->whereMonth($columna, '>=', $mesDesde)->whereMonth($columna, '<=', $mesHasta));
+        };
+        $decimal = fn ($n, int $d) => rtrim(rtrim(number_format((float) $n, $d, ',', '.'), '0'), ',');
 
         $eventos = new Collection;
 
+        if (! $ids) {
+            return ['eventos' => [], 'total' => 0];
+        }
+
         if ($quiere('siembra')) {
-            $rango($parcela->cultivoVariedades(), 'fecha_siembra')->get()->each(fn ($c) => $eventos->push([
-                'id' => "siembra-{$c->id}", 'tipo' => 'siembra', 'fecha' => $c->fecha_siembra?->toDateString(),
+            $rango(\App\Models\CultivoVariedad::query()->whereIn('id_parcela', $ids), 'fecha_siembra')->get()->each(fn ($c) => $eventos->push([
+                'id' => "siembra-{$c->id}", 'tipo' => 'siembra', 'fecha' => $c->fecha_siembra?->toDateString(), 'id_parcela' => $c->id_parcela,
                 'titulo' => 'Siembra de '.$c->variedad_papa,
-                'detalle' => $c->cantidad_semilla_kg ? 'Semilla: '.rtrim(rtrim(number_format((float) $c->cantidad_semilla_kg, 2, ',', '.'), '0'), ',').' kg' : null,
+                'detalle' => $c->cantidad_semilla_kg ? 'Semilla: '.$decimal($c->cantidad_semilla_kg, 2).' kg' : null,
                 'estado' => $c->estado,
             ]));
         }
 
         if ($quiere('inspeccion')) {
-            $rango($parcela->inspecciones()->with('usuario:id,name,paterno'), 'fecha_visita')->get()->each(fn ($i) => $eventos->push([
-                'id' => "inspeccion-{$i->id}", 'tipo' => 'inspeccion', 'fecha' => $i->fecha_visita?->toDateString(),
+            $rango(\App\Models\Inspeccion::query()->whereIn('id_parcela', $ids)->with('usuario:id,name,paterno'), 'fecha_visita')->get()->each(fn ($i) => $eventos->push([
+                'id' => "inspeccion-{$i->id}", 'tipo' => 'inspeccion', 'fecha' => $i->fecha_visita?->toDateString(), 'id_parcela' => $i->id_parcela,
                 'titulo' => 'Inspección '.($i->tipo_inspeccion === 'Cultivo' ? 'de rutina' : strtolower((string) $i->tipo_inspeccion)),
                 'detalle' => trim(($i->usuario ? 'Técnico: '.trim($i->usuario->name.' '.$i->usuario->paterno) : '')
-                    .($i->pct_plantas_afectadas !== null ? ' · '.rtrim(rtrim(number_format((float) $i->pct_plantas_afectadas, 1, ',', '.'), '0'), ',').' % de plantas afectadas' : ''), ' ·') ?: null,
+                    .($i->pct_plantas_afectadas !== null ? ' · '.$decimal($i->pct_plantas_afectadas, 1).' % de plantas afectadas' : ''), ' ·') ?: null,
                 'estado' => $i->estado,
             ]));
         }
 
-        if ($quiere('diagnostico') || $quiere('alerta')) {
-            $diagnosticos = DB::table('diagnosticos_cnn as d')
+        if ($quiere('diagnostico')) {
+            $rango(DB::table('diagnosticos_cnn as d')
                 ->join('inspecciones as i', 'i.id', '=', 'd.id_inspeccion')
                 ->leftJoin('enfermedades as e', 'e.id', '=', 'd.id_enfermedad')
-                ->where('i.id_parcela', $parcela->id)
-                ->when($desde, fn ($q) => $q->whereDate('d.created_at', '>=', $desde))
-                ->when($hasta, fn ($q) => $q->whereDate('d.created_at', '<=', $hasta))
+                ->whereIn('i.id_parcela', $ids)
                 ->orderByDesc('d.created_at')
-                ->limit($limite)
-                ->get(['d.id', 'd.created_at', 'd.ruta_fotografia', 'd.porcentaje_confianza', 'd.estado_validacion', 'd.nivel_severidad', 'e.nombre_comun', 'e.codigo_enfermedad']);
-
-            if ($quiere('diagnostico')) {
-                $diagnosticos->each(fn ($d) => $eventos->push([
-                    'id' => "diagnostico-{$d->id}", 'tipo' => 'diagnostico', 'fecha' => substr((string) $d->created_at, 0, 10),
+                ->limit($limite), 'd.created_at')
+                ->get(['d.id', 'i.id_parcela', 'd.created_at', 'd.ruta_fotografia', 'd.porcentaje_confianza', 'd.estado_validacion', 'd.nivel_severidad', 'd.recomendacion', 'e.nombre_comun', 'e.codigo_enfermedad'])
+                ->each(fn ($d) => $eventos->push([
+                    'id' => "diagnostico-{$d->id}", 'tipo' => 'diagnostico', 'fecha' => substr((string) $d->created_at, 0, 10), 'id_parcela' => $d->id_parcela,
                     'titulo' => 'Diagnóstico: '.($d->nombre_comun ?? 'sin resultado'),
-                    'detalle' => $d->porcentaje_confianza !== null ? 'Confianza del modelo: '.rtrim(rtrim(number_format((float) $d->porcentaje_confianza, 1, ',', '.'), '0'), ',').' %' : null,
+                    'detalle' => $d->porcentaje_confianza !== null ? 'Confianza del modelo: '.$decimal($d->porcentaje_confianza, 1).' %' : null,
                     'estado' => $d->estado_validacion, 'foto' => $d->ruta_fotografia, 'severidad' => $d->nivel_severidad,
+                    'enfermedad' => $d->nombre_comun, 'codigo_enfermedad' => $d->codigo_enfermedad, 'recomendacion' => $d->recomendacion,
                 ]));
-            }
         }
 
         if ($quiere('alerta')) {
             $rango(DB::table('alertas as a')
                 ->join('diagnosticos_cnn as d', 'd.id', '=', 'a.id_diagnostico')
                 ->join('inspecciones as i', 'i.id', '=', 'd.id_inspeccion')
-                ->where('i.id_parcela', $parcela->id)
+                ->whereIn('i.id_parcela', $ids)
                 ->orderByDesc('a.fecha_emision')
                 ->limit($limite), 'a.fecha_emision')
-                ->get(['a.id', 'a.fecha_emision', 'a.titulo', 'a.nivel_riesgo', 'a.estado', 'a.estado_seguimiento', 'a.puntaje_prioridad'])
+                ->get(['a.id', 'i.id_parcela', 'a.fecha_emision', 'a.titulo', 'a.nivel_riesgo', 'a.estado', 'a.estado_seguimiento', 'a.puntaje_prioridad'])
                 ->each(fn ($a) => $eventos->push([
-                    'id' => "alerta-{$a->id}", 'tipo' => 'alerta', 'fecha' => substr((string) $a->fecha_emision, 0, 10),
+                    'id' => "alerta-{$a->id}", 'tipo' => 'alerta', 'fecha' => substr((string) $a->fecha_emision, 0, 10), 'id_parcela' => $a->id_parcela,
                     'titulo' => 'Alerta: '.$a->titulo,
                     'detalle' => 'Riesgo '.strtolower((string) $a->nivel_riesgo).($a->puntaje_prioridad !== null ? ' · prioridad '.$a->puntaje_prioridad : ''),
-                    'estado' => $a->estado === 'Activa' ? 'Activa' : $a->estado, 'puntaje' => $a->puntaje_prioridad, 'seguimiento' => $a->estado_seguimiento,
+                    'estado' => $a->estado, 'puntaje' => $a->puntaje_prioridad, 'seguimiento' => $a->estado_seguimiento, 'nivel_riesgo' => $a->nivel_riesgo,
                 ]));
         }
 
         if ($quiere('cosecha')) {
-            $rango($parcela->cosechas(), 'fecha_cosecha')->get()->each(fn ($c) => $eventos->push([
-                'id' => "cosecha-{$c->id}", 'tipo' => 'cosecha', 'fecha' => $c->fecha_cosecha?->toDateString(),
-                'titulo' => 'Cosecha de '.rtrim(rtrim(number_format((float) $c->cantidad_toneladas, 3, ',', '.'), '0'), ',').' t',
-                'detalle' => $c->calidad ? 'Calidad: '.$c->calidad : null, 'estado' => null,
+            $rango(\App\Models\Cosecha::query()->whereIn('id_parcela', $ids), 'fecha_cosecha')->get()->each(fn ($c) => $eventos->push([
+                'id' => "cosecha-{$c->id}", 'tipo' => 'cosecha', 'fecha' => $c->fecha_cosecha?->toDateString(), 'id_parcela' => $c->id_parcela,
+                'titulo' => 'Cosecha de '.$decimal($c->cantidad_toneladas, 3).' t',
+                'detalle' => $c->calidad ? 'Calidad: '.$c->calidad : null, 'estado' => null, 'cantidad_toneladas' => (float) $c->cantidad_toneladas,
             ]));
         }
 
-        return $eventos
+        $ordenados = $eventos
             ->filter(fn ($e) => ! empty($e['fecha']))
             ->sortByDesc(fn ($e) => $e['fecha'].'|'.str_pad((string) preg_replace('/\D/', '', $e['id']), 10, '0', STR_PAD_LEFT))
-            ->take($limite)
-            ->values()
-            ->all();
+            ->values();
+
+        return ['eventos' => $ordenados->take($limite)->values()->all(), 'total' => $ordenados->count()];
     }
 
     /**

@@ -103,6 +103,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { ESTILOS_EVENTO } from '@/utils/eventosSanidad';
 import DetailDrawer from '@/components/ui/DetailDrawer.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import PriorityBadge from '@/components/ui/PriorityBadge.vue';
@@ -123,13 +124,7 @@ const props = defineProps({
   etapas: { type: Array, default: () => [] },
 });
 
-const estilos = {
-  siembra: { color: '#2e7d5a', icono: 'ti-seeding' },
-  inspeccion: { color: '#2563eb', icono: 'ti-clipboard-check' },
-  diagnostico: { color: '#1a5c3e', icono: 'ti-microscope' },
-  alerta: { color: '#f07a2a', icono: 'ti-bell-ringing' },
-  cosecha: { color: '#d97706', icono: 'ti-basket' },
-};
+const estilos = ESTILOS_EVENTO;
 
 const campanaActual = etiquetaCampana();
 const productor = computed(() => props.parcela?.productor);

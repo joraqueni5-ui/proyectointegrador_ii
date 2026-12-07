@@ -1,1427 +1,718 @@
 <template>
-  <div class="hf-page fade-in">
-    <!-- BARRA CONTEXTO -->
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size:14px"></i>
-        <span>›</span>
-        <span>Módulo Agrícola</span>
-        <span>›</span>
-        <span class="cur">Historial Fitosanitario</span>
+  <div class="pagina">
+    <PageHeader
+      titulo="Historial fitosanitario"
+      :resumen="resumen"
+      :migas="[{ texto: 'Inicio', to: '/dashboard' }, { texto: 'Campo' }, { texto: 'Historial fitosanitario' }]"
+    >
+      <div class="pagina-acciones">
+        <BaseButton variante="secundario" icono="ti-file-spreadsheet" :disabled="!visibles.length" @click="exportar('excel')">Excel</BaseButton>
+        <BaseButton variante="secundario" icono="ti-file-type-pdf" :disabled="!visibles.length" @click="exportar('pdf')">PDF</BaseButton>
       </div>
+    </PageHeader>
 
-      <div class="cbar-right">
+    <section class="hf-filtros" aria-label="Qué historial ver">
+      <div class="hf-alcance" role="radiogroup" aria-label="Ver el historial de">
         <button
-          v-if="historial && !loadingHistorial"
-          class="btn btn-s"
+          v-for="a in ALCANCES"
+          :key="a.valor"
           type="button"
-          @click="imprimirHistorial"
+          role="radio"
+          :aria-checked="alcance === a.valor"
+          :class="{ 'is-activo': alcance === a.valor }"
+          @click="cambiarAlcance(a.valor)"
         >
-          <i class="ti ti-printer"></i>
-          Imprimir historial
-        </button>
-
-        <button
-          class="btn btn-s"
-          type="button"
-          :disabled="loadingParcelas"
-          @click="fetchParcelas"
-        >
-          <i class="ti ti-refresh" :class="{ 'hf-spin': loadingParcelas }"></i>
-          {{ loadingParcelas ? 'Actualizando...' : 'Actualizar' }}
+          <i :class="['ti', a.icono]" aria-hidden="true"></i>{{ a.etiqueta }}
         </button>
       </div>
-    </div>
 
-    <!-- HEADER -->
-    <div class="hf-hero">
-      <div class="hf-hero-content">
-        <div class="hf-badge">
-          <i class="ti ti-history"></i>
-          Seguimiento técnico por parcela
-        </div>
-
-        <h1>Historial Fitosanitario de Parcelas</h1>
-
-        <p>
-          Consulta el recorrido completo de una parcela por gestión agrícola y campaña:
-          cultivos, inspecciones, diagnósticos CNN, alertas fitosanitarias y cosechas.
-        </p>
-      </div>
-
-      <div class="hf-hero-icon">
-        <i class="ti ti-plant-2"></i>
-      </div>
-    </div>
-
-    <!-- ERROR -->
-    <div v-if="pageError" class="hf-error">
-      <i class="ti ti-alert-circle"></i>
-      <span>{{ pageError }}</span>
-    </div>
-
-    <!-- LAYOUT PRINCIPAL -->
-    <div class="hf-layout">
-      <!-- PANEL IZQUIERDO -->
-      <aside class="hf-sidebar card">
-        <div class="hf-side-header">
-          <div>
-            <h3>Parcelas</h3>
-            <p>Selecciona una parcela para revisar su historial.</p>
-          </div>
-        </div>
-
-        <div class="hf-search">
-          <i class="ti ti-search"></i>
-          <input v-model="search" placeholder="Buscar parcela o productor..." />
-        </div>
-
-        <div class="hf-filter-row">
-          <button
-            type="button"
-            class="hf-filter-chip"
-            :class="{ active: filtroEstado === '' }"
-            @click="filtroEstado = ''"
-          >
-            Todas
-          </button>
-
-          <button
-            type="button"
-            class="hf-filter-chip"
-            :class="{ active: filtroEstado === 'Activa' }"
-            @click="filtroEstado = 'Activa'"
-          >
-            Activas
-          </button>
-
-          <button
-            type="button"
-            class="hf-filter-chip"
-            :class="{ active: filtroEstado === 'En_descanso' }"
-            @click="filtroEstado = 'En_descanso'"
-          >
-            Descanso
-          </button>
-        </div>
-
-        <!-- FILTRO POR GESTIÓN Y CAMPAÑA -->
-        <div class="hf-year-filter">
-          <label>
-            <i class="ti ti-calendar-stats"></i>
-            Gestión agrícola
-          </label>
-
+      <div class="hf-campos">
+        <div class="hf-campo-ancho">
           <BaseSelect
-            v-model="selectedAnio"
-            variante="filtro"
-            aria-label="Gestión agrícola"
-            :opciones="aniosDisponibles.map((a) => ({ valor: a, etiqueta: String(a) }))"
-            @cambio="recargarHistorial"
+            v-model="seleccion"
+            :etiqueta="ALCANCES.find((a) => a.valor === alcance).etiqueta"
+            :placeholder="ALCANCES.find((a) => a.valor === alcance).placeholder"
+            :opciones="opcionesSeleccion"
+            :cargando="cargandoCatalogo"
           />
-
-          <BaseSelect
-            v-model="selectedCampania"
-            aria-label="Campaña"
-            :opciones="[
-              { valor: 'todas', etiqueta: 'Todas las campañas' },
-              { valor: 'primera', etiqueta: 'Primera campaña' },
-              { valor: 'segunda', etiqueta: 'Segunda campaña' },
-            ]"
-            variante="filtro"
-            @cambio="recargarHistorial"
-          />
-
-          <small>
-            El historial se muestra por gestión y campaña para evitar datos mezclados
-            de diferentes siembras.
-          </small>
         </div>
-
-        <div v-if="loadingParcelas" class="hf-loading-box">
-          <div class="spinner"></div>
-          <span>Cargando parcelas...</span>
-        </div>
-
-        <div v-else class="hf-parcelas-list">
-          <button
-            v-for="p in filteredParcelas"
-            :key="p.id"
-            type="button"
-            class="hf-parcela-card"
-            :class="{ active: Number(selectedParcelaId) === Number(p.id) }"
-            @click="seleccionarParcela(p)"
-          >
-            <div class="hf-parcela-avatar">
-              <i class="ti ti-map-pin"></i>
-            </div>
-
-            <div class="hf-parcela-main">
-              <strong>{{ p.codigo_parcela }}</strong>
-              <span>{{ p.nombre_referencial || 'Sin nombre referencial' }}</span>
-              <small>{{ nombreProductor(p.productor) }}</small>
-            </div>
-
-            <span class="hf-status" :class="badgeEstado(p.estado)">
-              {{ limpiarEstado(p.estado) }}
-            </span>
-          </button>
-
-          <div v-if="!filteredParcelas.length" class="hf-empty-mini">
-            <i class="ti ti-map-off"></i>
-            <span>No se encontraron parcelas.</span>
-          </div>
-        </div>
-      </aside>
-
-      <!-- PANEL DERECHO -->
-      <main class="hf-content">
-        <!-- ESTADO INICIAL -->
-        <div v-if="!selectedParcelaId && !loadingHistorial" class="hf-placeholder card">
-          <div class="hf-placeholder-icon">
-            <i class="ti ti-clipboard-search"></i>
-          </div>
-
-          <h2>Selecciona una parcela</h2>
-
-          <p>
-            El historial fitosanitario se cargará únicamente cuando elijas una parcela.
-            Esto evita cargar información innecesaria y mantiene el sistema más rápido.
-          </p>
-        </div>
-
-        <!-- CARGANDO HISTORIAL -->
-        <div v-if="loadingHistorial" class="hf-placeholder card">
-          <div class="spinner"></div>
-
-          <h2>Cargando historial...</h2>
-
-          <p>
-            Consultando cultivos, inspecciones, diagnósticos, alertas y cosechas.
-          </p>
-        </div>
-
-        <template v-if="historial && !loadingHistorial">
-          <!-- TARJETA RESUMEN PARCELA -->
-          <section class="hf-parcela-resumen card">
-            <div class="hf-resumen-left">
-              <div class="hf-resumen-icon">
-                <i class="ti ti-map-2"></i>
-              </div>
-
-              <div>
-                <div class="hf-resumen-label">Parcela seleccionada</div>
-                <h2>{{ parcela.codigo_parcela || '—' }}</h2>
-                <p>{{ parcela.nombre_referencial || 'Sin nombre referencial' }}</p>
-              </div>
-            </div>
-
-            <div class="hf-resumen-right">
-              <div>
-                <span>Productor</span>
-                <strong>{{ parcela.productor?.nombre_completo || '—' }}</strong>
-              </div>
-
-              <div>
-                <span>Superficie</span>
-                <strong>{{ parcela.superficie_ha ? parcela.superficie_ha + ' ha' : '—' }}</strong>
-              </div>
-
-              <div>
-                <span>Estado</span>
-                <b class="hf-status" :class="badgeEstado(parcela.estado)">
-                  {{ limpiarEstado(parcela.estado) }}
-                </b>
-              </div>
-
-              <div>
-                <span>Gestión</span>
-                <strong>
-                  {{ historial?.filtros?.nombre_gestion || 'Gestión agrícola ' + selectedAnio }}
-                </strong>
-              </div>
-
-              <div>
-                <span>Campaña</span>
-                <strong>
-                  {{ historial?.filtros?.nombre_campania || nombreCampania }}
-                </strong>
-              </div>
-            </div>
-          </section>
-
-          <!-- KPIS -->
-          <section class="hf-kpi-grid">
-            <div class="hf-kpi-card hf-kpi-green">
-              <div class="hf-kpi-icon">
-                <i class="ti ti-seeding"></i>
-              </div>
-
-              <div>
-                <span>Cultivos</span>
-                <strong>{{ resumen.total_cultivos || 0 }}</strong>
-                <small>registrados</small>
-              </div>
-            </div>
-
-            <div class="hf-kpi-card hf-kpi-blue">
-              <div class="hf-kpi-icon">
-                <i class="ti ti-clipboard-check"></i>
-              </div>
-
-              <div>
-                <span>Inspecciones</span>
-                <strong>{{ resumen.total_inspecciones || 0 }}</strong>
-                <small>visitas técnicas</small>
-              </div>
-            </div>
-
-            <div class="hf-kpi-card hf-kpi-purple">
-              <div class="hf-kpi-icon">
-                <i class="ti ti-microscope"></i>
-              </div>
-
-              <div>
-                <span>Diagnósticos</span>
-                <strong>{{ resumen.total_diagnosticos || 0 }}</strong>
-                <small>análisis CNN</small>
-              </div>
-            </div>
-
-            <div class="hf-kpi-card hf-kpi-red">
-              <div class="hf-kpi-icon">
-                <i class="ti ti-bell"></i>
-              </div>
-
-              <div>
-                <span>Alertas</span>
-                <strong>{{ resumen.total_alertas || 0 }}</strong>
-                <small>{{ resumen.alertas_pendientes || 0 }} pendientes</small>
-              </div>
-            </div>
-          </section>
-
-          <!-- RESUMEN TÉCNICO -->
-          <section class="hf-management-summary card">
-            <div class="hf-management-head">
-              <div>
-                <span class="hf-management-label">
-                  <i class="ti ti-report-analytics"></i>
-                  Resumen técnico de la gestión
-                </span>
-
-                <h3>
-                  {{ historial?.filtros?.nombre_gestion || 'Gestión agrícola ' + selectedAnio }}
-                  ·
-                  {{ historial?.filtros?.nombre_campania || nombreCampania }}
-                </h3>
-
-                <p>
-                  Vista resumida para interpretar rápidamente el estado sanitario de la parcela,
-                  sin revisar todos los registros detallados.
-                </p>
-              </div>
-
-              <span class="hf-risk-pill" :class="badgeRiesgo(resumenTecnico.riesgoPrincipal)">
-                {{ resumenTecnico.riesgoPrincipal }}
-              </span>
-            </div>
-
-            <div class="hf-summary-grid">
-              <article class="hf-summary-item">
-                <span>Actividad registrada</span>
-                <strong>{{ resumenTecnico.actividad }}</strong>
-                <small>Cultivos, inspecciones y diagnósticos de la campaña.</small>
-              </article>
-
-              <article class="hf-summary-item">
-                <span>Enfermedad principal</span>
-                <strong>{{ resumenTecnico.enfermedadPrincipal }}</strong>
-                <small>Resultado más repetido en los diagnósticos.</small>
-              </article>
-
-              <article class="hf-summary-item">
-                <span>Estado del seguimiento</span>
-                <strong>{{ resumenTecnico.estadoSeguimiento }}</strong>
-                <small>Situación actual según alertas e inspecciones.</small>
-              </article>
-
-              <article class="hf-summary-item hf-summary-wide">
-                <span>Última recomendación técnica</span>
-                <strong>{{ resumenTecnico.ultimaRecomendacion }}</strong>
-                <small>Recomendación u observación más reciente registrada.</small>
-              </article>
-            </div>
-          </section>
-
-          <!-- INFORMACIÓN GENERAL -->
-          <section class="hf-section card">
-            <div class="hf-section-head">
-              <div>
-                <h3>
-                  <i class="ti ti-info-circle"></i>
-                  Información general
-                </h3>
-                <p>Datos productivos y ubicación de la parcela.</p>
-              </div>
-            </div>
-
-            <div class="hf-info-grid">
-              <div>
-                <label>Código</label>
-                <strong>{{ parcela.codigo_parcela || '—' }}</strong>
-              </div>
-
-              <div>
-                <label>Nombre referencial</label>
-                <strong>{{ parcela.nombre_referencial || '—' }}</strong>
-              </div>
-
-              <div>
-                <label>Productor</label>
-                <strong>{{ parcela.productor?.nombre_completo || '—' }}</strong>
-              </div>
-
-              <div>
-                <label>Superficie</label>
-                <strong>{{ parcela.superficie_ha ? parcela.superficie_ha + ' ha' : '—' }}</strong>
-              </div>
-
-              <div>
-                <label>Tipo de suelo</label>
-                <strong>{{ parcela.tipo_suelo || '—' }}</strong>
-              </div>
-
-              <div>
-                <label>Sistema de riego</label>
-                <strong>{{ parcela.sistema_riego || '—' }}</strong>
-              </div>
-
-              <div>
-                <label>Altitud</label>
-                <strong>{{ parcela.altitud_msnm ? parcela.altitud_msnm + ' msnm' : '—' }}</strong>
-              </div>
-
-              <div>
-                <label>Coordenadas</label>
-                <strong>
-                  {{
-                    parcela.latitud && parcela.longitud
-                      ? parcela.latitud + ', ' + parcela.longitud
-                      : parcela.coordenadas_texto || '—'
-                  }}
-                </strong>
-              </div>
-            </div>
-          </section>
-
-          <!-- LÍNEA DE TIEMPO -->
-          <section class="hf-section card">
-            <div class="hf-section-head">
-              <div>
-                <h3>
-                  <i class="ti ti-timeline"></i>
-                  Línea de tiempo fitosanitaria
-                </h3>
-                <p>Resumen cronológico de inspecciones, diagnósticos, alertas y cosechas.</p>
-              </div>
-            </div>
-
-            <div v-if="!timeline.length" class="hf-empty">
-              <i class="ti ti-timeline-event-exclamation"></i>
-              <span>
-                No existe actividad fitosanitaria registrada para esta parcela en la gestión
-                {{ selectedAnio }}.
-              </span>
-            </div>
-
-            <div v-else class="hf-timeline hf-timeline-pro">
-              <article
-                v-for="item in timeline"
-                :key="item.key"
-                class="hf-event-card"
-                :class="'hf-event-' + item.type"
-              >
-                <div class="hf-event-date">
-                  <strong>{{ diaFecha(item.date) }}</strong>
-                  <span>{{ mesFecha(item.date) }}</span>
-                </div>
-
-                <div class="hf-event-icon" :class="item.type">
-                  <i :class="item.icon"></i>
-                </div>
-
-                <div class="hf-event-body">
-                  <div class="hf-event-top">
-                    <div>
-                      <span class="hf-event-label">{{ item.label }}</span>
-                      <h4>{{ item.title }}</h4>
-                      <p>{{ item.subtitle }}</p>
-                    </div>
-
-                    <span class="hf-status" :class="badgeRiesgo(item.risk)">
-                      {{ item.risk }}
-                    </span>
-                  </div>
-
-                  <div class="hf-event-result">
-                    <strong>Resultado:</strong>
-                    <span>{{ item.result }}</span>
-                  </div>
-
-                  <div class="hf-event-result">
-                    <strong>Recomendación:</strong>
-                    <span>{{ item.recommendation }}</span>
-                  </div>
-
-                  <div v-if="item.chips?.length" class="hf-event-chips">
-                    <span v-for="chip in item.chips" :key="chip">
-                      {{ chip }}
-                    </span>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- BOTÓN DETALLE COMPLETO -->
-          <section class="hf-detail-switch card">
-            <div>
-              <h3>
-                <i class="ti ti-database"></i>
-                Detalle completo del historial
-              </h3>
-
-              <p>
-                Las tablas completas se ocultan para mantener el historial limpio.
-                Puedes abrirlas cuando necesites revisar cultivos, inspecciones,
-                diagnósticos, alertas y cosechas.
-              </p>
-            </div>
-
-            <button type="button" class="hf-detail-btn" @click="mostrarDetalle = !mostrarDetalle">
-              <i :class="mostrarDetalle ? 'ti ti-eye-off' : 'ti ti-eye'"></i>
-              {{ mostrarDetalle ? 'Ocultar detalle' : 'Ver detalle completo' }}
-            </button>
-          </section>
-
-          <!-- CULTIVOS -->
-          <section v-if="mostrarDetalle" class="hf-section card">
-            <div class="hf-section-head">
-              <div>
-                <h3>
-                  <i class="ti ti-seeding"></i>
-                  Cultivos registrados
-                </h3>
-                <p>Variedades sembradas y estado productivo.</p>
-              </div>
-
-              <span class="hf-count">{{ cultivos.length }} registros</span>
-            </div>
-
-            <div v-if="!cultivos.length" class="hf-empty">
-              <i class="ti ti-plant-off"></i>
-              <span>No hay cultivos registrados en la gestión {{ selectedAnio }}.</span>
-            </div>
-
-            <div v-else class="hf-table-wrap">
-              <table class="tbl hf-table">
-                <thead>
-                  <tr>
-                    <th>Variedad</th>
-                    <th>Fecha siembra</th>
-                    <th>Semilla</th>
-                    <th>Etapa</th>
-                    <th>Cosecha estimada</th>
-                    <th>Estado</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  <tr v-for="c in cultivos" :key="c.id">
-                    <td>
-                      <strong>{{ c.variedad_papa || '—' }}</strong>
-                    </td>
-                    <td>{{ formatDate(c.fecha_siembra) }}</td>
-                    <td>{{ Number(c.cantidad_semilla_kg || 0).toFixed(1) }} kg</td>
-                    <td>{{ c.etapa_fenologica?.nombre || c.etapa_fenologica?.descripcion || '—' }}</td>
-                    <td>{{ formatDate(c.fecha_estimada_cosecha) }}</td>
-                    <td>
-                      <span class="hf-status" :class="badgeEstado(c.estado)">
-                        {{ limpiarEstado(c.estado) }}
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <!-- INSPECCIONES -->
-          <section v-if="mostrarDetalle" class="hf-section card">
-            <div class="hf-section-head">
-              <div>
-                <h3>
-                  <i class="ti ti-clipboard-list"></i>
-                  Inspecciones técnicas
-                </h3>
-                <p>Visitas realizadas en campo y condiciones encontradas.</p>
-              </div>
-
-              <span class="hf-count">{{ inspecciones.length }} registros</span>
-            </div>
-
-            <div v-if="!inspecciones.length" class="hf-empty">
-              <i class="ti ti-clipboard-x"></i>
-              <span>No hay inspecciones registradas en la gestión {{ selectedAnio }}.</span>
-            </div>
-
-            <div v-else class="hf-inspecciones-grid">
-              <article
-                v-for="i in inspecciones"
-                :key="i.id"
-                class="hf-inspeccion-card"
-              >
-                <div class="hf-inspeccion-head">
-                  <div>
-                    <strong>{{ formatDate(i.fecha_visita) }}</strong>
-                    <span>{{ i.usuario?.nombre || i.usuario?.name || 'Usuario no registrado' }}</span>
-                  </div>
-
-                  <b class="hf-status" :class="badgeEstado(i.estado)">
-                    {{ limpiarEstado(i.estado) }}
-                  </b>
-                </div>
-
-                <div class="hf-inspeccion-data">
-                  <div>
-                    <label>Clima</label>
-                    <span>{{ i.condicion_climatica || '—' }}</span>
-                  </div>
-
-                  <div>
-                    <label>Temp.</label>
-                    <span>{{ i.temperatura_c ?? '—' }} °C</span>
-                  </div>
-
-                  <div>
-                    <label>Humedad</label>
-                    <span>{{ i.humedad_relativa_pct ?? '—' }} %</span>
-                  </div>
-
-                  <div>
-                    <label>Afectación</label>
-                    <span>{{ i.pct_plantas_afectadas ?? '—' }} %</span>
-                  </div>
-                </div>
-
-                <p v-if="i.observaciones">
-                  {{ i.observaciones }}
-                </p>
-
-                <div class="hf-inspeccion-footer">
-                  <i class="ti ti-microscope"></i>
-                  {{ i.total_diagnosticos || 0 }} diagnósticos asociados
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- DIAGNÓSTICOS -->
-          <section v-if="mostrarDetalle" class="hf-section card">
-            <div class="hf-section-head">
-              <div>
-                <h3>
-                  <i class="ti ti-microscope"></i>
-                  Diagnósticos CNN
-                </h3>
-                <p>Resultados obtenidos mediante análisis de imágenes.</p>
-              </div>
-
-              <span class="hf-count">{{ diagnosticos.length }} registros</span>
-            </div>
-
-            <div v-if="!diagnosticos.length" class="hf-empty">
-              <i class="ti ti-photo-off"></i>
-              <span>No hay diagnósticos registrados en la gestión {{ selectedAnio }}.</span>
-            </div>
-
-            <div v-else class="hf-diagnosticos-grid">
-              <article
-                v-for="d in diagnosticos"
-                :key="d.id"
-                class="hf-diagnostico-card"
-              >
-                <div class="hf-diagnostico-img">
-                  <img
-                    v-if="imagenDiagnostico(d)"
-                    :src="imagenDiagnostico(d)"
-                    alt="Imagen del diagnóstico"
-                    @error="ocultarImagen"
-                  />
-
-                  <div v-else class="hf-img-empty">
-                    <i class="ti ti-photo"></i>
-                  </div>
-                </div>
-
-                <div class="hf-diagnostico-body">
-                  <div class="hf-diagnostico-title">
-                    <strong>
-                      {{ d.enfermedad?.nombre || d.enfermedad?.nombre_comun || 'Sin enfermedad asignada' }}
-                    </strong>
-
-                    <span class="hf-status" :class="badgeEstado(d.estado_validacion)">
-                      {{ limpiarEstado(d.estado_validacion) }}
-                    </span>
-                  </div>
-
-                  <div class="hf-diagnostico-tags">
-                    <span>
-                      <i class="ti ti-percentage"></i>
-                      {{ Number(d.porcentaje_confianza || 0).toFixed(1) }} %
-                    </span>
-
-                    <span>
-                      <i class="ti ti-alert-triangle"></i>
-                      {{ limpiarEstado(d.nivel_severidad) }}
-                    </span>
-
-                    <span>
-                      <i class="ti ti-cpu"></i>
-                      {{ d.modelo_version || 'Modelo CNN' }}
-                    </span>
-                  </div>
-
-                  <p v-if="d.recomendacion">
-                    {{ d.recomendacion }}
-                  </p>
-
-                  <small>
-                    Inspección: {{ formatDate(d.fecha_inspeccion) }}
-                  </small>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- ALERTAS -->
-          <section v-if="mostrarDetalle" class="hf-section card">
-            <div class="hf-section-head">
-              <div>
-                <h3>
-                  <i class="ti ti-bell-ringing"></i>
-                  Alertas fitosanitarias
-                </h3>
-                <p>Alertas generadas a partir de los diagnósticos registrados.</p>
-              </div>
-
-              <span class="hf-count">{{ alertas.length }} registros</span>
-            </div>
-
-            <div v-if="!alertas.length" class="hf-empty">
-              <i class="ti ti-circle-check"></i>
-              <span>No hay alertas fitosanitarias registradas en la gestión {{ selectedAnio }}.</span>
-            </div>
-
-            <div v-else class="hf-alertas-list">
-              <article
-                v-for="a in alertas"
-                :key="a.id"
-                class="hf-alerta-card"
-              >
-                <div class="hf-alerta-icon" :class="badgeRiesgo(a.nivel_riesgo)">
-                  <i class="ti ti-alert-triangle"></i>
-                </div>
-
-                <div class="hf-alerta-body">
-                  <div class="hf-alerta-top">
-                    <div>
-                      <strong>{{ a.titulo || 'Alerta fitosanitaria' }}</strong>
-                      <span>{{ limpiarEstado(a.nivel_riesgo) }}</span>
-                    </div>
-
-                    <b class="hf-status" :class="badgeEstado(a.estado)">
-                      {{ limpiarEstado(a.estado) }}
-                    </b>
-                  </div>
-
-                  <p>{{ a.mensaje || 'Sin mensaje registrado.' }}</p>
-
-                  <small>
-                    Emitida: {{ formatDate(a.fecha_emision) }}
-                    · Límite: {{ formatDate(a.fecha_limite_accion) }}
-                  </small>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- COSECHAS -->
-          <section v-if="mostrarDetalle" class="hf-section card">
-            <div class="hf-section-head">
-              <div>
-                <h3>
-                  <i class="ti ti-plant-2"></i>
-                  Cosechas
-                </h3>
-                <p>Resultados productivos registrados para la parcela.</p>
-              </div>
-
-              <span class="hf-count">{{ cosechas.length }} registros</span>
-            </div>
-
-            <div v-if="!cosechas.length" class="hf-empty">
-              <i class="ti ti-plant-off"></i>
-              <span>No hay cosechas registradas en la gestión {{ selectedAnio }}.</span>
-            </div>
-
-            <div v-else class="hf-table-wrap">
-              <table class="tbl hf-table">
-                <thead>
-                  <tr>
-                    <th>Fecha</th>
-                    <th>Cantidad</th>
-                    <th>Rendimiento</th>
-                    <th>Calidad</th>
-                    <th>Destino</th>
-                    <th>Ingreso estimado</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  <tr v-for="c in cosechas" :key="c.id">
-                    <td>{{ formatDate(c.fecha_cosecha) }}</td>
-                    <td>{{ Number(c.cantidad_toneladas || 0).toFixed(2) }} t</td>
-                    <td>{{ Number(c.rendimiento_t_ha || 0).toFixed(2) }} t/ha</td>
-                    <td>{{ c.calidad || '—' }}</td>
-                    <td>{{ c.destino || '—' }}</td>
-                    <td>{{ formatoBs(c.ingreso_estimado_bs) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+        <BaseSelect v-model="periodo" etiqueta="Periodo" :opciones="opcionesPeriodo" />
+        <BaseSelect
+          v-model="epoca"
+          etiqueta="Época"
+          :opciones="[
+            { valor: 'todas', etiqueta: 'Todo el año' },
+            { valor: 'primera', etiqueta: 'Primera época', detalle: 'enero a junio' },
+            { valor: 'segunda', etiqueta: 'Segunda época', detalle: 'julio a diciembre' },
+          ]"
+        />
+        <template v-if="periodo === 'rango'">
+          <BaseDate v-model="desde" etiqueta="Desde" :max="hasta || hoy" :error="errorRango" :mostrar-errores="Boolean(errorRango)" />
+          <BaseDate v-model="hasta" etiqueta="Hasta" :min="desde" :max="hoy" />
         </template>
-      </main>
-    </div>
-
-    <!-- REPORTE LIMPIO SOLO PARA IMPRESIÓN -->
-    <section v-if="historial && !loadingHistorial" class="hf-print-only">
-      <header class="hf-print-clean-header">
-        <div>
-          <span>Sistema PROINPA · Gestión Agrícola IA</span>
-          <h1>Historial Fitosanitario de Parcela</h1>
-          <p>
-            Reporte técnico para seguimiento agrícola, diagnóstico fitosanitario
-            y control de alertas por gestión y campaña.
-          </p>
-        </div>
-
-        <div class="hf-print-clean-meta">
-          <strong>{{ parcela.codigo_parcela || '—' }}</strong>
-          <span>{{ historial?.filtros?.nombre_gestion || 'Gestión agrícola ' + selectedAnio }}</span>
-          <span>{{ historial?.filtros?.nombre_campania || nombreCampania }}</span>
-          <span>Fecha: {{ formatDate(new Date()) }}</span>
-        </div>
-      </header>
-
-      <section class="hf-print-block">
-        <h2>Resumen general</h2>
-
-        <div class="hf-print-kpis">
-          <div>
-            <span>Cultivos</span>
-            <strong>{{ resumen.total_cultivos || 0 }}</strong>
-          </div>
-
-          <div>
-            <span>Inspecciones</span>
-            <strong>{{ resumen.total_inspecciones || 0 }}</strong>
-          </div>
-
-          <div>
-            <span>Diagnósticos</span>
-            <strong>{{ resumen.total_diagnosticos || 0 }}</strong>
-          </div>
-
-          <div>
-            <span>Alertas</span>
-            <strong>{{ resumen.total_alertas || 0 }}</strong>
-          </div>
-        </div>
-      </section>
-
-      <section class="hf-print-block">
-        <h2>Resumen técnico</h2>
-
-        <div class="hf-print-summary">
-          <div>
-            <span>Actividad registrada</span>
-            <strong>{{ resumenTecnico.actividad }}</strong>
-          </div>
-
-          <div>
-            <span>Enfermedad principal</span>
-            <strong>{{ resumenTecnico.enfermedadPrincipal }}</strong>
-          </div>
-
-          <div>
-            <span>Riesgo principal</span>
-            <strong>{{ resumenTecnico.riesgoPrincipal }}</strong>
-          </div>
-
-          <div>
-            <span>Estado del seguimiento</span>
-            <strong>{{ resumenTecnico.estadoSeguimiento }}</strong>
-          </div>
-        </div>
-
-        <div class="hf-print-recommendation">
-          <span>Última recomendación técnica</span>
-          <strong>{{ resumenTecnico.ultimaRecomendacion }}</strong>
-        </div>
-      </section>
-
-      <section class="hf-print-block">
-        <h2>Información de la parcela</h2>
-
-        <div class="hf-print-info">
-          <div>
-            <span>Código</span>
-            <strong>{{ parcela.codigo_parcela || '—' }}</strong>
-          </div>
-
-          <div>
-            <span>Nombre referencial</span>
-            <strong>{{ parcela.nombre_referencial || '—' }}</strong>
-          </div>
-
-          <div>
-            <span>Productor</span>
-            <strong>{{ parcela.productor?.nombre_completo || '—' }}</strong>
-          </div>
-
-          <div>
-            <span>Superficie</span>
-            <strong>{{ parcela.superficie_ha ? parcela.superficie_ha + ' ha' : '—' }}</strong>
-          </div>
-
-          <div>
-            <span>Tipo de suelo</span>
-            <strong>{{ parcela.tipo_suelo || '—' }}</strong>
-          </div>
-
-          <div>
-            <span>Sistema de riego</span>
-            <strong>{{ parcela.sistema_riego || '—' }}</strong>
-          </div>
-
-          <div>
-            <span>Altitud</span>
-            <strong>{{ parcela.altitud_msnm ? parcela.altitud_msnm + ' msnm' : '—' }}</strong>
-          </div>
-
-          <div>
-            <span>Coordenadas</span>
-            <strong>
-              {{
-                parcela.latitud && parcela.longitud
-                  ? parcela.latitud + ', ' + parcela.longitud
-                  : parcela.coordenadas_texto || '—'
-              }}
-            </strong>
-          </div>
-        </div>
-      </section>
-
-      <section class="hf-print-block">
-        <h2>Línea de tiempo fitosanitaria</h2>
-
-        <div v-if="!timeline.length" class="hf-print-empty">
-          No existe actividad fitosanitaria registrada para esta gestión y campaña.
-        </div>
-
-        <div v-else class="hf-print-timeline">
-          <article
-            v-for="item in timeline"
-            :key="item.key"
-            class="hf-print-event"
-          >
-            <div class="hf-print-event-date">
-              <strong>{{ diaFecha(item.date) }}</strong>
-              <span>{{ mesFecha(item.date) }}</span>
-            </div>
-
-            <div class="hf-print-event-body">
-              <span>{{ item.label }}</span>
-              <h3>{{ item.title }}</h3>
-              <p>{{ item.subtitle }}</p>
-
-              <div>
-                <b>Resultado:</b> {{ item.result }}
-              </div>
-
-              <div>
-                <b>Recomendación:</b> {{ item.recommendation }}
-              </div>
-            </div>
-
-            <div class="hf-print-event-risk">
-              {{ item.risk }}
-            </div>
-          </article>
-        </div>
-      </section>
+      </div>
     </section>
+
+    <p v-if="errorPagina" class="aviso-error" role="alert">{{ errorPagina }}</p>
+
+    <EmptyState
+      v-if="!seleccion"
+      icono="ti-history"
+      titulo="Elige qué historial quieres ver"
+      texto="Una parcela, todas las de un productor o todas las de una comunidad: siembras, visitas, diagnósticos, alertas y cosechas en orden."
+    />
+
+    <template v-else>
+      <div class="rejilla-kpi" :class="{ 'hf-cargando': cargando }" :aria-busy="cargando">
+        <KpiCard etiqueta="Visitas" :valor="numero(cuenta.inspeccion, { decimales: 0 })" :contexto="ultimaVisita ? `la última ${fechaRelativa(ultimaVisita)}` : 'sin visitas en el periodo'" icono="ti-clipboard-check" />
+        <KpiCard etiqueta="Diagnósticos" :valor="numero(cuenta.diagnostico, { decimales: 0 })" :contexto="`${numero(confirmados, { decimales: 0 })} confirmados o corregidos`" icono="ti-microscope" />
+        <KpiCard etiqueta="Alertas" :valor="numero(cuenta.alerta, { decimales: 0 })" :contexto="alertasActivas ? `${alertasActivas} siguen activas` : 'ninguna activa'" :alerta="alertasActivas > 0" icono="ti-bell-ringing" />
+        <KpiCard etiqueta="Producción" :valor="toneladas(produccion, 1)" :contexto="`${numero(cuenta.cosecha, { decimales: 0 })} cosechas · ${numero(cuenta.siembra, { decimales: 0 })} siembras`" icono="ti-basket" />
+      </div>
+
+      <section class="hf-resumen" :class="{ 'hf-cargando': cargando }" aria-label="Resumen técnico" :aria-busy="cargando">
+        <div>
+          <span>Enfermedad más diagnosticada</span>
+          <strong>{{ enfermedadPrincipal ? enfermedadPrincipal.nombre : 'Sin diagnósticos de enfermedad' }}</strong>
+          <small v-if="enfermedadPrincipal">{{ enfermedadPrincipal.veces }} de {{ diagnosticosConEnfermedad }} diagnósticos con enfermedad</small>
+        </div>
+        <div>
+          <span>Seguimiento</span>
+          <strong>{{ estadoSeguimiento.titulo }}</strong>
+          <small>{{ estadoSeguimiento.texto }}</small>
+        </div>
+        <div class="hf-resumen__ancho">
+          <span>Última recomendación del diagnóstico</span>
+          <strong>{{ ultimaRecomendacion ? ultimaRecomendacion.recomendacion : 'Sin recomendaciones registradas en el periodo' }}</strong>
+          <small v-if="ultimaRecomendacion">{{ fecha(ultimaRecomendacion.fecha) }} · {{ ultimaRecomendacion.enfermedad || 'sin enfermedad' }}<template v-if="varias"> · {{ nombreParcela(ultimaRecomendacion.id_parcela) }}</template></small>
+        </div>
+      </section>
+
+      <FilterBar v-model:busqueda="busqueda" v-model:activo="tipo" placeholder="Buscar en el historial (enfermedad, técnico, variedad…)" :filtros="pildoras" />
+
+      <p v-if="truncado" class="hf-aviso">
+        <i class="ti ti-info-circle" aria-hidden="true"></i>
+        Se muestran los {{ numero(eventos.length, { decimales: 0 }) }} eventos más recientes de {{ numero(total, { decimales: 0 }) }}. Acota el periodo para ver los anteriores.
+      </p>
+
+      <div v-if="cargando" class="hf-esqueletos" aria-hidden="true">
+        <div v-for="n in 5" :key="n"></div>
+      </div>
+
+      <EmptyState
+        v-else-if="!visibles.length"
+        icono="ti-calendar-off"
+        :titulo="eventos.length ? 'Ningún evento coincide con el filtro' : 'Sin actividad en este periodo'"
+        :texto="eventos.length ? 'Prueba con otro tipo de evento o quita la búsqueda.' : 'Prueba con otra campaña o con «Últimos 3 años».'"
+      >
+        <BaseButton v-if="!eventos.length && periodo !== 'tres'" variante="secundario" icono="ti-history" @click="periodo = 'tres'">Ver los últimos 3 años</BaseButton>
+      </EmptyState>
+
+      <div v-else class="hf-linea">
+        <section v-for="g in grupos" :key="g.clave" class="hf-mes">
+          <h2 class="hf-mes__titulo">{{ g.titulo }} <span>{{ g.eventos.length }} {{ g.eventos.length === 1 ? 'evento' : 'eventos' }}</span></h2>
+          <ol class="hf-eventos">
+            <li v-for="e in g.eventos" :key="e.id">
+              <span class="hf-punto" :style="{ background: ESTILOS_EVENTO[e.tipo].color }"><i :class="['ti', ESTILOS_EVENTO[e.tipo].icono]" aria-hidden="true"></i></span>
+              <div class="hf-evento">
+                <div class="hf-evento__cabeza">
+                  <strong>{{ e.titulo }}</strong>
+                  <time :datetime="e.fecha">{{ fecha(e.fecha) }}</time>
+                </div>
+                <p v-if="varias" class="hf-evento__parcela"><i class="ti ti-map-pin" aria-hidden="true"></i>{{ nombreParcela(e.id_parcela) }}</p>
+                <p v-if="e.detalle">{{ e.detalle }}</p>
+                <p v-if="e.recomendacion" class="hf-evento__reco">{{ e.recomendacion }}</p>
+                <div v-if="e.estado || e.foto || e.severidad" class="hf-evento__pie">
+                  <StatusBadge v-if="e.estado" :estado="e.estado" />
+                  <StatusBadge v-if="e.severidad" tono="naranja" :texto="`Severidad ${String(e.severidad).replace(/_/g, ' ').toLowerCase()}`" />
+                  <img v-if="e.foto && !fotosRotas.has(e.id)" :src="urlArchivo(e.foto)" alt="Foto del diagnóstico" loading="lazy" @error="fotosRotas.add(e.id)" />
+                </div>
+              </div>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </template>
   </div>
 </template>
 
 <script setup>
+import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
-import { ref, computed, onMounted } from 'vue';
-import { urlArchivo } from '@/services/api';
+import BaseDate from '@/components/ui/BaseDate.vue';
+import KpiCard from '@/components/ui/KpiCard.vue';
+import FilterBar from '@/components/ui/FilterBar.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
 import parcelaService from '@/services/modules/parcelaService';
-import '@/styles/historial-fitosanitario.css';
+import { urlArchivo } from '@/services/api';
+import { obtenerMensajeError } from '@/services/errorService';
+import { useToast } from '@/composables/useToast';
 import { normalizeList } from '@/utils/datos';
+import { fecha, fechaRelativa, numero, toneladas } from '@/utils/formato';
+import { diasEntre, hoyIso, sumarDias } from '@/utils/fechas';
+import { campanaDe, obtenerMesInicioCampana } from '@/utils/campana';
+import { ESTILOS_EVENTO, TIPOS_EVENTO } from '@/utils/eventosSanidad';
+import { nombreCortoProductor, opcionParcela } from '@/utils/opcionesSelect';
+import { usuarioGuardado } from '@/utils/permisos';
 
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+
+const ALCANCES = [
+  { valor: 'parcela', etiqueta: 'Parcela', icono: 'ti-map-pin', placeholder: 'Busca por nombre, productor, comunidad o código' },
+  { valor: 'productor', etiqueta: 'Productor', icono: 'ti-user', placeholder: 'Busca al productor' },
+  { valor: 'comunidad', etiqueta: 'Comunidad', icono: 'ti-building-community', placeholder: 'Busca la comunidad' },
+];
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+const hoy = hoyIso();
 const parcelas = ref([]);
-const historial = ref(null);
+const cargandoCatalogo = ref(true);
+const errorPagina = ref('');
 
-const loadingParcelas = ref(true);
-const loadingHistorial = ref(false);
+// Filtros (se reflejan en la URL para poder compartir o volver al mismo historial).
+const q = route.query;
+const alcance = ref(q.productor ? 'productor' : q.comunidad ? 'comunidad' : 'parcela');
+const seleccion = ref(Number(q.parcela || q.productor || q.comunidad) || null);
+const periodo = ref(String(q.periodo || 'c0'));
+const epoca = ref(['primera', 'segunda'].includes(q.epoca) ? q.epoca : 'todas');
+const desde = ref(String(q.desde || ''));
+const hasta = ref(String(q.hasta || ''));
+const tipo = ref('todos');
+const busqueda = ref('');
 
-const pageError = ref('');
-const search = ref('');
-const filtroEstado = ref('');
-const selectedParcelaId = ref('');
-const mostrarDetalle = ref(false);
+const eventos = ref([]);
+const parcelasDelHistorial = ref([]);
+const total = ref(0);
+const truncado = ref(false);
+const cargando = ref(Boolean(seleccion.value)); // si se abre con ?parcela=…, el esqueleto se ve desde el inicio
+const fotosRotas = reactive(new Set());
 
-const selectedAnio = ref(new Date().getFullYear());
-const selectedCampania = ref('todas');
-
-const aniosDisponibles = computed(() => {
-  const actual = new Date().getFullYear();
-  const anios = [];
-
-  for (let i = 0; i <= 7; i += 1) {
-    anios.push(actual - i);
-  }
-
-  return anios;
-});
-
-const nombreCampania = computed(() => {
-  if (selectedCampania.value === 'primera') {
-    return 'Primera campaña';
-  }
-
-  if (selectedCampania.value === 'segunda') {
-    return 'Segunda campaña';
-  }
-
-  return 'Todas las campañas';
-});
-
-const filteredParcelas = computed(() => {
-  const q = search.value.trim().toLowerCase();
-
-  return parcelas.value.filter((p) => {
-    const texto = [
-      p.codigo_parcela,
-      p.nombre_referencial,
-      p.estado,
-      p.tipo_suelo,
-      p.sistema_riego,
-      nombreProductor(p.productor),
-      p.productor?.carnet_identidad,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
-
-    const matchSearch = !q || texto.includes(q);
-    const matchEstado = !filtroEstado.value || p.estado === filtroEstado.value;
-
-    return matchSearch && matchEstado;
-  });
-});
-
-const parcela = computed(() => historial.value?.parcela || {});
-const resumen = computed(() => historial.value?.resumen || {});
-const cultivos = computed(() => historial.value?.cultivos || []);
-const inspecciones = computed(() => historial.value?.inspecciones || []);
-const diagnosticos = computed(() => historial.value?.diagnosticos || []);
-const alertas = computed(() => historial.value?.alertas || []);
-const cosechas = computed(() => historial.value?.cosechas || []);
-
-const timeline = computed(() => {
-  const items = [];
-
-  inspecciones.value.forEach((i) => {
-    const afectacion = Number(i.pct_plantas_afectadas || 0);
-
-    items.push({
-      key: `insp-${i.id}`,
-      type: 'inspeccion',
-      icon: 'ti ti-clipboard-check',
-      label: 'Inspección técnica',
-      date: i.fecha_visita,
-      title: 'Visita de campo registrada',
-      subtitle: i.usuario?.nombre || i.usuario?.name || 'Técnico no registrado',
-      result: `Afectación observada: ${i.pct_plantas_afectadas ?? '—'} % · Clima: ${i.condicion_climatica || '—'}`,
-      risk: afectacion >= 40 ? 'Riesgo alto' : afectacion >= 20 ? 'Riesgo medio' : 'Seguimiento normal',
-      recommendation: recortarTexto(i.observaciones || 'Sin observaciones registradas.', 140),
-      chips: [
-        `Temp. ${i.temperatura_c ?? '—'} °C`,
-        `Humedad ${i.humedad_relativa_pct ?? '—'} %`,
-        `${i.total_diagnosticos || 0} diagnóstico(s)`,
-      ],
-    });
-  });
-
-  diagnosticos.value.forEach((d) => {
-    const enfermedad = d.enfermedad?.nombre || d.enfermedad?.nombre_comun || 'Sin enfermedad asignada';
-
-    items.push({
-      key: `diag-${d.id}`,
-      type: 'diagnostico',
-      icon: 'ti ti-microscope',
-      label: 'Diagnóstico CNN',
-      date: d.fecha_inspeccion,
-      title: enfermedad,
-      subtitle: `${Number(d.porcentaje_confianza || 0).toFixed(1)} % de confianza`,
-      result: `Severidad: ${limpiarEstado(d.nivel_severidad)} · Validación: ${limpiarEstado(d.estado_validacion)}`,
-      risk: limpiarEstado(d.nivel_severidad || 'Sin riesgo'),
-      recommendation: recortarTexto(d.recomendacion || 'Sin recomendación registrada.', 150),
-      chips: [
-        d.modelo_version || 'Modelo CNN',
-        limpiarEstado(d.estado_validacion),
-      ],
-    });
-  });
-
-  alertas.value.forEach((a) => {
-    items.push({
-      key: `alerta-${a.id}`,
-      type: 'alerta',
-      icon: 'ti ti-bell-ringing',
-      label: 'Alerta fitosanitaria',
-      date: a.fecha_emision,
-      title: a.titulo || 'Alerta generada',
-      subtitle: `Estado: ${limpiarEstado(a.estado)}`,
-      result: recortarTexto(a.mensaje || 'Sin mensaje registrado.', 150),
-      risk: limpiarEstado(a.nivel_riesgo || 'Sin riesgo'),
-      recommendation: recortarTexto(a.accion_tomada || 'Sin acción registrada.', 150),
-      chips: [
-        `Límite: ${formatDate(a.fecha_limite_accion)}`,
-        limpiarEstado(a.estado),
-      ],
-    });
-  });
-
-  cosechas.value.forEach((c) => {
-    items.push({
-      key: `cosecha-${c.id}`,
-      type: 'cosecha',
-      icon: 'ti ti-plant-2',
-      label: 'Cosecha',
-      date: c.fecha_cosecha,
-      title: 'Cosecha registrada',
-      subtitle: `${Number(c.cantidad_toneladas || 0).toFixed(2)} toneladas`,
-      result: `Rendimiento: ${Number(c.rendimiento_t_ha || 0).toFixed(2)} t/ha · Calidad: ${c.calidad || '—'}`,
-      risk: 'Producción registrada',
-      recommendation: recortarTexto(c.destino || 'Sin destino registrado.', 140),
-      chips: [
-        formatoBs(c.ingreso_estimado_bs),
-        c.calidad || 'Sin calidad',
-      ],
-    });
-  });
-
-  return items.sort((a, b) => fechaTimestamp(b.date) - fechaTimestamp(a.date));
-});
-
-const resumenTecnico = computed(() => {
-  const enfermedadPrincipal = valorMasFrecuente(
-    diagnosticos.value.map((d) => d.enfermedad?.nombre || d.enfermedad?.nombre_comun)
-  );
-
-  const riesgoPrincipal = valorMasFrecuente(
-    alertas.value.map((a) => a.nivel_riesgo)
-  );
-
-  const alertasActivas = alertas.value.filter((a) => a.estado === 'Activa').length;
-
-  const recomendaciones = [
-    ...alertas.value.map((a) => a.accion_tomada),
-    ...diagnosticos.value.map((d) => d.recomendacion),
-    ...inspecciones.value.map((i) => i.observaciones),
-  ].filter(Boolean);
-
-  let estadoSeguimiento = 'Sin actividad registrada';
-
-  if (alertasActivas > 0) {
-    estadoSeguimiento = 'Con alertas activas';
-  } else if (diagnosticos.value.length > 0) {
-    estadoSeguimiento = 'Con diagnóstico técnico';
-  } else if (inspecciones.value.length > 0) {
-    estadoSeguimiento = 'Inspeccionado';
-  }
-
-  return {
-    actividad: `${cultivos.value.length} cultivo(s), ${inspecciones.value.length} inspección(es), ${diagnosticos.value.length} diagnóstico(s)`,
-    enfermedadPrincipal: enfermedadPrincipal || 'Sin enfermedad predominante',
-    riesgoPrincipal: limpiarEstado(riesgoPrincipal || 'Sin riesgo registrado'),
-    estadoSeguimiento,
-    ultimaRecomendacion: recortarTexto(recomendaciones[0] || 'Sin recomendación registrada.', 170),
-  };
-});
-
-onMounted(fetchParcelas);
-
-async function fetchParcelas() {
-  loadingParcelas.value = true;
-  pageError.value = '';
+// ---------- catálogo: productores y comunidades salen de la lista de parcelas (sin otros permisos)
+onMounted(async () => {
+  cargar(); // el historial no espera a la lista de parcelas
 
   try {
-    const { data } = await parcelaService.listar();
+    const { data } = await parcelaService.listar({ todos: 1 });
+
     parcelas.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las parcelas.');
-    parcelas.value = [];
+  } catch (e) {
+    errorPagina.value = obtenerMensajeError(e, 'No se pudieron cargar las parcelas. Revisa tu conexión e intenta de nuevo.');
   } finally {
-    loadingParcelas.value = false;
+    cargandoCatalogo.value = false;
   }
+});
+
+const opcionesSeleccion = computed(() => {
+  if (alcance.value === 'parcela') return parcelas.value.map((p) => opcionParcela(p, { cultivo: undefined }));
+
+  const vistos = new Map();
+
+  for (const p of parcelas.value) {
+    const productor = p.productor;
+    const comunidad = productor?.comunidad;
+
+    if (alcance.value === 'productor' && productor) {
+      const previo = vistos.get(productor.id);
+
+      vistos.set(productor.id, {
+        valor: productor.id,
+        etiqueta: productor.nombre_completo || nombreCortoProductor(productor),
+        detalle: `${comunidad?.nombre_comunidad || 'Sin comunidad'} · ${(previo?.n || 0) + 1} ${(previo?.n || 0) + 1 === 1 ? 'parcela' : 'parcelas'}`,
+        n: (previo?.n || 0) + 1,
+      });
+    }
+
+    if (alcance.value === 'comunidad' && comunidad) {
+      const previo = vistos.get(comunidad.id);
+      const n = (previo?.n || 0) + 1;
+
+      vistos.set(comunidad.id, { valor: comunidad.id, etiqueta: comunidad.nombre_comunidad, detalle: `${comunidad.municipio ? `${comunidad.municipio} · ` : ''}${n} ${n === 1 ? 'parcela' : 'parcelas'}`, n });
+    }
+  }
+
+  return [...vistos.values()].sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'));
+});
+
+function cambiarAlcance(a) {
+  if (alcance.value === a) return;
+
+  alcance.value = a;
+  seleccion.value = null;
 }
 
-async function seleccionarParcela(parcelaItem) {
-  if (!parcelaItem?.id) {
-    return;
-  }
+// ---------- periodo: campañas (1-jul a 30-jun por defecto, config/agricola.php), 3 años o rango
+const opcionesPeriodo = computed(() => {
+  const actual = campanaDe(hoy);
+  const mes = String(obtenerMesInicioCampana()).padStart(2, '0');
+  const campanas = [0, 1, 2, 3, 4].map((k) => {
+    const c = k === 0 ? actual : campanaDe(`${actual.anioInicio - k}-${mes}-01`);
 
-  selectedParcelaId.value = parcelaItem.id;
-  mostrarDetalle.value = false;
-
-  await cargarHistorial(parcelaItem.id);
-}
-
-async function cargarHistorial(idParcela) {
-  loadingHistorial.value = true;
-  pageError.value = '';
-  historial.value = null;
-
-  try {
-    const { data } = await parcelaService.historialFitosanitario(idParcela, {
-      anio: selectedAnio.value,
-      campania: selectedCampania.value,
-    });
-
-    historial.value = data;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudo cargar el historial fitosanitario.');
-    historial.value = null;
-  } finally {
-    loadingHistorial.value = false;
-  }
-}
-
-async function recargarHistorial() {
-  if (!selectedParcelaId.value) {
-    return;
-  }
-
-  mostrarDetalle.value = false;
-
-  await cargarHistorial(selectedParcelaId.value);
-}
-
-function obtenerMensajeError(err, fallback) {
-  return err?.response?.data?.message ||
-    err?.response?.data?.error ||
-    fallback;
-}
-
-function nombreProductor(productor) {
-  if (!productor) {
-    return '—';
-  }
-
-  if (productor.nombre_completo) {
-    return productor.nombre_completo;
-  }
+    return { valor: `c${k}`, etiqueta: `Campaña ${c.etiqueta}`, detalle: `${fecha(c.desde)} al ${fecha(c.hasta)}${k === 0 ? ' · en curso' : ''}`, grupo: 'Campaña agrícola' };
+  });
 
   return [
-    productor.nombres,
-    productor.apellido_paterno,
-    productor.apellido_materno,
-  ]
-    .filter(Boolean)
-    .join(' ') || '—';
-}
+    ...campanas,
+    { valor: 'tres', etiqueta: 'Últimos 3 años', detalle: `desde el ${fecha(sumarDias(hoy, -1095))}`, grupo: 'Otros' },
+    { valor: 'rango', etiqueta: 'Elegir fechas', detalle: 'rango de hasta 3 años', grupo: 'Otros' },
+  ];
+});
 
-function limpiarEstado(value) {
-  if (!value) {
-    return '—';
-  }
+const rango = computed(() => {
+  if (periodo.value === 'tres') return { desde: sumarDias(hoy, -1095), hasta: hoy };
+  if (periodo.value === 'rango') return { desde: desde.value || '', hasta: hasta.value || '' };
 
-  return String(value).replaceAll('_', ' ');
-}
+  const k = Number(String(periodo.value).slice(1)) || 0;
+  const actual = campanaDe(hoy);
+  const c = k === 0 ? actual : campanaDe(`${actual.anioInicio - k}-${String(obtenerMesInicioCampana()).padStart(2, '0')}-01`);
 
-function formatDate(dateStr) {
-  if (!dateStr) {
-    return '—';
-  }
+  return { desde: c.desde, hasta: c.hasta };
+});
 
-  const date = new Date(dateStr);
+const errorRango = computed(() => {
+  if (periodo.value !== 'rango' || !desde.value || !hasta.value) return '';
+  if (hasta.value < desde.value) return 'La fecha final no puede ser anterior a la inicial.';
+  if (diasEntre(desde.value, hasta.value) > 1095) return 'El rango no puede superar 3 años.';
 
-  if (Number.isNaN(date.getTime())) {
-    return '—';
-  }
+  return '';
+});
 
-  return date.toLocaleDateString('es-BO', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
+// ---------- carga
+let pedido = 0;
 
-function fechaTimestamp(dateStr) {
-  if (!dateStr) {
-    return 0;
-  }
+async function cargar() {
+  if (!seleccion.value || errorRango.value) return;
 
-  const date = new Date(dateStr);
+  const n = ++pedido;
 
-  if (Number.isNaN(date.getTime())) {
-    return 0;
-  }
+  cargando.value = true;
+  errorPagina.value = '';
 
-  return date.getTime();
-}
-
-function diaFecha(dateStr) {
-  if (!dateStr) {
-    return '—';
-  }
-
-  const date = new Date(dateStr);
-
-  if (Number.isNaN(date.getTime())) {
-    return '—';
-  }
-
-  return date.toLocaleDateString('es-BO', {
-    day: '2-digit',
-  });
-}
-
-function mesFecha(dateStr) {
-  if (!dateStr) {
-    return 'Sin fecha';
-  }
-
-  const date = new Date(dateStr);
-
-  if (Number.isNaN(date.getTime())) {
-    return 'Sin fecha';
-  }
-
-  return date.toLocaleDateString('es-BO', {
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-function formatoBs(value) {
-  return new Intl.NumberFormat('es-BO', {
-    style: 'currency',
-    currency: 'BOB',
-    minimumFractionDigits: 2,
-  }).format(Number(value || 0));
-}
-
-function recortarTexto(value, max = 120) {
-  const texto = String(value || '').trim();
-
-  if (!texto) {
-    return '—';
-  }
-
-  if (texto.length <= max) {
-    return texto;
-  }
-
-  return texto.slice(0, max).trim() + '...';
-}
-
-function valorMasFrecuente(valores) {
-  const conteo = {};
-
-  valores
-    .filter(Boolean)
-    .forEach((valor) => {
-      const key = String(valor).trim();
-
-      if (!key) {
-        return;
-      }
-
-      conteo[key] = (conteo[key] || 0) + 1;
+  try {
+    const { data } = await parcelaService.historialAgregado({
+      [`id_${alcance.value}`]: seleccion.value,
+      desde: rango.value.desde || undefined,
+      hasta: rango.value.hasta || undefined,
+      epoca: epoca.value === 'todas' ? undefined : epoca.value,
+      limite: 500,
     });
 
-  return Object.entries(conteo)
-    .sort((a, b) => b[1] - a[1])[0]?.[0] || '';
+    if (n !== pedido) return; // llegó la respuesta de un filtro anterior
+
+    eventos.value = data.eventos || [];
+    parcelasDelHistorial.value = data.parcelas || [];
+    total.value = data.total || 0;
+    truncado.value = Boolean(data.truncado);
+  } catch (e) {
+    if (n !== pedido) return;
+
+    eventos.value = [];
+    errorPagina.value = obtenerMensajeError(e, 'No se pudo cargar el historial. Intenta de nuevo.');
+  } finally {
+    if (n === pedido) cargando.value = false;
+  }
 }
 
-function badgeEstado(estado) {
-  return {
-    Activa: 'hf-green',
-    Activo: 'hf-green',
-    Pendiente: 'hf-amber',
-    En_proceso: 'hf-amber',
-    En_descanso: 'hf-amber',
-    Completada: 'hf-green',
-    Validada: 'hf-blue',
-    Atendida: 'hf-green',
-    Inactiva: 'hf-red',
-    Inactivo: 'hf-red',
-  }[estado] || 'hf-gray';
-}
+watch([alcance, seleccion, periodo, epoca, desde, hasta], () => {
+  router.replace({
+    query: {
+      [alcance.value]: seleccion.value || undefined,
+      periodo: periodo.value !== 'c0' ? periodo.value : undefined,
+      epoca: epoca.value !== 'todas' ? epoca.value : undefined,
+      desde: periodo.value === 'rango' && desde.value ? desde.value : undefined,
+      hasta: periodo.value === 'rango' && hasta.value ? hasta.value : undefined,
+    },
+  });
 
-function badgeRiesgo(nivel) {
-  const value = String(nivel || '').toLowerCase();
+  if (seleccion.value) cargar();
+  else eventos.value = [];
+});
 
-  if (value.includes('crit') || value.includes('alto') || value.includes('severa')) {
-    return 'hf-red';
+// ---------- vista
+const varias = computed(() => parcelasDelHistorial.value.length > 1);
+const mapaParcelas = computed(() => new Map(parcelasDelHistorial.value.map((p) => [p.id, p])));
+const nombreParcela = (id) => {
+  const p = mapaParcelas.value.get(id);
+
+  return p ? `${p.nombre_visible} (${p.codigo_parcela})` : 'Parcela';
+};
+
+const cuenta = computed(() => Object.fromEntries(TIPOS_EVENTO.map((t) => [t, eventos.value.filter((e) => e.tipo === t).length])));
+
+const pildoras = computed(() => [
+  { valor: 'todos', etiqueta: 'Todo', conteo: eventos.value.length },
+  ...TIPOS_EVENTO.map((t) => ({ valor: t, etiqueta: ESTILOS_EVENTO[t].plural, conteo: cuenta.value[t] })),
+]);
+
+const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const visibles = computed(() => {
+  const texto = sinTildes(busqueda.value).trim();
+
+  return eventos.value.filter((e) => {
+    if (tipo.value !== 'todos' && e.tipo !== tipo.value) return false;
+    if (texto && !sinTildes([e.titulo, e.detalle, e.recomendacion, e.estado, varias.value ? nombreParcela(e.id_parcela) : ''].join(' ')).includes(texto)) return false;
+
+    return true;
+  });
+});
+
+const grupos = computed(() => {
+  const lista = [];
+
+  for (const e of visibles.value) {
+    const clave = String(e.fecha).slice(0, 7);
+    let g = lista.at(-1);
+
+    if (!g || g.clave !== clave) {
+      g = { clave, titulo: `${MESES[Number(clave.slice(5, 7)) - 1]} ${clave.slice(0, 4)}`, eventos: [] };
+      lista.push(g);
+    }
+
+    g.eventos.push(e);
   }
 
-  if (value.includes('medio') || value.includes('moderada')) {
-    return 'hf-amber';
+  return lista;
+});
+
+const diagnosticos = computed(() => eventos.value.filter((e) => e.tipo === 'diagnostico'));
+const confirmados = computed(() => diagnosticos.value.filter((e) => ['Confirmado', 'Corregido'].includes(e.estado)).length);
+const alertasActivas = computed(() => eventos.value.filter((e) => e.tipo === 'alerta' && e.estado === 'Activa').length);
+const produccion = computed(() => eventos.value.filter((e) => e.tipo === 'cosecha').reduce((s, e) => s + Number(e.cantidad_toneladas || 0), 0));
+const ultimaVisita = computed(() => eventos.value.find((e) => e.tipo === 'inspeccion')?.fecha || null);
+const ultimaRecomendacion = computed(() => diagnosticos.value.find((e) => e.recomendacion) || null);
+
+// Enfermedad más diagnosticada (sin contar «Sana»).
+const conEnfermedad = computed(() => diagnosticos.value.filter((e) => e.enfermedad && !/^sana/i.test(e.enfermedad)));
+const diagnosticosConEnfermedad = computed(() => conEnfermedad.value.length);
+const enfermedadPrincipal = computed(() => {
+  const cuenta = new Map();
+
+  for (const e of conEnfermedad.value) cuenta.set(e.enfermedad, (cuenta.get(e.enfermedad) || 0) + 1);
+
+  const [nombre, veces] = [...cuenta].sort((a, b) => b[1] - a[1])[0] || [];
+
+  return nombre ? { nombre, veces } : null;
+});
+
+const estadoSeguimiento = computed(() => {
+  if (alertasActivas.value) return { titulo: `${alertasActivas.value} ${alertasActivas.value === 1 ? 'alerta activa' : 'alertas activas'}`, texto: 'Requiere seguimiento en el módulo de Alertas.' };
+  if (cuenta.value.alerta) return { titulo: 'Alertas atendidas', texto: 'Ninguna alerta del periodo sigue activa.' };
+  if (ultimaVisita.value) return { titulo: 'Sin alertas', texto: `Última visita: ${fecha(ultimaVisita.value)}.` };
+
+  return { titulo: 'Sin seguimiento', texto: 'No hay visitas registradas en el periodo.' };
+});
+
+const textoSeleccion = computed(() => opcionesSeleccion.value.find((o) => o.valor === seleccion.value)?.etiqueta || '');
+const textoPeriodo = computed(() => {
+  const op = opcionesPeriodo.value.find((o) => o.valor === periodo.value);
+  const base = periodo.value === 'rango' ? (rango.value.desde && rango.value.hasta ? `${fecha(rango.value.desde)} al ${fecha(rango.value.hasta)}` : 'todas las fechas') : op?.etiqueta || '';
+
+  return `${base}${epoca.value === 'primera' ? ' · primera época (ene–jun)' : epoca.value === 'segunda' ? ' · segunda época (jul–dic)' : ''}`;
+});
+
+const resumen = computed(() => {
+  if (!seleccion.value || cargando.value || !textoSeleccion.value) return '';
+
+  const n = parcelasDelHistorial.value.length;
+
+  return `${textoSeleccion.value}${alcance.value !== 'parcela' ? ` (${n} ${n === 1 ? 'parcela' : 'parcelas'})` : ''} · ${textoPeriodo.value} · ${numero(eventos.value.length, { decimales: 0 })} ${eventos.value.length === 1 ? 'evento' : 'eventos'}`;
+});
+
+// ---------- exportar
+async function exportar(formato) {
+  try {
+    const modulo = await import('@/utils/exportarHistorial');
+    const datos = {
+      titulo: `${ALCANCES.find((a) => a.valor === alcance.value).etiqueta}: ${textoSeleccion.value}`,
+      periodo: textoPeriodo.value,
+      filtros: [tipo.value !== 'todos' ? ESTILOS_EVENTO[tipo.value].plural : '', busqueda.value ? `búsqueda «${busqueda.value}»` : ''].filter(Boolean).join(' · '),
+      eventos: visibles.value,
+      nombreParcela: varias.value ? nombreParcela : null,
+      resumen: [
+        ['Visitas', numero(cuenta.value.inspeccion, { decimales: 0 })],
+        ['Diagnósticos', `${numero(cuenta.value.diagnostico, { decimales: 0 })} (${confirmados.value} confirmados o corregidos)`],
+        ['Alertas', `${numero(cuenta.value.alerta, { decimales: 0 })} (${alertasActivas.value} activas)`],
+        ['Producción', `${toneladas(produccion.value, 2)} en ${cuenta.value.cosecha} cosechas`],
+        ['Enfermedad más diagnosticada', enfermedadPrincipal.value ? `${enfermedadPrincipal.value.nombre} (${enfermedadPrincipal.value.veces})` : '—'],
+      ],
+    };
+
+    if (formato === 'pdf') await modulo.exportarHistorialPdf(datos, usuarioGuardado());
+    else await modulo.exportarHistorialExcel(datos, usuarioGuardado());
+  } catch {
+    toast.error('No se pudo generar el archivo. Intenta de nuevo.');
   }
-
-  if (value.includes('bajo') || value.includes('normal') || value.includes('registrada')) {
-    return 'hf-green';
-  }
-
-  return 'hf-gray';
-}
-
-function imagenDiagnostico(diagnostico) {
-  return urlArchivo(diagnostico?.ruta_fotografia);
-}
-
-function imprimirHistorial() {
-  mostrarDetalle.value = false;
-
-  setTimeout(() => {
-    window.print();
-  }, 150);
-}
-
-function ocultarImagen(event) {
-  event.target.style.display = 'none';
 }
 </script>
+
+<style scoped>
+.hf-filtros {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  background: #fff;
+  border-radius: 20px;
+}
+
+.hf-alcance {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-self: start;
+  padding: 4px;
+  background: #eef3f0;
+  border-radius: 14px;
+}
+
+.hf-alcance button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #4a6070;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hf-alcance button.is-activo {
+  background: #0d3d2b;
+  color: #fff;
+}
+
+.hf-campos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+}
+
+.hf-campo-ancho {
+  grid-column: span 2;
+}
+
+.hf-resumen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.hf-resumen > div {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  background: #fff;
+  border-radius: 18px;
+}
+
+.hf-resumen span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4a6070;
+}
+
+.hf-resumen strong {
+  font-size: 16px;
+  color: #111827;
+}
+
+.hf-resumen small {
+  font-size: 13px;
+  color: #4a6070;
+}
+
+.hf-resumen__ancho {
+  grid-column: 1 / -1;
+}
+
+.hf-cargando {
+  opacity: 0.45;
+  transition: opacity 0.15s ease;
+}
+
+.hf-aviso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.hf-esqueletos {
+  display: grid;
+  gap: 10px;
+}
+
+.hf-esqueletos div {
+  height: 72px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: hf-brillo 1.2s infinite linear;
+}
+
+@keyframes hf-brillo {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.hf-linea {
+  display: grid;
+  gap: 18px;
+}
+
+.hf-mes {
+  padding: 18px 20px 4px;
+  background: #fff;
+  border-radius: 20px;
+}
+
+.hf-mes__titulo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0d3d2b;
+}
+
+.hf-mes__titulo span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a6070;
+}
+
+.hf-eventos {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hf-eventos li {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+
+.hf-eventos li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 2px;
+  background: #dce6ed;
+}
+
+.hf-punto {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 16px;
+}
+
+.hf-evento {
+  flex: 1;
+  min-width: 0;
+}
+
+.hf-evento__cabeza {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.hf-evento__cabeza time {
+  flex: none;
+  font-size: 12px;
+  color: #4a6070;
+}
+
+.hf-evento p {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  color: #4a6070;
+}
+
+.hf-evento__parcela {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #0d3d2b !important;
+}
+
+.hf-evento__reco {
+  padding: 8px 10px;
+  border-left: 3px solid #a8e6c6;
+  background: #edfaf4;
+  border-radius: 0 10px 10px 0;
+  color: #0d3d2b !important;
+}
+
+.hf-evento__pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hf-evento__pie img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+@media (max-width: 1023px) {
+  .hf-campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
+  .hf-campos,
+  .hf-resumen {
+    grid-template-columns: 1fr;
+  }
+
+  .hf-campo-ancho {
+    grid-column: auto;
+  }
+
+  .hf-filtros,
+  .hf-mes {
+    padding: 14px;
+  }
+}
+</style>

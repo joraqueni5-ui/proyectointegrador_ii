@@ -6,6 +6,7 @@ use App\DTOs\Agricola\ParcelaDTO;
 use App\Exceptions\ReglaNegocioException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Agricola\CambiarEstadoParcelaRequest;
+use App\Http\Requests\Agricola\HistorialFitosanitarioRequest;
 use App\Http\Requests\Agricola\StoreParcelaRequest;
 use App\Http\Requests\Agricola\UpdateParcelaRequest;
 use App\Models\Parcela;
@@ -76,6 +77,12 @@ class ParcelaController extends Controller
             $filtros['desde'] ?? null,
             $filtros['hasta'] ?? null
         ));
+    }
+
+    // GET /api/historial-fitosanitario?id_parcela=|id_productor=|id_comunidad=&desde=&hasta=&epoca=&tipos[]=
+    public function historialAgregado(HistorialFitosanitarioRequest $request)
+    {
+        return response()->json($this->service->historialAgregado($request->validated()));
     }
 
     // GET /api/parcelas/{id}

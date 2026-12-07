@@ -447,7 +447,11 @@ watch(mapaAbierto, async (abierto) => {
 }
 
 .pv__sr {
+  /* top/left fijos: sin ellos el texto oculto toma su posición en el documento y, si queda más
+     abajo que la pantalla, alarga la página (se podía desplazar hacia un espacio vacío). */
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
