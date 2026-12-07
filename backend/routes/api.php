@@ -142,7 +142,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     Route::get('etapas-fenologicas', function () {
         return response()->json(
             EtapaFenologica::orderBy('orden')
-                ->get(['id', 'nombre', 'codigo', 'descripcion', 'orden'])
+                ->get(['id', 'nombre', 'codigo', 'descripcion', 'orden', 'dias_desde_siembra_min', 'dias_desde_siembra_max'])
         );
     });
 

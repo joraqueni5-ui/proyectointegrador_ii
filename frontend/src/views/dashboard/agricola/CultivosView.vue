@@ -1,740 +1,612 @@
 <template>
-  <div class="cultivos-page fade-in">
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size:14px"></i>
-        <span>›</span>
-        <span>Módulo Agrícola</span>
-        <span>›</span>
-        <span class="cur">Cultivos y variedades</span>
+  <div class="pagina">
+    <PageHeader
+      titulo="Cultivos"
+      :resumen="resumen"
+      :migas="[{ texto: 'Inicio', to: '/dashboard' }, { texto: 'Campo' }, { texto: 'Cultivos' }]"
+    >
+      <div class="pagina-acciones">
+        <BaseButton variante="secundario" icono="ti-file-spreadsheet" :disabled="!filtrados.length" @click="exportar('excel')">Excel</BaseButton>
+        <BaseButton variante="secundario" icono="ti-file-type-pdf" :disabled="!filtrados.length" @click="exportar('pdf')">PDF</BaseButton>
+        <BaseButton v-if="puedeGestionar" icono="ti-plus" @click="abrirCrear()">Nuevo cultivo</BaseButton>
       </div>
+    </PageHeader>
 
-      <div class="cbar-right">
-        <button class="btn btn-s" type="button" @click="exportCultivosExcel">
-          <i class="ti ti-file-spreadsheet"></i>
-          Excel
-        </button>
+    <p v-if="errorPagina" class="aviso-error" role="alert">{{ errorPagina }}</p>
 
-        <button class="btn btn-s" type="button" @click="exportCultivosPdf">
-          <i class="ti ti-file-type-pdf"></i>
-          PDF
-        </button>
-        <button class="btn btn-p" type="button" @click="openCreate">
-          <i class="ti ti-plus"></i>
-          Nuevo cultivo
-        </button>
+    <div class="rejilla-kpi">
+      <KpiCard etiqueta="Cultivos activos" :valor="numero(activos.length, { decimales: 0 })" :contexto="`de ${numero(cultivos.length, { decimales: 0 })} registrados`" icono="ti-plant-2" />
+      <KpiCard etiqueta="Superficie sembrada" :valor="hectareas(superficieActiva)" :contexto="`en ${numero(activos.length, { decimales: 0 })} parcelas con cultivo activo`" icono="ti-ruler-2" />
+      <KpiCard etiqueta="Variedades en campo" :valor="numero(variedadesActivas.length, { decimales: 0 })" :contexto="variedadesActivas.length ? `la más sembrada: ${variedadesActivas[0][0]}` : 'sin cultivos activos'" icono="ti-seeding" />
+      <KpiCard
+        etiqueta="Cosecha en 30 días"
+        :valor="numero(proximos.length, { decimales: 0 })"
+        :contexto="atrasados.length ? `${atrasados.length} ya pasaron su fecha estimada` : 'según la cosecha estimada'"
+        :alerta="atrasados.length > 0"
+        icono="ti-basket"
+      />
+    </div>
+
+    <FilterBar
+      v-model:busqueda="busqueda"
+      v-model:activo="filtro"
+      placeholder="Variedad, parcela, productor, comunidad o código"
+      :filtros="pildoras"
+      :filtros-extra="(parcela ? 1 : 0) + (comunidad ? 1 : 0) + (campana ? 1 : 0)"
+    >
+      <template #mas>
+        <BaseSelect v-model="parcela" etiqueta="Parcela" limpiable :opciones="opcionesParcelaFiltro" placeholder="Todas las parcelas" />
+        <BaseSelect v-model="comunidad" etiqueta="Comunidad" limpiable :opciones="opcionesComunidadFiltro" placeholder="Todas las comunidades" />
+        <BaseSelect v-model="campana" etiqueta="Campaña de siembra" limpiable :opciones="opcionesCampana" placeholder="Todas las campañas" />
+      </template>
+    </FilterBar>
+
+    <div class="vc-barra">
+      <p class="vc-conteo" aria-live="polite">{{ cargando ? 'Cargando cultivos…' : `${numero(filtrados.length, { decimales: 0 })} ${filtrados.length === 1 ? 'cultivo' : 'cultivos'}` }}</p>
+      <div class="vc-vista" role="group" aria-label="Cómo ver los cultivos">
+        <button type="button" :class="{ 'is-activa': vista === 'tarjetas' }" :aria-pressed="vista === 'tarjetas'" @click="cambiarVista('tarjetas')"><i class="ti ti-layout-grid" aria-hidden="true"></i>Tarjetas</button>
+        <button type="button" :class="{ 'is-activa': vista === 'tabla' }" :aria-pressed="vista === 'tabla'" @click="cambiarVista('tabla')"><i class="ti ti-list" aria-hidden="true"></i>Tabla</button>
       </div>
     </div>
 
-    <div class="pg-header cultivos-header">
-      <div>
-        <div class="pg-title">Cultivos y variedades</div>
-        <div class="pg-sub">
-          Administra variedades sembradas por parcela, fechas de siembra y estado productivo.
-        </div>
+    <template v-if="vista === 'tarjetas'">
+      <div v-if="cargando" class="vc-rejilla" aria-hidden="true">
+        <div v-for="n in 6" :key="n" class="vc-esqueleto"></div>
       </div>
-
-      <button class="btn btn-s" type="button" :disabled="loading" @click="fetchAll">
-        <i class="ti ti-refresh"></i>
-        {{ loading ? 'Actualizando...' : 'Actualizar' }}
-      </button>
-    </div>
-
-    <div v-if="pageError" class="cultivos-error">
-      {{ pageError }}
-    </div>
-
-    <div v-if="!loading" class="cultivos-stats mb20">
-      <div class="sc">
-        <div class="slabel">Total cultivos</div>
-        <div class="sval">{{ cultivos.length }}</div>
-        <div class="ssub">
-          <i class="ti ti-seeding up"></i>
-          registrados
-        </div>
-      </div>
-
-      <div class="sc blue">
-        <div class="slabel">Activos</div>
-        <div class="sval">{{ totalActivos }}</div>
-        <div class="ssub">
-          <i class="ti ti-check up"></i>
-          en producción
-        </div>
-      </div>
-
-      <div class="sc amber">
-        <div class="slabel">Parcelas vinculadas</div>
-        <div class="sval">{{ parcelasVinculadas }}</div>
-        <div class="ssub">
-          <i class="ti ti-map-2"></i>
-          con cultivo
-        </div>
-      </div>
-
-      <div class="sc purple">
-        <div class="slabel">Variedades únicas</div>
-        <div class="sval">{{ variedadesUnicas }}</div>
-        <div class="ssub">
-          <i class="ti ti-plant-2"></i>
-          registradas
-        </div>
-      </div>
-    </div>
-
-    <div class="card cultivos-card">
-      <div class="cultivos-toolbar">
-        <div>
-          <h3>Listado visual de cultivos</h3>
-          <p>Filtra por parcela, estado o búsqueda general.</p>
-        </div>
-
-        <div class="cultivos-filters">
-          <BaseSelect
-            v-model="filtroEstado"
-            aria-label="Estado"
-            :opciones="[
-              { valor: 'Activo', etiqueta: 'Activo' },
-              { valor: 'Cosechado', etiqueta: 'Cosechado' },
-              { valor: 'Perdido', etiqueta: 'Perdido' },
-              { valor: 'Abandonado', etiqueta: 'Abandonado' },
-            ]"
-            vacio="Todos los estados"
-            :valor-vacio="''"
-            variante="filtro"
+      <EmptyState
+        v-else-if="!filtrados.length"
+        icono="ti-seeding"
+        :titulo="cultivos.length ? 'Ningún cultivo coincide con la búsqueda' : 'Todavía no hay cultivos'"
+        :texto="cultivos.length ? 'Prueba con otra palabra o quita los filtros.' : 'Registra la primera siembra para seguir su ciclo.'"
+      >
+        <BaseButton v-if="puedeGestionar && !cultivos.length" icono="ti-plus" @click="abrirCrear()">Nuevo cultivo</BaseButton>
+      </EmptyState>
+      <template v-else>
+        <div class="vc-rejilla">
+          <CultivoTarjeta
+            v-for="c in filtrados.slice(0, visibles)"
+            :key="c.id"
+            :cultivo="c"
+            :etapas="etapas"
+            :acciones="acciones(c)"
+            :resaltada="resaltado === c.id"
+            @ver="abrirDetalle"
+            @accion="alAccion"
           />
-
-          <BaseSelect
-            v-model="filtroParcela"
-            variante="filtro"
-            aria-label="Parcela"
-            vacio="Todas las parcelas"
-            :valor-vacio="''"
-            :opciones="parcelas.map((p) => opcionParcela(p))"
-          />
-
-          <div class="search-box cultivos-search">
-            <i class="ti ti-search"></i>
-            <input v-model="search" placeholder="Buscar variedad, parcela o productor..." />
-          </div>
         </div>
-      </div>
+        <div v-if="filtrados.length > visibles" class="vc-mas">
+          <BaseButton variante="secundario" @click="visibles += POR_TANDA">Mostrar {{ Math.min(POR_TANDA, filtrados.length - visibles) }} más</BaseButton>
+        </div>
+      </template>
+    </template>
 
-      <div v-if="loading" class="loading-state">
-        <div class="spinner"></div>
-        <span>Cargando cultivos...</span>
-      </div>
+    <DataTable
+      v-else
+      :columnas="columnas"
+      :filas="filtrados"
+      :total="cultivos.length"
+      :por-pagina="1000"
+      :cargando="cargando"
+      :acciones="acciones"
+      :resaltar-id="resaltado"
+      vacio-icono="ti-seeding"
+      :vacio-titulo="cultivos.length ? 'Ningún cultivo coincide con la búsqueda' : 'Todavía no hay cultivos'"
+      :vacio-texto="cultivos.length ? 'Prueba con otra palabra o quita los filtros.' : 'Registra la primera siembra para seguir su ciclo.'"
+      @ver="abrirDetalle"
+      @accion="alAccion"
+    >
+      <template #celda-variedad_papa="{ fila }">
+        <strong class="vc-nombre">{{ fila.variedad_papa }}</strong>
+        <span class="vc-sec">{{ fila.parcela?.nombre_visible || fila.parcela?.codigo_parcela }} <span v-if="fila.parcela?.codigo_parcela" class="codigo">{{ fila.parcela.codigo_parcela }}</span></span>
+      </template>
+      <template #celda-productor="{ fila }">
+        <span class="vc-nombre">{{ nombreCortoProductor(fila.parcela?.productor) || '—' }}</span>
+        <span class="vc-sec">{{ fila.parcela?.productor?.comunidad?.nombre_comunidad }}</span>
+      </template>
+      <template #celda-ciclo="{ fila }">
+        <div class="vc-ciclo"><CultivoCiclo :cultivo="fila" :etapas="etapas" compacto /></div>
+      </template>
+      <template #celda-produccion="{ fila }">{{ Number(fila.cosechas_count) > 0 ? toneladas(fila.produccion_toneladas) : '—' }}</template>
+      <template #celda-estado="{ fila }"><StatusBadge :estado="fila.estado" /></template>
+    </DataTable>
 
-      <div v-else-if="filteredCultivos.length === 0" class="cultivos-empty">
-        <i class="ti ti-seeding"></i>
-        <span>No se encontraron cultivos</span>
-      </div>
-
-      <div v-else class="cultivos-grid">
-        <CultivoCard
-          v-for="cultivo in filteredCultivos"
-          :key="cultivo.id"
-          :cultivo="cultivo"
-          @view="openView"
-          @edit="openEdit"
-          @status="openEstado"
-        />
-      </div>
-    </div>
-
-    <CultivoFormModal
-      v-if="showFormModal"
-      :mode="modalMode"
-      :cultivo="selectedCultivo"
-      :parcelas="parcelasParaFormulario"
+    <CultivoFormDrawer
+      v-model="formAbierto"
+      :cultivo="cultivoEditar"
+      :parcelas="parcelas"
       :etapas="etapas"
-      :saving="saving"
-      :error="formError"
-      @close="closeFormModal"
-      @save="handleSave"
-    />
-    <CultivoViewModal
-      v-if="showViewModal"
-      :cultivo="selectedCultivo"
-      @close="closeViewModal"
+      :variedades="variedadesFrecuentes"
+      :parcela-inicial="parcelaInicial"
+      :guardando="guardando"
+      :errores-servidor="erroresServidor"
+      :error-general="errorGeneral"
+      @guardar="guardar"
     />
 
-    <CultivoEstadoModal
-      v-if="showEstadoModal"
-      :cultivo="selectedCultivo"
-      :saving="saving"
-      :error="estadoError"
-      @close="closeEstadoModal"
-      @confirm="handleCambiarEstado"
+    <CultivoDetailDrawer
+      v-model="detalleAbierto"
+      :cultivo="cultivoDetalle"
+      :etapas="etapas"
+      :cargando="cargandoDetalle"
+      :puede-gestionar="puedeGestionar"
+      :puede-cosechar="puedeCosechar"
+      @editar="abrirEditar"
+      @cambiar-estado="abrirEstado"
+      @registrar-cosecha="registrarCosecha"
     />
+
+    <CultivoEstadoDialog v-model="estadoAbierto" :cultivo="cultivoEstado" :guardando="cambiandoEstado" :error="errorEstado" @confirmar="cambiarEstado" />
   </div>
 </template>
 
 <script setup>
+import { computed, onMounted, provide, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
-import { opcionParcela } from '@/utils/opcionesSelect';
-import { ref, computed, onMounted, provide } from 'vue';
-import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
-
+import KpiCard from '@/components/ui/KpiCard.vue';
+import FilterBar from '@/components/ui/FilterBar.vue';
+import DataTable from '@/components/ui/DataTable.vue';
+import EmptyState from '@/components/ui/EmptyState.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
+import CultivoTarjeta from '@/components/cultivos/CultivoTarjeta.vue';
+import CultivoCiclo from '@/components/cultivos/CultivoCiclo.vue';
+import CultivoFormDrawer from '@/components/cultivos/CultivoFormDrawer.vue';
+import CultivoDetailDrawer from '@/components/cultivos/CultivoDetailDrawer.vue';
+import CultivoEstadoDialog from '@/components/cultivos/CultivoEstadoDialog.vue';
 import cultivoVariedadService from '@/services/modules/cultivoVariedadService';
 import parcelaService from '@/services/modules/parcelaService';
 import catalogoAgricolaService from '@/services/modules/catalogoAgricolaService';
 import { obtenerMensajeError } from '@/services/errorService';
-
-import CultivoCard from '@/components/cultivos/CultivoCard.vue';
-import CultivoFormModal from '@/components/cultivos/CultivoFormModal.vue';
-import CultivoViewModal from '@/components/cultivos/CultivoViewModal.vue';
-import CultivoEstadoModal from '@/components/cultivos/CultivoEstadoModal.vue';
-
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-
-import '@/styles/cultivos.css';
+import { useToast } from '@/composables/useToast';
+import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 import { normalizeList } from '@/utils/datos';
+import { hectareas, numero, toneladas } from '@/utils/formato';
+import { diasDesdeHoy } from '@/utils/fechas';
+import { campanaDe, etiquetaCampana } from '@/utils/campana';
+import { etapaDe } from '@/utils/cultivo';
+import { nombreCortoProductor, opcionParcela } from '@/utils/opcionesSelect';
+import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
+
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
+
+const puedeGestionar = computed(() => tienePermiso(usuarioGuardado(), 'gestionar_parcelas'));
+const puedeCosechar = computed(() => tienePermiso(usuarioGuardado(), 'registrar_cosechas'));
 
 const cultivos = ref([]);
 const parcelas = ref([]);
 const etapas = ref([]);
+const cargando = ref(true);
+provide(CATALOGOS_CARGANDO, cargando);
+const errorPagina = ref('');
+const resaltado = ref(null);
 
-const loading = ref(true);
-provide(CATALOGOS_CARGANDO, loading);
-const saving = ref(false);
+const busqueda = ref(String(route.query.buscar || ''));
+const filtro = ref('todos');
+const parcela = ref(route.query.parcela ? Number(route.query.parcela) : null);
+const comunidad = ref(null);
+const campana = ref(null);
 
-const pageError = ref('');
-const estadoError = ref('');
-const formError = ref('');
+const POR_TANDA = 24;
+const visibles = ref(POR_TANDA);
 
-const search = ref('');
-const filtroEstado = ref('');
-const filtroParcela = ref('');
+function leerVista() {
+  try {
+    return localStorage.getItem('cultivos_vista') === 'tabla' ? 'tabla' : 'tarjetas';
+  } catch {
+    return 'tarjetas';
+  }
+}
 
-const showFormModal = ref(false);
-const showViewModal = ref(false);
-const showEstadoModal = ref(false);
+const vista = ref(leerVista());
 
-const modalMode = ref('create');
-const selectedCultivo = ref(null);
+function cambiarVista(v) {
+  vista.value = v;
 
-const totalActivos = computed(() => {
-  return cultivos.value.filter((c) => c.estado === 'Activo').length;
+  try {
+    localStorage.setItem('cultivos_vista', v);
+  } catch {
+    /* sin almacenamiento: la vista solo dura esta visita */
+  }
+}
+
+// ---------- datos
+async function cargarCultivos() {
+  const { data } = await cultivoVariedadService.listar({ todos: 1 });
+
+  cultivos.value = normalizeList(data);
+}
+
+async function cargar() {
+  cargando.value = true;
+  errorPagina.value = '';
+
+  try {
+    const [, p, e] = await Promise.all([
+      cargarCultivos(),
+      parcelaService.listar({ todos: 1, resumen: 1 }).catch(() => ({ data: [] })),
+      catalogoAgricolaService.etapasFenologicas().catch(() => ({ data: [] })),
+    ]);
+
+    parcelas.value = normalizeList(p.data);
+    etapas.value = normalizeList(e.data).sort((a, b) => Number(a.orden) - Number(b.orden));
+  } catch (err) {
+    errorPagina.value = obtenerMensajeError(err, 'No se pudieron cargar los cultivos. Revisa tu conexión e intenta de nuevo.');
+    cultivos.value = [];
+  } finally {
+    cargando.value = false;
+  }
+
+  if (route.query.nuevo && puedeGestionar.value) abrirCrear(route.query.parcela);
+}
+
+onMounted(cargar);
+watch(() => route.query.buscar, (q) => (busqueda.value = String(q || '')));
+
+// ---------- indicadores
+const activos = computed(() => cultivos.value.filter((c) => c.estado === 'Activo'));
+const superficieActiva = computed(() => activos.value.reduce((s, c) => s + Number(c.parcela?.superficie_ha || 0), 0));
+
+const contarVariedades = (lista) => {
+  const cuenta = new Map();
+
+  for (const c of lista) {
+    const v = String(c.variedad_papa || '').trim();
+
+    if (v) cuenta.set(v, (cuenta.get(v) || 0) + 1);
+  }
+
+  return [...cuenta].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'));
+};
+
+const variedadesActivas = computed(() => contarVariedades(activos.value));
+const variedadesFrecuentes = computed(() => contarVariedades(cultivos.value).map(([v]) => v));
+
+const diasACosecha = (c) => (c.fecha_estimada_cosecha ? diasDesdeHoy(c.fecha_estimada_cosecha) : null);
+const proximos = computed(() => activos.value.filter((c) => diasACosecha(c) !== null && diasACosecha(c) >= 0 && diasACosecha(c) <= 30));
+const atrasados = computed(() => activos.value.filter((c) => diasACosecha(c) !== null && diasACosecha(c) < 0));
+
+const resumen = computed(() => {
+  if (cargando.value) return '';
+
+  return `${numero(cultivos.value.length, { decimales: 0 })} cultivos registrados · ${numero(activos.value.length, { decimales: 0 })} en campo · campaña ${etiquetaCampana()}`;
 });
 
-const parcelasVinculadas = computed(() => {
-  return new Set(
-    cultivos.value
-      .map((c) => c.id_parcela || c.parcela?.id)
-      .filter(Boolean)
-  ).size;
+// ---------- filtros
+const contar = (estado) => cultivos.value.filter((c) => c.estado === estado).length;
+
+const pildoras = computed(() => [
+  { valor: 'todos', etiqueta: 'Todos', conteo: cultivos.value.length },
+  { valor: 'Activo', etiqueta: 'Activos', conteo: activos.value.length },
+  { valor: 'atrasados', etiqueta: 'Cosecha atrasada', conteo: atrasados.value.length },
+  { valor: 'Cosechado', etiqueta: 'Cosechados', conteo: contar('Cosechado') },
+  { valor: 'Perdido', etiqueta: 'Perdidos', conteo: contar('Perdido') },
+  { valor: 'Abandonado', etiqueta: 'Abandonados', conteo: contar('Abandonado') },
+]);
+
+const opcionesParcelaFiltro = computed(() => {
+  const conCultivo = new Set(cultivos.value.map((c) => Number(c.id_parcela)));
+
+  return parcelas.value.filter((p) => conCultivo.has(Number(p.id))).map((p) => opcionParcela(p));
 });
 
-const variedadesUnicas = computed(() => {
-  return new Set(
-    cultivos.value
-      .map((c) => String(c.variedad_papa || '').trim().toLowerCase())
-      .filter(Boolean)
-  ).size;
+const opcionesComunidadFiltro = computed(() => {
+  const vistas = new Map();
+
+  for (const c of cultivos.value) {
+    const com = c.parcela?.productor?.comunidad;
+
+    if (com) vistas.set(com.id, com.nombre_comunidad);
+  }
+
+  return [...vistas].map(([valor, etiqueta]) => ({ valor, etiqueta })).sort((a, b) => a.etiqueta.localeCompare(b.etiqueta, 'es'));
 });
 
-// El formulario solo ofrece parcelas activas, pero al editar debe incluir la parcela actual
-// del cultivo aunque esté inactiva (si no, el campo quedaría en blanco).
-const parcelasParaFormulario = computed(() => {
-  const actual = Number(selectedCultivo.value?.id_parcela ?? selectedCultivo.value?.parcela?.id);
+const campanaDeSiembra = (c) => campanaDe(c.fecha_siembra)?.etiqueta || '';
 
-  return parcelas.value.filter((p) => p.estado === 'Activa' || Number(p.id) === actual);
-});
+const opcionesCampana = computed(() =>
+  [...new Set(cultivos.value.map(campanaDeSiembra).filter(Boolean))]
+    .sort((a, b) => b.localeCompare(a))
+    .map((e) => ({ valor: e, etiqueta: `Campaña ${e}` }))
+);
 
-const filteredCultivos = computed(() => {
-  const q = search.value.trim().toLowerCase();
+const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+const filtrados = computed(() => {
+  const q = sinTildes(busqueda.value).trim();
+  const atrasadosIds = new Set(atrasados.value.map((c) => c.id));
 
   return cultivos.value.filter((c) => {
-    const productor = c.parcela?.productor;
+    if (q) {
+      const p = c.parcela;
+      const texto = sinTildes(
+        [c.variedad_papa, c.procedencia_semilla, c.estado, p?.codigo_parcela, p?.nombre_visible, p?.productor?.nombre_completo, p?.productor?.comunidad?.nombre_comunidad, etapaDe(c)?.nombre]
+          .filter(Boolean)
+          .join(' ')
+      );
 
-    const nombreProductor = productor?.nombre_completo || [
-      productor?.nombres,
-      productor?.apellido_paterno,
-      productor?.apellido_materno,
-    ]
-      .filter(Boolean)
-      .join(' ');
+      if (!texto.includes(q)) return false;
+    }
 
-    const etapa = c.etapa_fenologica?.nombre || c.etapaFenologica?.nombre || '';
+    if (filtro.value === 'atrasados' && !atrasadosIds.has(c.id)) return false;
+    if (!['todos', 'atrasados'].includes(filtro.value) && c.estado !== filtro.value) return false;
+    if (parcela.value && Number(c.id_parcela) !== Number(parcela.value)) return false;
+    if (comunidad.value && c.parcela?.productor?.comunidad?.id !== comunidad.value) return false;
+    if (campana.value && campanaDeSiembra(c) !== campana.value) return false;
 
-    const texto = [
-      c.variedad_papa,
-      c.procedencia_semilla,
-      c.estado,
-      c.parcela?.codigo_parcela,
-      c.parcela?.nombre_referencial,
-      nombreProductor,
-      productor?.carnet_identidad,
-      etapa,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
-
-    const matchSearch = !q || texto.includes(q);
-
-    const matchEstado =
-      !filtroEstado.value || c.estado === filtroEstado.value;
-
-    const parcelaId = c.id_parcela || c.parcela?.id;
-
-    const matchParcela =
-      !filtroParcela.value || Number(parcelaId) === Number(filtroParcela.value);
-
-    return matchSearch && matchEstado && matchParcela;
+    return true;
   });
 });
 
-const currentUser = computed(() => {
-  try {
-    return JSON.parse(localStorage.getItem('user_data') || '{}');
-  } catch {
-    return {};
+watch([busqueda, filtro, parcela, comunidad, campana], () => (visibles.value = POR_TANDA));
+
+const descripcionFiltros = computed(() =>
+  [
+    busqueda.value && `búsqueda «${busqueda.value}»`,
+    filtro.value !== 'todos' && pildoras.value.find((p) => p.valor === filtro.value)?.etiqueta,
+    parcela.value && opcionesParcelaFiltro.value.find((o) => o.valor === parcela.value)?.etiqueta,
+    comunidad.value && opcionesComunidadFiltro.value.find((o) => o.valor === comunidad.value)?.etiqueta,
+    campana.value && `Campaña ${campana.value}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+);
+
+// ---------- tabla y acciones
+const columnas = [
+  { clave: 'variedad_papa', titulo: 'Cultivo' },
+  { clave: 'productor', titulo: 'Productor' },
+  { clave: 'ciclo', titulo: 'Ciclo' },
+  { clave: 'produccion', titulo: 'Producción', align: 'der' },
+  { clave: 'estado', titulo: 'Estado' },
+];
+
+function acciones(c) {
+  const lista = [];
+
+  if (puedeGestionar.value) {
+    lista.push({ id: 'editar', etiqueta: 'Editar', icono: 'ti-pencil' }, { id: 'estado', etiqueta: 'Cambiar estado', icono: 'ti-refresh' });
   }
-});
 
-onMounted(fetchAll);
+  if (puedeCosechar.value && c.estado === 'Activo') lista.push({ id: 'cosecha', etiqueta: 'Registrar cosecha', icono: 'ti-basket' });
 
-async function fetchAll() {
-  loading.value = true;
-  pageError.value = '';
+  return lista;
+}
+
+function alAccion({ id, fila }) {
+  if (id === 'editar') abrirEditar(fila);
+  else if (id === 'estado') abrirEstado(fila);
+  else if (id === 'cosecha') registrarCosecha(fila);
+}
+
+function resaltar(id) {
+  resaltado.value = id;
+  setTimeout(() => (resaltado.value = null), 2200);
+}
+
+function registrarCosecha(c) {
+  router.push({ path: '/dashboard/cosechas', query: { nueva: 1, cultivo: c.id } });
+}
+
+// ---------- crear / editar
+const formAbierto = ref(false);
+const cultivoEditar = ref(null);
+const parcelaInicial = ref(null);
+const guardando = ref(false);
+const erroresServidor = ref({});
+const errorGeneral = ref('');
+
+function abrirCrear(idParcela = null) {
+  cultivoEditar.value = null;
+  parcelaInicial.value = idParcela ? Number(idParcela) : null;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
+  formAbierto.value = true;
+}
+
+function abrirEditar(c) {
+  cultivoEditar.value = c;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
+  detalleAbierto.value = false;
+  formAbierto.value = true;
+}
+
+async function guardar(payload) {
+  if (guardando.value) return;
+
+  guardando.value = true;
+  erroresServidor.value = {};
+  errorGeneral.value = '';
 
   try {
-    await Promise.all([
-      fetchCultivos(),
-      fetchParcelas(),
-      fetchEtapas(),
-    ]);
-  } finally {
-    loading.value = false;
-  }
-}
+    const editando = cultivoEditar.value;
+    const { data } = editando ? await cultivoVariedadService.actualizar(editando.id, payload) : await cultivoVariedadService.crear(payload);
 
-async function fetchCultivos() {
-  try {
-    const { data } = await cultivoVariedadService.listar({
-      todos: 1,
-    });
+    await recargarTras(() => (formAbierto.value = false));
+    resaltar(data?.id ?? editando?.id);
+    toast.exito(`Cultivo «${payload.variedad_papa}» ${editando ? 'actualizado' : 'registrado'}`);
+  } catch (e) {
+    const errores = e?.response?.data?.errors;
 
-    cultivos.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar los cultivos.');
-    cultivos.value = [];
-  }
-}
-
-async function fetchParcelas() {
-  try {
-    const { data } = await parcelaService.listar({
-      todos: 1,
-      resumen: 1,
-    });
-
-    parcelas.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las parcelas.');
-    parcelas.value = [];
-  }
-}
-
-async function fetchEtapas() {
-  try {
-    const { data } = await catalogoAgricolaService.etapasFenologicas();
-
-    etapas.value = normalizeList(data);
-  } catch (err) {
-    // La etapa es opcional: el formulario sigue funcionando sin el catálogo.
-    console.error(err);
-    etapas.value = [];
-  }
-}
-
-function openCreate() {
-  selectedCultivo.value = null;
-  modalMode.value = 'create';
-  pageError.value = '';
-  formError.value = '';
-  showFormModal.value = true;
-}
-
-async function openEdit(cultivo) {
-  pageError.value = '';
-  formError.value = '';
-
-  try {
-    const { data } = await cultivoVariedadService.obtener(cultivo.id);
-    selectedCultivo.value = data;
-    modalMode.value = 'edit';
-    showFormModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudo cargar el cultivo para editar.');
-  }
-}
-
-async function openView(cultivo) {
-  pageError.value = '';
-
-  try {
-    const { data } = await cultivoVariedadService.obtener(cultivo.id);
-    selectedCultivo.value = data;
-    showViewModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudo cargar el detalle del cultivo.');
-  }
-}
-
-function openEstado(cultivo) {
-  selectedCultivo.value = cultivo;
-  estadoError.value = '';
-  showEstadoModal.value = true;
-}
-
-function closeFormModal() {
-  showFormModal.value = false;
-  selectedCultivo.value = null;
-  formError.value = '';
-}
-
-function closeViewModal() {
-  showViewModal.value = false;
-  selectedCultivo.value = null;
-}
-
-function closeEstadoModal() {
-  showEstadoModal.value = false;
-  selectedCultivo.value = null;
-  estadoError.value = '';
-}
-
-async function handleSave(payload) {
-  saving.value = true;
-  pageError.value = '';
-  formError.value = '';
-
-  try {
-    if (modalMode.value === 'create') {
-      const cultivoActivo = buscarCultivoActivoPorParcela(payload.id_parcela);
-
-      if (cultivoActivo) {
-        formError.value = `Esta parcela ya tiene un cultivo activo (${cultivoActivo.variedad_papa || 'sin variedad'}). Para registrar un nuevo cultivo, primero debes cambiar el estado del cultivo actual a Cosechado, Perdido o Abandonado.`;
-        return;
-      }
-
-      await cultivoVariedadService.crear(payload);
+    if (errores) {
+      erroresServidor.value = Object.fromEntries(Object.entries(errores).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]));
+      errorGeneral.value = 'Revisa los campos marcados en rojo.';
     } else {
-      await cultivoVariedadService.actualizar(selectedCultivo.value.id, payload);
+      errorGeneral.value = obtenerMensajeError(e, 'No se pudo guardar el cultivo. Intenta de nuevo.');
     }
-
-    await fetchCultivos();
-    closeFormModal();
-  } catch (err) {
-    console.error(err);
-    formError.value = obtenerMensajeErrorFormulario(
-      err,
-      'No se pudo guardar el cultivo.'
-    );
   } finally {
-    saving.value = false;
+    guardando.value = false;
   }
 }
 
-function buscarCultivoActivoPorParcela(idParcela) {
-  if (!idParcela) {
-    return null;
-  }
-
-  return cultivos.value.find((cultivo) => {
-    const parcelaId = cultivo.id_parcela || cultivo.parcela?.id;
-
-    return Number(parcelaId) === Number(idParcela) &&
-      cultivo.estado === 'Activo';
-  }) || null;
+// Recarga cultivos y parcelas (cambia qué parcelas tienen cultivo activo) y luego cierra el panel.
+async function recargarTras(cerrar) {
+  await Promise.all([
+    cargarCultivos(),
+    parcelaService.listar({ todos: 1, resumen: 1 }).then(({ data }) => (parcelas.value = normalizeList(data))).catch(() => {}),
+  ]);
+  cerrar();
 }
 
-function obtenerMensajeErrorFormulario(err, fallback) {
-  const data = err?.response?.data;
+// ---------- detalle
+const detalleAbierto = ref(false);
+const cultivoDetalle = ref(null);
+const cargandoDetalle = ref(false);
 
-  if (data?.message) {
-    return data.message;
-  }
-
-  if (data?.error) {
-    return data.error;
-  }
-
-  const errores = data?.errors;
-
-  if (errores && typeof errores === 'object') {
-    const primerError = Object.values(errores)
-      .flat()
-      .filter(Boolean)[0];
-
-    if (primerError) {
-      return primerError;
-    }
-  }
-
-  return fallback;
-}
-
-async function handleCambiarEstado(estado) {
-  if (!selectedCultivo.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-  estadoError.value = '';
+async function abrirDetalle(c) {
+  cultivoDetalle.value = c;
+  detalleAbierto.value = true;
+  cargandoDetalle.value = true;
 
   try {
-    await cultivoVariedadService.cambiarEstado(selectedCultivo.value.id, estado);
-    await fetchCultivos();
-    closeEstadoModal();
-  } catch (err) {
-    console.error(err);
-    estadoError.value = obtenerMensajeError(err, 'Error al cambiar estado del cultivo.');
+    const { data } = await cultivoVariedadService.obtener(c.id);
+
+    // El listado trae comunidad y producción; el detalle, las últimas visitas y cosechas.
+    cultivoDetalle.value = { ...c, inspecciones: data.inspecciones || [], cosechas: data.cosechas || [], observaciones: data.observaciones };
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo cargar el detalle del cultivo.'));
   } finally {
-    saving.value = false;
+    cargandoDetalle.value = false;
   }
 }
 
-function nombreProductorCultivo(cultivo) {
-  const productor = cultivo?.parcela?.productor;
+// ---------- estado
+const estadoAbierto = ref(false);
+const cultivoEstado = ref(null);
+const cambiandoEstado = ref(false);
+const errorEstado = ref('');
 
-  if (!productor) {
-    return '—';
+function abrirEstado(c) {
+  cultivoEstado.value = c;
+  errorEstado.value = '';
+  detalleAbierto.value = false;
+  estadoAbierto.value = true;
+}
+
+async function cambiarEstado(estado) {
+  if (cambiandoEstado.value) return;
+
+  cambiandoEstado.value = true;
+  errorEstado.value = '';
+
+  try {
+    await cultivoVariedadService.cambiarEstado(cultivoEstado.value.id, estado);
+    await recargarTras(() => (estadoAbierto.value = false));
+    resaltar(cultivoEstado.value.id);
+    toast.exito(`«${cultivoEstado.value.variedad_papa}» ahora está ${estado.toLowerCase()}`);
+  } catch (e) {
+    errorEstado.value = obtenerMensajeError(e, 'No se pudo cambiar el estado del cultivo.');
+  } finally {
+    cambiandoEstado.value = false;
   }
-
-  return productor.nombre_completo || [
-    productor.nombres,
-    productor.apellido_paterno,
-    productor.apellido_materno,
-  ].filter(Boolean).join(' ') || '—';
 }
 
-function formatDateReport(dateStr) {
-  if (!dateStr) {
-    return '—';
+// ---------- exportar
+async function exportar(tipo) {
+  try {
+    const modulo = await import('@/utils/exportarCultivos');
+
+    if (tipo === 'pdf') await modulo.exportarCultivosPdf(filtrados.value, usuarioGuardado(), descripcionFiltros.value);
+    else await modulo.exportarCultivosExcel(filtrados.value, usuarioGuardado(), descripcionFiltros.value);
+  } catch {
+    toast.error('No se pudo generar el archivo. Intenta de nuevo.');
   }
-
-  const date = new Date(dateStr);
-
-  if (Number.isNaN(date.getTime())) {
-    return dateStr;
-  }
-
-  return date.toLocaleDateString('es-BO', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function cultivosForReport() {
-  return filteredCultivos.value.map((c) => ({
-    ID: c.id,
-    Variedad: c.variedad_papa || '—',
-    Parcela: c.parcela?.codigo_parcela || '—',
-    Productor: nombreProductorCultivo(c),
-    Siembra: formatDateReport(c.fecha_siembra),
-    'Cosecha estimada': formatDateReport(c.fecha_estimada_cosecha),
-    Semilla: c.cantidad_semilla_kg ? `${Number(c.cantidad_semilla_kg).toFixed(2)} kg` : '—',
-    Procedencia: c.procedencia_semilla || '—',
-    Etapa: c.etapa_fenologica?.nombre || c.etapaFenologica?.nombre || '—',
-    Estado: c.estado || '—',
-  }));
-}
-
-function getCultivosReportMetadata() {
-  const user = currentUser.value || {};
-  const nombre = [
-    user.name,
-    user.paterno,
-    user.materno,
-  ].filter(Boolean).join(' ') || 'Usuario no identificado';
-
-  const activos = filteredCultivos.value.filter((c) => c.estado === 'Activo').length;
-  const cosechados = filteredCultivos.value.filter((c) => c.estado === 'Cosechado').length;
-  const perdidos = filteredCultivos.value.filter((c) => c.estado === 'Perdido').length;
-  const abandonados = filteredCultivos.value.filter((c) => c.estado === 'Abandonado').length;
-
-  return {
-    titulo: 'Reporte de Cultivos y Variedades',
-    sistema: 'Sistema PROINPA - Gestión Agrícola Inteligente',
-    generadoPor: nombre,
-    correo: user.email || '—',
-    rol: user.rol?.nombre || '—',
-    fecha: new Date().toLocaleString('es-BO'),
-    total: filteredCultivos.value.length,
-    activos,
-    cosechados,
-    perdidos,
-    abandonados,
-    filtroEstado: filtroEstado.value || 'Todos los estados',
-    filtroParcela: filtroParcela.value
-      ? parcelas.value.find((p) => Number(p.id) === Number(filtroParcela.value))?.codigo_parcela || '—'
-      : 'Todas las parcelas',
-    busqueda: search.value || 'Sin búsqueda',
-  };
-}
-
-function exportCultivosPdf() {
-  const doc = new jsPDF('landscape');
-  const meta = getCultivosReportMetadata();
-
-  doc.setFillColor(22, 101, 52);
-  doc.rect(0, 0, 297, 28, 'F');
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(16);
-  doc.setFont('helvetica', 'bold');
-  doc.text(meta.sistema, 14, 10);
-
-  doc.setFontSize(12);
-  doc.setFont('helvetica', 'normal');
-  doc.text(meta.titulo, 14, 19);
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFontSize(10);
-
-  doc.text(`Generado por: ${meta.generadoPor}`, 14, 38);
-  doc.text(`Rol: ${meta.rol}`, 14, 44);
-  doc.text(`Correo: ${meta.correo}`, 14, 50);
-
-  doc.text(`Fecha y hora: ${meta.fecha}`, 160, 38);
-  doc.text(`Total cultivos: ${meta.total}`, 160, 44);
-  doc.text(`Activos: ${meta.activos} | Cosechados: ${meta.cosechados}`, 160, 50);
-
-  doc.text(`Estado: ${meta.filtroEstado}`, 14, 58);
-  doc.text(`Parcela: ${meta.filtroParcela}`, 90, 58);
-  doc.text(`Búsqueda: ${meta.busqueda}`, 14, 65);
-
-  autoTable(doc, {
-    startY: 72,
-    head: [[
-      'ID',
-      'Variedad',
-      'Parcela',
-      'Productor',
-      'Siembra',
-      'Cosecha estimada',
-      'Semilla',
-      'Procedencia',
-      'Etapa',
-      'Estado',
-    ]],
-    body: cultivosForReport().map((c) => [
-      c.ID,
-      c.Variedad,
-      c.Parcela,
-      c.Productor,
-      c.Siembra,
-      c['Cosecha estimada'],
-      c.Semilla,
-      c.Procedencia,
-      c.Etapa,
-      c.Estado,
-    ]),
-    theme: 'grid',
-    styles: {
-      fontSize: 7.5,
-      cellPadding: 2,
-      textColor: [30, 41, 59],
-      lineColor: [203, 213, 225],
-      lineWidth: 0.2,
-    },
-    headStyles: {
-      fillColor: [22, 101, 52],
-      textColor: [255, 255, 255],
-      fontStyle: 'bold',
-    },
-    alternateRowStyles: {
-      fillColor: [248, 250, 252],
-    },
-    didDrawPage: function () {
-      const pageCount = doc.internal.getNumberOfPages();
-      const pageSize = doc.internal.pageSize;
-      const pageWidth = pageSize.width || pageSize.getWidth();
-      const pageHeight = pageSize.height || pageSize.getHeight();
-
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text(
-        'Documento generado automáticamente por el Sistema PROINPA',
-        14,
-        pageHeight - 10
-      );
-      doc.text(
-        `Página ${doc.internal.getCurrentPageInfo().pageNumber} de ${pageCount}`,
-        pageWidth - 40,
-        pageHeight - 10
-      );
-    },
-  });
-
-  doc.save(`reporte_cultivos_${new Date().toISOString().slice(0, 10)}.pdf`);
-}
-
-function exportCultivosExcel() {
-  const rows = cultivosForReport();
-  const meta = getCultivosReportMetadata();
-
-  const metadataRows = [
-    ['Sistema', meta.sistema],
-    ['Reporte', meta.titulo],
-    ['Generado por', meta.generadoPor],
-    ['Rol', meta.rol],
-    ['Correo', meta.correo],
-    ['Fecha y hora', meta.fecha],
-    ['Total cultivos', meta.total],
-    ['Activos', meta.activos],
-    ['Cosechados', meta.cosechados],
-    ['Perdidos', meta.perdidos],
-    ['Abandonados', meta.abandonados],
-    ['Filtro estado', meta.filtroEstado],
-    ['Filtro parcela', meta.filtroParcela],
-    ['Búsqueda', meta.busqueda],
-    [],
-  ];
-
-  const worksheet = XLSX.utils.aoa_to_sheet(metadataRows);
-
-  XLSX.utils.sheet_add_json(worksheet, rows, {
-    origin: `A${metadataRows.length + 1}`,
-  });
-
-  worksheet['!cols'] = [
-    { wch: 8 },
-    { wch: 24 },
-    { wch: 18 },
-    { wch: 32 },
-    { wch: 16 },
-    { wch: 18 },
-    { wch: 14 },
-    { wch: 22 },
-    { wch: 22 },
-    { wch: 14 },
-  ];
-
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Cultivos');
-
-  const buffer = XLSX.write(workbook, {
-    bookType: 'xlsx',
-    type: 'array',
-  });
-
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-
-  saveAs(blob, `reporte_cultivos_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 </script>
+
+<style scoped>
+.vc-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 12px;
+}
+
+.vc-conteo {
+  margin: 0;
+  font-size: 13px;
+  color: #4a6070;
+}
+
+.vc-vista {
+  display: inline-flex;
+  padding: 3px;
+  background: #fff;
+  border: 1px solid #dce6ed;
+  border-radius: 12px;
+}
+
+.vc-vista button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #4a6070;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vc-vista button.is-activa {
+  background: #0d3d2b;
+  color: #fff;
+}
+
+.vc-rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.vc-esqueleto {
+  height: 210px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background-size: 200% 100%;
+  animation: vc-brillo 1.2s infinite linear;
+}
+
+@keyframes vc-brillo {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.vc-mas {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.vc-nombre {
+  display: block;
+  font-weight: 700;
+}
+
+.vc-sec {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #4a6070;
+}
+
+.vc-ciclo {
+  min-width: 220px;
+}
+
+@media (max-width: 639px) {
+  .vc-rejilla {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

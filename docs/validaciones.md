@@ -80,3 +80,6 @@ Antes no existía ninguna validación de "no vender producto vencido" porque la 
   registrada en la observación de la venta.
 - Al registrar un **ajuste de salida por vencimiento**, el formulario pide la fecha de vencimiento del siguiente lote
   (opcional): reemplaza la guardada, o la deja en `null`.
+| Cultivos (B3) | variedad, fechas, semilla, procedencia | un solo mensaje arriba; fecha "hoy" calculada en UTC | mensaje bajo cada campo con los mismos límites del backend (variedad obligatoria ≤ 120 y no solo espacios, siembra no futura según la fecha **local**, cosecha estimada ≥ siembra, semilla 0,01–100.000 kg, procedencia ≤ 150) | Navegador (Edge) + CultivosListadoTest |
+| Cultivos (B3) | parcela | se ofrecían todas las activas y se avisaba al guardar | solo parcelas activas sin otro cultivo activo; al editar, la parcela solo se envía si cambió (un cultivo de una parcela que ya no está activa se puede seguir corrigiendo) | Navegador (Edge) |
+| Cultivos (B3) | cambio de estado | el servidor rechazaba sin aviso previo | las opciones que el servidor rechazaría (reactivar o marcar perdido/abandonado un cultivo con cosechas) se ven deshabilitadas con el motivo; el servidor sigue decidiendo | Navegador (Edge) |

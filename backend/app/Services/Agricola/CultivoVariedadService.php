@@ -13,11 +13,17 @@ class CultivoVariedadService
 {
     public function listar(Request $request): LengthAwarePaginator|Collection
     {
+        // Parcela con su superficie y la comunidad del productor, y por cultivo el número de cosechas,
+        // las toneladas y la fecha de la última: todo en consultas fijas (sin N+1).
         $query = CultivoVariedad::with([
-            'parcela:id,codigo_parcela,nombre_referencial,id_productor,estado',
-            'parcela.productor:id,nombre_completo,nombres,apellido_paterno,apellido_materno,carnet_identidad',
-            'etapaFenologica:id,nombre,codigo',
+            'parcela:id,codigo_parcela,nombre_referencial,id_productor,estado,superficie_ha',
+            'parcela.productor:id,id_comunidad,nombre_completo,nombres,apellido_paterno,apellido_materno,carnet_identidad',
+            'parcela.productor.comunidad:id,nombre_comunidad,municipio',
+            'etapaFenologica:id,nombre,codigo,orden',
         ])
+            ->withCount('cosechas')
+            ->withSum('cosechas as produccion_toneladas', 'cantidad_toneladas')
+            ->withMax('cosechas as ultima_cosecha', 'fecha_cosecha')
             ->when($request->buscar, function ($query, $buscar) {
                 $query->where(function ($q) use ($buscar) {
                     $q->where('variedad_papa', 'ILIKE', "%{$buscar}%")

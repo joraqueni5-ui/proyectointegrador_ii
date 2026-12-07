@@ -44,3 +44,32 @@ export function fechaRelativa(valor) {
 
   return dias > 0 ? `En ${dias} días` : `Hace ${-dias} días`;
 }
+
+// Hoy en la hora local del navegador, como AAAA-MM-DD. No usar toISOString(): devuelve la fecha UTC,
+// que en Bolivia (UTC-4) ya es "mañana" desde las 20:00 y el servidor la rechaza como fecha futura.
+export function hoyIso() {
+  const d = new Date();
+
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Suma días a una fecha AAAA-MM-DD sin pasar por la zona horaria.
+export function sumarDias(iso, dias) {
+  const p = partesFecha(iso);
+
+  if (!p) return '';
+
+  const f = new Date(Date.UTC(p.anio, p.mes - 1, p.dia + dias));
+
+  return f.toISOString().slice(0, 10);
+}
+
+// Días entre dos fechas AAAA-MM-DD (b - a). null si alguna no es válida.
+export function diasEntre(a, b) {
+  const x = partesFecha(a);
+  const y = partesFecha(b);
+
+  if (!x || !y) return null;
+
+  return Math.round((Date.UTC(y.anio, y.mes - 1, y.dia) - Date.UTC(x.anio, x.mes - 1, x.dia)) / 86400000);
+}
