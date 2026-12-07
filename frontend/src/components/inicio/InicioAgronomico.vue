@@ -15,17 +15,20 @@
     <div class="ia__fila1" :class="{ 'sin-mapa': !puedeVerMapa }">
       <section v-if="puedeVerMapa" class="ia__mapa" aria-labelledby="ia-mapa">
         <header>
-          <h2 id="ia-mapa">Mapa de {{ capa === 'visitas' ? 'visitas' : 'sanidad' }}</h2>
+          <h2 id="ia-mapa">{{ { sanidad: 'Mapa de sanidad', visitas: 'Mapa de visitas', riesgo: 'Riesgo por clima (próximos 3 días)' }[capa] }}</h2>
           <div class="ia__capas" role="radiogroup" aria-label="Capa del mapa">
             <button v-for="c in CAPAS" :key="c.valor" type="button" role="radio" :aria-checked="capa === c.valor" :class="{ 'is-activo': capa === c.valor }" @click="capa = c.valor">{{ c.etiqueta }}</button>
           </div>
         </header>
         <div class="ia__mapa-caja">
-          <ParcelasMapa :parcelas="parcelas" :seleccionada-id="seleccionada" :capa="capa" inicio @seleccionar="(p) => (seleccionada = p.id)" @ver-ficha="(p) => router.push({ path: '/dashboard/parcelas', query: { parcela: p.id } })" />
+          <ParcelasMapa :parcelas="parcelas" :seleccionada-id="seleccionada" :capa="capa" :riesgo-por-comunidad="riesgoPorComunidad" inicio @seleccionar="(p) => (seleccionada = p.id)" @ver-ficha="(p) => router.push({ path: '/dashboard/parcelas', query: { parcela: p.id } })" />
         </div>
       </section>
 
-      <ParaHoy :datos="datos?.para_hoy" :cargando="cargando && !datos" :id-usuario="usuario.id" />
+      <div class="ia__derecha">
+        <RiesgoTizonTarjeta v-if="puedeVerClima()" />
+        <ParaHoy :datos="datos?.para_hoy" :cargando="cargando && !datos" :id-usuario="usuario.id" />
+      </div>
     </div>
 
     <div v-if="kpis.length" class="ia__kpis" :style="{ '--n': kpis.length }">
@@ -43,6 +46,9 @@ import KpiCard from '@/components/ui/KpiCard.vue';
 import ParcelasMapa from '@/components/parcelas/ParcelasMapa.vue';
 import ParaHoy from '@/components/inicio/ParaHoy.vue';
 import DiagnosticosPorValidar from '@/components/inicio/DiagnosticosPorValidar.vue';
+import RiesgoTizonTarjeta from '@/components/inicio/RiesgoTizonTarjeta.vue';
+import { puedeVerClima } from '@/utils/riesgoTizon';
+import { useRiesgoTizon } from '@/composables/useRiesgoTizon';
 import dashboardService from '@/services/modules/dashboardService';
 import parcelaService from '@/services/modules/parcelaService';
 import diagnosticoService from '@/services/modules/diagnosticoService';
@@ -61,15 +67,18 @@ const PERIODOS = [
   { valor: 'mes', etiqueta: 'Mes' },
   { valor: 'campana', etiqueta: 'Campaña' },
 ];
-// «Riesgo por clima» se agrega en B6.
 const CAPAS = [
   { valor: 'sanidad', etiqueta: 'Sanidad' },
+  ...(puedeVerClima() ? [{ valor: 'riesgo', etiqueta: 'Riesgo por clima' }] : []),
   { valor: 'visitas', etiqueta: 'Visitas' },
 ];
 
 const puedeVerMapa = ['gestionar_parcelas', 'ver_inspecciones', 'ver_diagnosticos', 'ver_alertas', 'ver_reportes'].some(puede);
 const puedeVerDiagnosticos = puede('ver_diagnosticos');
 const puedeValidar = puede('validar_diagnosticos');
+
+const { resumen: riesgo, cargar: cargarRiesgo } = useRiesgoTizon();
+const riesgoPorComunidad = computed(() => Object.fromEntries((riesgo.value?.comunidades || []).map((c) => [c.id, c.maximo_3_dias])));
 
 const periodo = ref('semana');
 const capa = ref('sanidad');
@@ -104,6 +113,7 @@ async function cargarInicio() {
 
 onMounted(() => {
   cargarInicio();
+  cargarRiesgo();
 
   if (puedeVerMapa) {
     parcelaService.listar({ todos: 1, resumen: 1 }).then(({ data }) => (parcelas.value = normalizeList(data))).catch(() => {});
@@ -248,6 +258,12 @@ const kpis = computed(() => {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 18px;
   margin-bottom: 18px;
+}
+
+.ia__derecha {
+  display: grid;
+  gap: 18px;
+  align-content: start;
 }
 
 .ia__fila1.sin-mapa {

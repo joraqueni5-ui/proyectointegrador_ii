@@ -60,6 +60,7 @@
       </div>
 
       <div class="it__col">
+        <RiesgoTizonTarjeta v-if="puedeVerClima()" />
         <section v-if="puedeVerDiagnosticos" class="it__tarjeta" aria-labelledby="it-diag">
           <h2 id="it-diag">Mis diagnósticos</h2>
           <div v-if="cargando" class="it__esqueleto"></div>
@@ -93,6 +94,8 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import ParaHoy from '@/components/inicio/ParaHoy.vue';
+import RiesgoTizonTarjeta from '@/components/inicio/RiesgoTizonTarjeta.vue';
+import { puedeVerClima } from '@/utils/riesgoTizon';
 import inspeccionService from '@/services/modules/inspeccionService';
 import diagnosticoService from '@/services/modules/diagnosticoService';
 import dashboardService from '@/services/modules/dashboardService';
