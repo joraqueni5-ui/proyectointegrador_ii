@@ -29,6 +29,13 @@ class InventarioController extends Controller
         );
     }
 
+    public function resumen(Request $request)
+    {
+        $this->checkPermiso($request, 'ver_inventario');
+
+        return response()->json($this->service->resumenStock());
+    }
+
     public function alertas(Request $request)
     {
         $this->checkPermiso($request, 'ver_alertas_stock');

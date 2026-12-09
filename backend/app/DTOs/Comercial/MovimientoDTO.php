@@ -14,6 +14,10 @@ class MovimientoDTO
         public readonly ?int $id_factura = null,
         public readonly ?string $observaciones = null,
         public readonly ?string $fecha_movimiento = null,
+        // B8: vencimiento del lote que entra / ajuste por vencimiento (no se guardan en movimientos).
+        public readonly ?string $fecha_vencimiento = null,
+        public readonly bool $por_vencimiento = false,
+        public readonly ?string $fecha_vencimiento_siguiente = null,
     ) {}
 
     public static function fromRequest(array $data): self
@@ -30,6 +34,9 @@ class MovimientoDTO
                 : null,
             observaciones: $data['observaciones'] ?? null,
             fecha_movimiento: $data['fecha_movimiento'] ?? \App\Support\Fecha::hoy(),
+            fecha_vencimiento: $data['fecha_vencimiento'] ?? null,
+            por_vencimiento: (bool) ($data['por_vencimiento'] ?? false),
+            fecha_vencimiento_siguiente: $data['fecha_vencimiento_siguiente'] ?? null,
         );
     }
 

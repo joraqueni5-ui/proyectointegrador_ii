@@ -24,7 +24,30 @@ class StoreMovimientoRequest extends FormRequest
             ],
             'observaciones' => ['nullable', 'string'],
             'fecha_movimiento' => ['nullable', 'date', 'before_or_equal:today'],
+            // B8: vencimiento del lote que entra (opcional, solo en entradas).
+            'fecha_vencimiento' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'prohibited_unless:tipo,Entrada'],
+            // B8: ajuste por vencimiento (salida con motivo Ajuste_salida) y fecha del siguiente lote.
+            'por_vencimiento' => ['nullable', 'boolean'],
+            'fecha_vencimiento_siguiente' => ['nullable', 'date_format:Y-m-d', 'after:today'],
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'fecha_vencimiento' => $this->fecha_vencimiento ?: null,
+            'fecha_vencimiento_siguiente' => $this->fecha_vencimiento_siguiente ?: null,
+            'observaciones' => is_string($this->observaciones) ? (trim($this->observaciones) ?: null) : $this->observaciones,
+        ]);
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            if ($this->boolean('por_vencimiento') && ($this->input('tipo') !== 'Salida' || $this->input('motivo') !== 'Ajuste_salida')) {
+                $validator->errors()->add('por_vencimiento', 'El ajuste por vencimiento es una salida con motivo «Ajuste de salida».');
+            }
+        });
     }
 
     public function messages(): array
@@ -49,6 +72,11 @@ class StoreMovimientoRequest extends FormRequest
             'motivo.in' => 'El motivo seleccionado no es válido.',
 
             'fecha_movimiento.before_or_equal' => 'La fecha del movimiento no puede ser futura.',
+            'fecha_vencimiento.date_format' => 'La fecha de vencimiento no es válida (usa día/mes/año).',
+            'fecha_vencimiento.after_or_equal' => 'No se puede registrar la entrada de un lote ya vencido: la fecha de vencimiento debe ser hoy o posterior.',
+            'fecha_vencimiento.prohibited_unless' => 'La fecha de vencimiento solo se indica en las entradas.',
+            'fecha_vencimiento_siguiente.date_format' => 'La fecha del siguiente lote no es válida (usa día/mes/año).',
+            'fecha_vencimiento_siguiente.after' => 'El siguiente lote debe vencer después de hoy.',
         ];
     }
 }

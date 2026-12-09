@@ -1,44 +1,10 @@
 <template>
-  <section class="inventario-page productos-page fade-in">
-    <!-- HEADER -->
-    <div class="inventario-header productos-header">
-      <div>
-        <div class="productos-breadcrumb">
-          <i class="ti ti-home"></i>
-          <span>›</span>
-          <span>Comercial</span>
-          <span>›</span>
-          <strong>Productos</strong>
-        </div>
+  <section class="inventario-page productos-page fade-in pagina-inv">
+    <PageHeader titulo="Productos" :migas="[{ texto: 'Comercial' }, { texto: 'Inventario', to: { name: 'inventario' } }, { texto: 'Productos' }]" resumen="Catálogo de semillas, bioinsumos, agroquímicos, fertilizantes y otros insumos.">
+      <BaseButton v-if="puedeGestionar" icono="ti-plus" @click="openCreate">Nuevo producto</BaseButton>
+    </PageHeader>
 
-        <h1>Gestión de productos</h1>
-        <p>
-          Catálogo de semillas, bioinsumos, agroquímicos, fertilizantes y otros insumos agrícolas.
-        </p>
-      </div>
-
-      <div class="inventario-header-actions productos-header-actions">
-        <button
-          class="inventario-btn-secondary"
-          type="button"
-          :disabled="loading"
-          @click="fetchProductos"
-        >
-          <i class="ti ti-refresh"></i>
-          {{ loading ? 'Actualizando...' : 'Actualizar' }}
-        </button>
-
-        <button
-          v-if="puedeGestionar"
-          class="inventario-btn-primary"
-          type="button"
-          @click="openCreate"
-        >
-          <i class="ti ti-plus"></i>
-          Nuevo producto
-        </button>
-      </div>
-    </div>
+    <InventarioPestanas />
 
     <!-- ERROR GENERAL -->
     <div v-if="pageError" class="inventario-error productos-page-error">
@@ -112,6 +78,9 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
+import InventarioPestanas from '@/components/inventario/InventarioPestanas.vue';
 import { ref, computed, onMounted } from 'vue';
 
 import '@/styles/inventario.css';

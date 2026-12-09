@@ -1,54 +1,10 @@
 <template>
   <section class="inventario-page movimientos-page fade-in">
-    <!-- HEADER -->
-    <div class="inventario-header movimientos-header">
-      <div>
-        <div class="movimientos-breadcrumb">
-          <i class="ti ti-home"></i>
-          <span>›</span>
-          <span>Comercial</span>
-          <span>›</span>
-          <strong>Movimientos</strong>
-        </div>
+    <PageHeader titulo="Movimientos de inventario" :migas="[{ texto: 'Comercial' }, { texto: 'Inventario', to: { name: 'inventario' } }, { texto: 'Movimientos' }]" resumen="Entradas, salidas y ajustes por almacén. Cada movimiento actualiza el stock real.">
+      <BaseButton v-if="puedeGestionar" icono="ti-plus" @click="openModal('Entrada')">Registrar movimiento</BaseButton>
+    </PageHeader>
 
-        <h1>Movimientos de inventario</h1>
-        <p>
-          Registra entradas y salidas de productos por almacén. Estos movimientos actualizan el stock real.
-        </p>
-      </div>
-
-      <div class="inventario-header-actions movimientos-header-actions">
-        <button
-          class="inventario-btn-secondary"
-          type="button"
-          :disabled="loading"
-          @click="cargarTodo"
-        >
-          <i class="ti ti-refresh"></i>
-          {{ loading ? 'Actualizando...' : 'Actualizar' }}
-        </button>
-
-        <button
-          v-if="puedeGestionar"
-          class="inventario-btn-secondary movimientos-btn-entrada"
-          type="button"
-          @click="openModal('Entrada')"
-        >
-          <i class="ti ti-arrow-down-to-arc"></i>
-          Entrada
-        </button>
-
-        <button
-          v-if="puedeGestionar"
-          class="inventario-btn-primary movimientos-btn-salida"
-          type="button"
-          @click="openModal('Salida')"
-        >
-          <i class="ti ti-arrow-up-from-arc"></i>
-          Salida
-        </button>
-      </div>
-    </div>
+    <InventarioPestanas />
 
     <!-- ERROR GENERAL -->
     <div v-if="pageError" class="inventario-error movimientos-page-error">
@@ -94,16 +50,13 @@
       </template>
     </div>
 
-    <!-- MODAL REGISTRAR MOVIMIENTO -->
-    <MovimientoFormModal
-      v-if="showFormModal"
+    <!-- REGISTRAR MOVIMIENTO (panel lateral) -->
+    <MovimientoFormDrawer
+      v-model="showFormModal"
       :productos="productos"
       :almacenes="almacenes"
-      :saving="saving"
-      :default-tipo="defaultTipo"
-      :error="formError"
-      @close="closeFormModal"
-      @save="handleSave"
+      :inicial="inicialForm"
+      @guardado="alGuardar"
     />
 
     <!-- MODAL DETALLE -->
@@ -131,7 +84,12 @@ import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 import MovimientosKpis from '@/components/movimientos/MovimientosKpis.vue';
 import MovimientosFiltros from '@/components/movimientos/MovimientosFiltros.vue';
 import MovimientosTabla from '@/components/movimientos/MovimientosTabla.vue';
-import MovimientoFormModal from '@/components/movimientos/MovimientoFormModal.vue';
+import MovimientoFormDrawer from '@/components/movimientos/MovimientoFormDrawer.vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
+import InventarioPestanas, { invalidarConteoAlertasStock } from '@/components/inventario/InventarioPestanas.vue';
+import { useToast } from '@/composables/useToast';
+import { useRoute, useRouter } from 'vue-router';
 import MovimientoViewModal from '@/components/movimientos/MovimientoViewModal.vue';
 import MovimientosPaginacion from '@/components/movimientos/MovimientosPaginacion.vue';
 
@@ -141,10 +99,8 @@ const almacenes = ref([]);
 
 const loading = ref(true);
 provide(CATALOGOS_CARGANDO, loading);
-const saving = ref(false);
 
 const pageError = ref('');
-const formError = ref('');
 
 const pagination = ref(null);
 const paginaActual = ref(1);
@@ -153,7 +109,10 @@ const showFormModal = ref(false);
 const showDetalleModal = ref(false);
 
 const selectedMovimiento = ref(null);
-const defaultTipo = ref('Entrada');
+const inicialForm = ref({});
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
 
 const filtros = ref({
   id_producto: '',
@@ -192,7 +151,10 @@ const movimientosMes = computed(() => {
   }).length;
 });
 
-onMounted(cargarTodo);
+onMounted(async () => {
+  await cargarTodo();
+  abrirDesdeConsulta();
+});
 
 async function cargarTodo() {
   loading.value = true;
@@ -306,37 +268,32 @@ function limpiarFiltros() {
   buscarMovimientos();
 }
 
-function openModal(tipo = 'Entrada') {
-  defaultTipo.value = tipo;
+function openModal(tipo = 'Entrada', extra = {}) {
+  inicialForm.value = { clase: tipo, ...extra };
   pageError.value = '';
   showFormModal.value = true;
 }
 
-function closeFormModal() {
-  formError.value = '';
-  showFormModal.value = false;
+async function alGuardar() {
+  toast.exito('Movimiento registrado.');
+  invalidarConteoAlertasStock();
+  await Promise.all([fetchMovimientos(), fetchProductos(), fetchAlmacenes()]);
 }
 
-async function handleSave(payload) {
-  saving.value = true;
-  formError.value = '';
+// Desde «Stock» («Reponer» o «Retirar lo vencido») el formulario llega ya completado.
+function abrirDesdeConsulta() {
+  const q = route.query;
 
-  try {
-    await movimientoService.registrar(payload);
+  if (!q.nuevo || !puedeGestionar) return;
 
-    await Promise.all([
-      fetchMovimientos(),
-      fetchProductos(),
-      fetchAlmacenes(),
-    ]);
+  const extra = {};
 
-    closeFormModal();
-  } catch (err) {
-    console.error(err);
-    formError.value = obtenerMensajeError(err, 'Error al registrar movimiento.');
-  } finally {
-    saving.value = false;
-  }
+  if (q.producto) extra.id_producto = Number(q.producto);
+  if (q.almacen) extra.id_almacen = Number(q.almacen);
+  if (q.razon === 'vencimiento') extra.razonAjuste = 'vencimiento';
+
+  openModal(['Entrada', 'Salida', 'Ajuste'].includes(q.clase) ? q.clase : 'Entrada', extra);
+  router.replace({ query: {} });
 }
 
 function openDetalle(movimiento) {

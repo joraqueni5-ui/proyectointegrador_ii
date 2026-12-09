@@ -223,6 +223,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
         Route::get('/', [InventarioController::class, 'index']);
         Route::get('dashboard', [InventarioController::class, 'dashboard']);
         Route::get('alertas', [InventarioController::class, 'alertas']);
+        Route::get('resumen', [InventarioController::class, 'resumen']);
 
         Route::patch('productos/{producto}/estado', [ProductoController::class, 'cambiarEstado']);
         Route::apiResource('productos', ProductoController::class)

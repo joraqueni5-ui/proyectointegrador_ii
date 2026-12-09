@@ -11,6 +11,7 @@ use App\Models\Producto;
 use App\Support\Paginacion;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class MovimientoService
 {
@@ -85,11 +86,18 @@ class MovimientoService
 
             $inventario->update([
                 'stock_actual' => $stockPosterior,
+                'fecha_vencimiento' => $this->nuevoVencimiento($inventario, $dto, $stockAnterior, $stockPosterior),
                 'ultima_actualizacion' => now(),
             ]);
 
+            $datos = $dto->toArray();
+
+            if ($dto->por_vencimiento) {
+                $datos['observaciones'] = trim('Ajuste por vencimiento. '.($datos['observaciones'] ?? ''));
+            }
+
             return Movimiento::create([
-                ...$dto->toArray(),
+                ...$datos,
                 'stock_anterior' => $stockAnterior,
                 'stock_posterior' => $stockPosterior,
             ])->load([
@@ -99,6 +107,39 @@ class MovimientoService
                 'factura:id,nro_factura',
             ]);
         });
+    }
+
+    /**
+     * Vencimiento más próximo del stock del almacén (B8):
+     * - sin stock después del movimiento → sin fecha;
+     * - entrada con fecha: se toma si no había stock o fecha, o si la nueva es anterior a la guardada;
+     * - ajuste por vencimiento con stock restante: exige la fecha del siguiente lote y la guarda.
+     */
+    private function nuevoVencimiento(Inventario $inventario, MovimientoDTO $dto, float $antes, float $despues): ?string
+    {
+        $actual = $inventario->fecha_vencimiento?->toDateString();
+
+        if ($despues <= 0) {
+            return null;
+        }
+
+        if ($dto->por_vencimiento) {
+            if (! $dto->fecha_vencimiento_siguiente) {
+                throw ValidationException::withMessages([
+                    'fecha_vencimiento_siguiente' => 'Quedan '.rtrim(rtrim(number_format($despues, 3, ',', '.'), '0'), ',').' en el almacén: indica la fecha de vencimiento del siguiente lote.',
+                ]);
+            }
+
+            return $dto->fecha_vencimiento_siguiente;
+        }
+
+        if ($dto->tipo === 'Entrada' && $dto->fecha_vencimiento) {
+            if ($antes <= 0 || ! $actual || $dto->fecha_vencimiento < $actual) {
+                return $dto->fecha_vencimiento;
+            }
+        }
+
+        return $actual;
     }
 
     private function validarMotivoSegunTipo(string $tipo, string $motivo): void

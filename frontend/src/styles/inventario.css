@@ -4152,3 +4152,6 @@
     width: 100%;
   }
 }
+/* B8: páginas de inventario con encabezado y pestañas comunes */
+.pagina-inv { display: grid; gap: 16px; }
+.pagina-inv > .ui-ph { margin-bottom: 0; }

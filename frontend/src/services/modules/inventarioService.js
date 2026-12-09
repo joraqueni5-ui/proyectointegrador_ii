@@ -9,6 +9,10 @@ const inventarioService = {
     return api.get('/inventario', { params });
   },
 
+  resumen() {
+    return api.get('/inventario/resumen');
+  },
+
   alertas() {
     return api.get('/inventario/alertas');
   },

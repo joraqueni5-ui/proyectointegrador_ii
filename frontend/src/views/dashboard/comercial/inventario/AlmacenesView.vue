@@ -1,44 +1,10 @@
 <template>
-  <section class="inventario-page almacenes-page fade-in">
-    <!-- HEADER -->
-    <div class="inventario-header almacenes-header">
-      <div>
-        <div class="almacenes-breadcrumb">
-          <i class="ti ti-home"></i>
-          <span>›</span>
-          <span>Comercial</span>
-          <span>›</span>
-          <strong>Almacenes</strong>
-        </div>
+  <section class="inventario-page almacenes-page fade-in pagina-inv">
+    <PageHeader titulo="Almacenes" :migas="[{ texto: 'Comercial' }, { texto: 'Inventario', to: { name: 'inventario' } }, { texto: 'Almacenes' }]" resumen="Lugares donde se guarda el stock de cada producto.">
+      <BaseButton v-if="puedeGestionar" icono="ti-plus" @click="openCreate">Nuevo almacén</BaseButton>
+    </PageHeader>
 
-        <h1>Gestión de almacenes</h1>
-        <p>
-          Administra los espacios donde se resguardan semillas, bioinsumos e insumos agrícolas.
-        </p>
-      </div>
-
-      <div class="inventario-header-actions almacenes-header-actions">
-        <button
-          class="inventario-btn-secondary"
-          type="button"
-          :disabled="loading"
-          @click="fetchAlmacenes"
-        >
-          <i class="ti ti-refresh"></i>
-          {{ loading ? 'Actualizando...' : 'Actualizar' }}
-        </button>
-
-        <button
-          v-if="puedeGestionar"
-          class="inventario-btn-primary"
-          type="button"
-          @click="openCreate"
-        >
-          <i class="ti ti-plus"></i>
-          Nuevo almacén
-        </button>
-      </div>
-    </div>
+    <InventarioPestanas />
 
     <!-- ERROR GENERAL -->
     <div v-if="pageError" class="inventario-error almacenes-page-error">
@@ -110,6 +76,9 @@
 </template>
 
 <script setup>
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
+import InventarioPestanas from '@/components/inventario/InventarioPestanas.vue';
 import { ref, computed, onMounted } from 'vue';
 
 import '@/styles/inventario.css';

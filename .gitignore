@@ -20,3 +20,6 @@ __pycache__/
 
 # Registros
 *.log
+
+# Respaldos locales de la base (pg_dump): nunca al repositorio
+backups/

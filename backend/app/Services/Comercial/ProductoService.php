@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 class ProductoService
 {
     private array $relations = [
-        'inventarios:id,id_producto,id_almacen,stock_actual',
+        'inventarios:id,id_producto,id_almacen,stock_actual,fecha_vencimiento',
     ];
 
     public function listar(array $filtros = []): Collection|LengthAwarePaginator

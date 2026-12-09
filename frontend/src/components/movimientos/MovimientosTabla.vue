@@ -20,11 +20,8 @@
         <tr v-for="movimiento in movimientos" :key="movimiento.id">
           <td>
             <div class="movimiento-id-cell">
-              <div
-                class="movimiento-avatar"
-                :class="movimiento.tipo === 'Entrada' ? 'entrada' : 'salida'"
-              >
-                <i :class="movimiento.tipo === 'Entrada' ? 'ti ti-arrow-down-to-arc' : 'ti ti-arrow-up-from-arc'"></i>
+              <div class="movimiento-avatar" :style="{ background: claseMov(movimiento).fondo, color: claseMov(movimiento).color }">
+                <i :class="['ti', claseMov(movimiento).icono]" aria-hidden="true"></i>
               </div>
 
               <div>
@@ -48,11 +45,8 @@
           </td>
 
           <td>
-            <span
-              class="inventario-badge"
-              :class="movimiento.tipo === 'Entrada' ? 'inventario-bg-blue' : 'inventario-bg-red'"
-            >
-              {{ movimiento.tipo }}
+            <span class="mt-tipo" :style="{ background: claseMov(movimiento).fondo, color: claseMov(movimiento).color }">
+              <i :class="['ti', claseMov(movimiento).icono]" aria-hidden="true"></i>{{ claseMov(movimiento).texto }}
             </span>
           </td>
 
@@ -108,6 +102,17 @@
 </template>
 
 <script setup>
+// Tipo con color e ícono (B8): entrada verde, salida naranja, ajuste azul.
+function claseMov(m) {
+  if (String(m?.motivo || '').startsWith('Ajuste')) {
+    return { texto: m.tipo === 'Entrada' ? 'Ajuste (+)' : 'Ajuste (−)', icono: 'ti-adjustments', fondo: '#eff6ff', color: '#1d4ed8' };
+  }
+
+  return m?.tipo === 'Entrada'
+    ? { texto: 'Entrada', icono: 'ti-arrow-down-to-arc', fondo: '#edfaf4', color: '#166534' }
+    : { texto: 'Salida', icono: 'ti-arrow-up-from-arc', fondo: '#fff3e8', color: '#9a3412' };
+}
+
 defineProps({
   movimientos: {
     type: Array,
@@ -163,3 +168,6 @@ function formatDate(fecha) {
   });
 }
 </script>
+<style scoped>
+.mt-tipo { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+</style>
