@@ -58,6 +58,8 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [UserController::class, 'profile']);
+    Route::put('/profile/contrasena', [\App\Http\Controllers\PerfilController::class, 'contrasena'])->middleware('throttle:6,1');
+    Route::put('/profile/rostro', [\App\Http\Controllers\PerfilController::class, 'rostro'])->middleware('throttle:10,1');
     Route::get('/buscar', BuscarController::class)->middleware('throttle:buscar');
 
     // Configuración agrícola de solo lectura (campaña) para que el frontend use la misma regla.
@@ -91,6 +93,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     Route::get('/roles', [UserController::class, 'roles']);
 
     Route::get('/users/tecnicos-inspeccion', [UserController::class, 'tecnicosInspeccion']);
+    Route::get('/users/resumen', [UserController::class, 'resumen']);
     Route::get('/users', [UserController::class, 'index']);
     Route::post('/users', [UserController::class, 'store']);
     Route::get('/users/{id}', [UserController::class, 'show'])->whereNumber('id');

@@ -130,6 +130,27 @@ class UserController extends Controller
         ]);
     }
 
+    /** B11: indicadores de la lista (solo lectura). */
+    public function resumen(Request $request)
+    {
+        $this->checkPermiso($request, 'gestionar_usuarios');
+
+        $activos = User::where('users.activo', true);
+
+        return response()->json([
+            'activos' => (clone $activos)->count(),
+            'inactivos' => User::where('activo', false)->count(),
+            'sin_rostro' => (clone $activos)->whereNull('face_descriptor')->count(),
+            'por_rol' => (clone $activos)
+                ->join('roles', 'roles.id', '=', 'users.id_rol')
+                ->groupBy('roles.nombre')
+                ->orderByRaw('count(*) desc')
+                ->get(['roles.nombre as rol', \Illuminate\Support\Facades\DB::raw('count(*) as total')])
+                ->map(fn ($r) => ['rol' => $r->rol, 'total' => (int) $r->total])
+                ->values(),
+        ]);
+    }
+
     public function profile(Request $request)
     {
         $user = $request->user()->load('rol:id,nombre,permisos,activo');
@@ -237,6 +258,7 @@ class UserController extends Controller
             'permisos' => $user->permisos(),
             'activo' => (bool) $user->activo,
             'face_photo' => $user->face_photo,
+            'tiene_rostro' => is_array($user->face_descriptor) && count($user->face_descriptor) === 128,
             'created_at' => $user->created_at,
             'updated_at' => $user->updated_at,
         ];

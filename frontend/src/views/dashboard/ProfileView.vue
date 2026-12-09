@@ -1,340 +1,219 @@
 <template>
-  <div class="profile-page">
-    <div class="page-header">
-      <h1>Mi Perfil</h1>
-      <p>Información de tu cuenta registrada en el sistema</p>
-    </div>
+  <div class="pagina pf">
+    <PageHeader titulo="Mi perfil" :migas="[{ texto: 'Mi perfil' }]" resumen="Tus datos, tu contraseña y el inicio de sesión con rostro." />
 
-    <div v-if="loading" class="loading-state">
-      <div class="spinner"></div>
-      <p>Cargando perfil...</p>
-    </div>
+    <p v-if="error" class="pf__error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>{{ error }}
+      <BaseButton variante="fantasma" icono="ti-refresh" @click="cargar">Reintentar</BaseButton>
+    </p>
 
-    <div v-else class="profile-content">
-      
-      <div class="profile-card shadow-sm">
-        <div class="photo-section">
-          <div class="photo-container">
-            <img v-if="user.face_photo" :src="user.face_photo" alt="Foto de perfil" class="profile-photo" />
-            <div v-else class="photo-placeholder">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="1.5">
-                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-              </svg>
-            </div>
-            <div class="photo-badge" :class="user.face_photo ? 'badge-active' : 'badge-inactive'">
-              <svg v-if="user.face_photo" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-              {{ user.face_photo ? 'Facial activo' : 'Sin foto facial' }}
-            </div>
+    <div v-if="cargando" class="pf__esq" aria-busy="true"><span class="pf__sr">Cargando perfil…</span></div>
+
+    <div v-else-if="user" class="pf__grid">
+      <!-- TARJETA -->
+      <section class="pf__tarjeta pf__cab">
+        <span class="pf__avatar" aria-hidden="true">{{ iniciales }}</span>
+        <div class="pf__quien">
+          <h2>{{ nombre }}</h2>
+          <p>{{ user.email }}</p>
+          <span class="pf__chips">
+            <StatusBadge :texto="user.rol?.nombre || 'Sin rol'" tono="gris" />
+            <StatusBadge :texto="user.activo ? 'Cuenta activa' : 'Cuenta inactiva'" :tono="user.activo ? 'verde' : 'rojo'" />
+          </span>
+        </div>
+      </section>
+
+      <div class="pf__col">
+      <!-- DATOS -->
+      <section class="pf__tarjeta" aria-labelledby="pf-datos">
+        <h2 id="pf-datos">Datos personales</h2>
+        <dl class="pf__datos">
+          <div><dt>Nombre completo</dt><dd>{{ nombre }}</dd></div>
+          <div><dt>Carnet de identidad</dt><dd>{{ [user.ci, user.ci_extension].filter(Boolean).join(' ') || 'Sin dato' }}</dd></div>
+          <div><dt>Celular</dt><dd>{{ user.celular || 'Sin dato' }}</dd></div>
+          <div><dt>Cargo</dt><dd>{{ user.cargo || 'Sin dato' }}</dd></div>
+          <div><dt>Área o unidad</dt><dd>{{ user.area || 'Sin dato' }}</dd></div>
+          <div><dt>Oficina regional</dt><dd>{{ user.oficina_regional || 'Sin dato' }}</dd></div>
+        </dl>
+        <p class="pf__nota"><i class="ti ti-info-circle" aria-hidden="true"></i>Para corregir estos datos o tu rol, pídeselo a un administrador.</p>
+      </section>
+
+      <!-- ROSTRO -->
+      <section class="pf__tarjeta" aria-labelledby="pf-rostro">
+        <h2 id="pf-rostro">Inicio con rostro</h2>
+        <div class="pf__rostro">
+          <img v-if="user.face_photo" :src="user.face_photo" alt="Tu foto de rostro registrada" class="pf__foto" />
+          <span v-else class="pf__foto pf__foto--vacia" aria-hidden="true"><i class="ti ti-face-id"></i></span>
+          <div>
+            <StatusBadge :texto="user.tiene_rostro ? 'Registrado' : 'Sin registrar'" :tono="user.tiene_rostro ? 'verde' : 'ambar'" />
+            <p class="pf__texto">
+              {{ user.tiene_rostro
+                ? 'Después de tu correo y contraseña puedes verificar con tu rostro en lugar del código OTP.'
+                : 'Regístralo para entrar sin esperar el código OTP. El código seguirá disponible como alternativa.' }}
+            </p>
           </div>
         </div>
-
-        <div class="profile-main">
-          <div class="profile-name">
-            {{ user.name }} {{ user.paterno }} {{ user.materno }}
-          </div>
-          <div class="profile-email">{{ user.email }}</div>
-          <div class="role-badge">
-            {{ user.rol?.nombre || 'Sin rol asignado' }}
-          </div>
+        <p class="pf__nota"><i class="ti ti-shield-lock" aria-hidden="true"></i>Se guarda una descripción numérica del rostro, no se comparte y nunca se muestra la distancia de comparación.</p>
+        <div class="pf__acciones">
+          <BaseButton :variante="user.tiene_rostro ? 'secundario' : 'primario'" icono="ti-camera" :cargando="guardandoRostro" :disabled="guardandoRostro" @click="camara = true">
+            {{ user.tiene_rostro ? 'Actualizar rostro' : 'Registrar rostro' }}
+          </BaseButton>
         </div>
+      </section>
       </div>
 
-      <div class="data-grid">
-
-        <div class="data-card shadow-sm">
-          <div class="data-card-header">
-            <div class="icon-wrapper">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-              </svg>
-            </div>
-            <h3>Información personal</h3>
+      <!-- CONTRASEÑA -->
+      <section class="pf__tarjeta" aria-labelledby="pf-clave">
+        <h2 id="pf-clave">Cambiar contraseña</h2>
+        <form class="pf__form" novalidate @submit.prevent="cambiarContrasena">
+          <BaseInput v-model="clave.actual" etiqueta="Contraseña actual" obligatorio type="password" autocomplete="current-password" :maxlength="72" :error="errClave('password_actual')" :mostrar-errores="intentoClave" />
+          <BaseInput v-model="clave.nueva" etiqueta="Contraseña nueva" obligatorio type="password" autocomplete="new-password" :maxlength="72" :error="errClave('password')" :mostrar-errores="intentoClave" />
+          <RequisitosContrasena :valor="clave.nueva" />
+          <BaseInput v-model="clave.confirmacion" etiqueta="Repite la contraseña nueva" obligatorio type="password" autocomplete="new-password" :maxlength="72" :error="errClave('password_confirmation')" :mostrar-errores="intentoClave" />
+          <p class="pf__nota">Al cambiarla se cierran tus sesiones en otros equipos.</p>
+          <div class="pf__acciones">
+            <BaseButton type="submit" icono="ti-lock" :cargando="guardandoClave" :disabled="guardandoClave">Cambiar contraseña</BaseButton>
           </div>
+        </form>
+      </section>
 
-          <div class="data-body">
-            <div class="data-row">
-              <span class="data-label">Nombres</span>
-              <span class="data-value">{{ user.name }}</span>
-            </div>
-            <div class="data-row">
-              <span class="data-label">Apellido paterno</span>
-              <span class="data-value">{{ user.paterno }}</span>
-            </div>
-            <div class="data-row">
-              <span class="data-label">Apellido materno</span>
-              <span class="data-value">{{ user.materno }}</span>
-            </div>
-            <div class="data-row">
-              <span class="data-label">Celular</span>
-              <span class="data-value">{{ user.celular || '—' }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="data-card shadow-sm">
-          <div class="data-card-header">
-            <div class="icon-wrapper">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-                <polyline points="22,6 12,13 2,6"/>
-              </svg>
-            </div>
-            <h3>Cuenta</h3>
-          </div>
-
-          <div class="data-body">
-            <div class="data-row">
-              <span class="data-label">Correo electrónico</span>
-              <span class="data-value">{{ user.email }}</span>
-            </div>
-            <div class="data-row">
-              <span class="data-label">Rol del sistema</span>
-              <span class="data-value capitalize">{{ user.rol?.nombre || 'Sin rol asignado' }}</span>
-            </div>
-            <div class="data-row">
-              <span class="data-label">Autenticación facial</span>
-              <span class="data-value font-medium" :class="user.face_photo ? 'text-green' : 'text-gray'">
-                {{ user.face_photo ? 'Configurado ✓' : 'No configurado' }}
-              </span>
-            </div>
-            <div class="data-row">
-              <span class="data-label">Miembro desde</span>
-              <span class="data-value">{{ formatDate(user.created_at) }}</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
     </div>
+
+    <FaceCaptureModal v-if="camara" @captured="guardarRostro" @close="camara = false" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
+import BaseInput from '@/components/ui/BaseInput.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
+import RequisitosContrasena from '@/components/usuarios/RequisitosContrasena.vue';
 import usuarioService from '@/services/modules/usuarioService';
+import { obtenerMensajeError } from '@/services/errorService';
+import { useToast } from '@/composables/useToast';
+import { contrasenaCumple } from '@/utils/contrasena';
 
-const user = ref({});
-const loading = ref(true);
+// La cámara y los modelos de reconocimiento solo se cargan al abrirla.
+const FaceCaptureModal = defineAsyncComponent(() => import('@/components/FaceCaptureModal.vue'));
 
-onMounted(async () => {
-  try {
-    const response = await usuarioService.perfil();
-    user.value = response.data;
-  } catch (err) {
-    console.error('Error al cargar perfil:', err);
-  } finally {
-    loading.value = false;
-  }
+const toast = useToast();
+const user = ref(null);
+const cargando = ref(true);
+const error = ref('');
+
+const clave = reactive({ actual: '', nueva: '', confirmacion: '' });
+const intentoClave = ref(false);
+const guardandoClave = ref(false);
+const servidorClave = reactive({});
+
+const camara = ref(false);
+const guardandoRostro = ref(false);
+
+const nombre = computed(() => [user.value?.name, user.value?.paterno, user.value?.materno].filter(Boolean).join(' '));
+const iniciales = computed(() => ((user.value?.name?.[0] || '') + (user.value?.paterno?.[0] || '')).toUpperCase() || '?');
+
+// Mismas reglas que PerfilController@contrasena.
+const erroresClave = computed(() => ({
+  password_actual: clave.actual ? '' : 'Escribe tu contraseña actual.',
+  password: !clave.nueva ? 'Escribe la contraseña nueva.' : !contrasenaCumple(clave.nueva) ? 'La contraseña nueva no cumple todos los requisitos.' : clave.nueva === clave.actual ? 'La contraseña nueva debe ser distinta de la actual.' : '',
+  password_confirmation: !clave.confirmacion ? 'Repite la contraseña nueva.' : clave.confirmacion !== clave.nueva ? 'No coincide con la contraseña nueva.' : '',
+}));
+const errClave = (c) => servidorClave[c] || erroresClave.value[c];
+
+watch(clave, () => {
+  for (const k of Object.keys(servidorClave)) delete servidorClave[k];
 });
 
-const formatDate = (dateStr) => {
-  if (!dateStr) return '—';
-  return new Date(dateStr).toLocaleDateString('es-BO', {
-    year: 'numeric', month: 'long', day: 'numeric'
-  });
-};
+async function cargar() {
+  cargando.value = true;
+  error.value = '';
+
+  try {
+    const { data } = await usuarioService.perfil();
+
+    user.value = data;
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudo cargar tu perfil.');
+  } finally {
+    cargando.value = false;
+  }
+}
+
+async function cambiarContrasena() {
+  if (guardandoClave.value) return;
+
+  intentoClave.value = true;
+
+  if (Object.values(erroresClave.value).some(Boolean)) return;
+
+  guardandoClave.value = true;
+
+  try {
+    const { data } = await usuarioService.cambiarContrasena({ password_actual: clave.actual, password: clave.nueva, password_confirmation: clave.confirmacion });
+
+    toast.exito(data?.message || 'Contraseña actualizada.');
+    Object.assign(clave, { actual: '', nueva: '', confirmacion: '' });
+    intentoClave.value = false;
+  } catch (e) {
+    const lista = e?.response?.data?.errors || {};
+
+    for (const [c, m] of Object.entries(lista)) servidorClave[c] = Array.isArray(m) ? m[0] : String(m);
+
+    if (!Object.keys(lista).length) toast.error(obtenerMensajeError(e, 'No se pudo cambiar la contraseña.'));
+  } finally {
+    guardandoClave.value = false;
+  }
+}
+
+async function guardarRostro({ photoBase64, descriptor }) {
+  camara.value = false;
+  guardandoRostro.value = true;
+
+  try {
+    const { data } = await usuarioService.registrarRostro({ descriptor, foto: photoBase64 });
+
+    user.value = { ...user.value, tiene_rostro: true, face_photo: data?.face_photo ?? photoBase64 };
+    toast.exito(data?.message || 'Rostro registrado.');
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo guardar el rostro. Intenta de nuevo.'));
+  } finally {
+    guardandoRostro.value = false;
+  }
+}
+
+onMounted(cargar);
 </script>
 
 <style scoped>
-/* Contenedor principal */
-.profile-page { 
-  max-width: 950px; 
-  font-family: system-ui, -apple-system, sans-serif;
-  color: #374151;
+.pf { display: grid; gap: 16px; }
+.pf__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.pf__col { display: grid; gap: 16px; min-width: 0; }
+.pf__tarjeta { background: #fff; border-radius: 20px; padding: 18px 20px; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); display: grid; gap: 14px; min-width: 0; }
+.pf__tarjeta h2 { margin: 0; font-size: 16px; font-weight: 800; color: #111827; }
+.pf__cab { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; background: linear-gradient(120deg, #0d3d2b, #1a5c3e); color: #fff; }
+.pf__avatar { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: #a8e6c6; color: #0d3d2b; font-size: 26px; font-weight: 800; }
+.pf__quien { display: grid; gap: 4px; min-width: 0; }
+.pf__quien h2 { color: #fff; font-size: 22px; overflow-wrap: anywhere; }
+.pf__quien p { margin: 0; color: #d1fae5; overflow-wrap: anywhere; }
+.pf__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.pf__datos { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pf__datos dt { font-size: 12px; color: #4a6070; }
+.pf__datos dd { margin: 2px 0 0; font-weight: 700; color: #111827; overflow-wrap: anywhere; }
+.pf__form { display: grid; gap: 12px; }
+.pf__acciones { display: flex; justify-content: flex-end; }
+.pf__nota { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; color: #4a6070; }
+.pf__rostro { display: flex; gap: 14px; align-items: center; }
+.pf__foto { flex: 0 0 84px; width: 84px; height: 84px; border-radius: 18px; object-fit: cover; }
+.pf__foto--vacia { display: grid; place-items: center; background: #edfaf4; color: #1a5c3e; font-size: 36px; }
+.pf__texto { margin: 6px 0 0; font-size: 14px; color: #111827; }
+.pf__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; }
+.pf__esq { height: 320px; border-radius: 20px; background: linear-gradient(90deg, #f1f5f3, #e7eeea, #f1f5f3); background-size: 200% 100%; animation: pf-brillo 1.2s infinite; }
+@keyframes pf-brillo { to { background-position: -200% 0; } }
+.pf__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 900px) {
+  .pf__grid { grid-template-columns: 1fr; }
+  .pf__datos { grid-template-columns: 1fr; }
 }
-
-.page-header { margin-bottom: 28px; }
-.page-header h1 {
-  font-size: 28px;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 6px 0;
-}
-.page-header p { 
-  font-size: 14px; 
-  color: #6B7280; 
-  margin: 0;
-}
-
-/* Loading */
-.loading-state {
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  height: 250px; gap: 16px; color: #4B5563;
-  font-size: 14px; font-weight: 500;
-}
-.spinner {
-  width: 36px; height: 36px;
-  border: 3px solid #E5E7EB;
-  border-top-color: #2E7D32;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-/* Utilidades compartidas */
-.shadow-sm {
-  background: #ffffff;
-  border: 1px solid #E5E7EB;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-}
-
-/* Tarjeta principal */
-.profile-card {
-  padding: 32px 40px;
-  display: flex;
-  align-items: center;
-  gap: 36px;
-  margin-bottom: 24px;
-}
-
-.photo-section {
-  flex-shrink: 0;
-}
-
-.photo-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.profile-photo {
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 4px solid #F0FDF4; /* Verde muy claro */
-  box-shadow: 0 0 0 1px #BBF7D0;
-}
-
-.photo-placeholder {
-  width: 110px;
-  height: 110px;
-  border-radius: 50%;
-  background: #F3F4F6;
-  border: 2px dashed #D1D5DB;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.photo-badge {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-weight: 600;
-}
-.badge-active  { background: #DEF7EC; color: #03543F; }
-.badge-inactive{ background: #F3F4F6; color: #6B7280; }
-
-.profile-main {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.profile-name {
-  font-size: 26px;
-  font-weight: 700;
-  color: #111827;
-  margin-bottom: 4px;
-  letter-spacing: -0.01em;
-}
-
-.profile-email {
-  font-size: 15px;
-  color: #6B7280;
-  margin-bottom: 16px;
-}
-
-.role-badge {
-  display: inline-block;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 6px 14px;
-  border-radius: 8px;
-}
-.role-badge.admin { background: #DEF7EC; color: #03543F; }
-.role-badge.user  { background: #E1F5FE; color: #0277BD; }
-
-/* Grid de datos */
-.data-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24px;
-}
-
-.data-card {
-  overflow: hidden;
-}
-
-.data-card-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px 24px;
-  background: #F9FAFB;
-  border-bottom: 1px solid #E5E7EB;
-}
-
-.icon-wrapper {
-  background: #E8F5E9;
-  color: #2E7D32;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.data-card-header h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: #111827;
-}
-
-.data-body {
-  padding: 8px 24px 24px 24px;
-}
-
-.data-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid #F3F4F6;
-}
-.data-row:last-child { border-bottom: none; padding-bottom: 0; }
-
-.data-label { 
-  font-size: 13px; 
-  color: #6B7280; 
-  font-weight: 500;
-}
-.data-value { 
-  font-size: 14px; 
-  color: #111827;
-  font-weight: 500;
-  text-align: right;
-}
-
-.capitalize { text-transform: capitalize; }
-.font-medium { font-weight: 600; }
-.text-green  { color: #059669 !important; } /* Verde esmeralda Tailwind */
-.text-gray   { color: #9CA3AF !important; }
-
-/* Responsive básico */
-@media (max-width: 768px) {
-  .profile-card { flex-direction: column; text-align: center; gap: 20px; padding: 24px; }
-  .profile-main { align-items: center; }
-  .data-grid { grid-template-columns: 1fr; }
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
 </style>

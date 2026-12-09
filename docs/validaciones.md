@@ -112,3 +112,7 @@ Antes no existía ninguna validación de "no vender producto vencido" porque la 
 | Cotizaciones (B9) | rechazo | modal propio | motivo obligatorio, recortado, máximo 500 (igual al backend) | navegador |
 | Reportes (B10) | fechas de la pantalla | dos componentes distintos con reglas propias | «Desde» y «Hasta» ≤ hoy; «Hasta» ≥ «Desde» y rango ≤ 3 años (igual al backend); con error, Excel y PDF quedan deshabilitados y no se pide la vista previa | tests/reportes.test.mjs + navegador |
 | Reportes (B10) | PDF y Excel | `1234.5`, ids en los filtros y «Critico» sin tilde | formato boliviano, nombres en los filtros, «Crítico» | ReportesFormatoTest |
+| Usuarios (B11) | formulario | modal con mensajes arriba | mensajes bajo cada campo (mismo esquema de la etapa 8); rol propio y estado propio bloqueados; errores del servidor mapeados a cada campo; botón deshabilitado al guardar | navegador + UsuariosPerfilB11Test |
+| Perfil (B11) | `PUT /api/profile/contrasena` (nuevo) | no existía | contraseña actual correcta; nueva confirmada, segura (8+, mayúscula, minúscula, número, símbolo) y distinta de la actual; 6 intentos por minuto; requisitos visibles con ✓ | UsuariosPerfilB11Test + tests/contrasena.test.mjs + navegador |
+| Perfil (B11) | `PUT /api/profile/rostro` (nuevo) | no existía | descriptor de 128 números entre −5 y 5; foto JPEG/PNG en base64 ≤ 700 KB; 10 intentos por minuto | UsuariosPerfilB11Test |
+| Usuarios (B11) | `GET /api/users/resumen` (nuevo) | no existía | `gestionar_usuarios` (403 si no) | UsuariosPerfilB11Test |

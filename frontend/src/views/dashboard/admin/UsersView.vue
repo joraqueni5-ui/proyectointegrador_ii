@@ -1,840 +1,329 @@
 <template>
-  <div class="users-page fade-in">
-    <!-- Contextbar -->
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size:14px"></i>
-        <span>›</span>
-        <span>Administración</span>
-        <span>›</span>
-        <span class="cur">Usuarios</span>
+  <div class="pagina us">
+    <PageHeader titulo="Usuarios" :migas="[{ texto: 'Administración' }, { texto: 'Usuarios' }]" resumen="Cuentas del personal con su rol. Nadie puede desactivarse ni cambiarse el rol a sí mismo.">
+      <BaseButton icono="ti-user-plus" @click="abrirFormulario(null)">Nuevo usuario</BaseButton>
+    </PageHeader>
+
+    <div class="us__kpis">
+      <KpiCard etiqueta="Usuarios activos" :valor="cargandoResumen ? '…' : numero(resumen.activos, { decimales: 0 })" :contexto="resumen.inactivos ? `${numero(resumen.inactivos, { decimales: 0 })} inactivos` : 'Ninguno inactivo'" icono="ti-users" />
+      <div class="us__roles">
+        <span class="us__roles-tit">Activos por rol</span>
+        <ul v-if="!cargandoResumen">
+          <li v-for="r in resumen.por_rol" :key="r.rol"><span>{{ r.rol }}</span><strong>{{ numero(r.total, { decimales: 0 }) }}</strong></li>
+        </ul>
+        <span v-else>…</span>
       </div>
-
-      <div class="cbar-right">
-        <button class="btn btn-s" type="button" @click="exportUsersExcel">
-          <i class="ti ti-file-spreadsheet"></i>
-          Excel
-        </button>
-
-        <button class="btn btn-s" type="button" @click="exportUsersPdf">
-          <i class="ti ti-file-type-pdf"></i>
-          PDF
-        </button>
-
-        <button class="btn btn-p" type="button" @click="openCreate">
-          <i class="ti ti-user-plus"></i>
-          Nuevo usuario
-        </button>
-      </div>
+      <KpiCard
+        etiqueta="Sin rostro registrado"
+        :valor="cargandoResumen ? '…' : numero(resumen.sin_rostro, { decimales: 0 })"
+        contexto="Inician sesión solo con código OTP"
+        icono="ti-face-id"
+        :alerta="resumen.sin_rostro > 0"
+      />
     </div>
 
-    <!-- Header -->
-    <div class="pg-header users-header">
-      <div>
-        <div class="pg-title">Gestión de Usuarios</div>
-        <div class="pg-sub">
-          Administra usuarios, roles y accesos del sistema PROINPA
-        </div>
-      </div>
+    <p v-if="error" class="us__error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>{{ error }}
+      <BaseButton variante="fantasma" icono="ti-refresh" @click="cargar">Reintentar</BaseButton>
+    </p>
 
-      <button class="btn btn-s" type="button" :disabled="loading" @click="fetchAll">
-        <i class="ti ti-refresh"></i>
-        {{ loading ? 'Actualizando...' : 'Actualizar' }}
-      </button>
-    </div>
+    <FilterBar v-model:busqueda="busqueda" v-model:activo="filtro" placeholder="Buscar por nombre, correo, CI, cargo u oficina…" :filtros="FILTROS">
+      <template #mas>
+        <BaseSelect v-model="filtroRol" variante="filtro" aria-label="Filtrar por rol" placeholder="Todos los roles" vacio="Todos los roles" valor-vacio="" :opciones="roles.map((r) => ({ valor: r.id, etiqueta: r.nombre }))" />
+        <BaseButton variante="secundario" icono="ti-file-spreadsheet" :cargando="exportando === 'excel'" :disabled="Boolean(exportando)" @click="exportar('excel')">Excel</BaseButton>
+        <BaseButton variante="secundario" icono="ti-file-type-pdf" :cargando="exportando === 'pdf'" :disabled="Boolean(exportando)" @click="exportar('pdf')">PDF</BaseButton>
+      </template>
+    </FilterBar>
 
-    <!-- Error -->
-    <div v-if="error" class="users-alert-error">
-      {{ error }}
-    </div>
+    <DataTable
+      :columnas="COLUMNAS"
+      :filas="usuarios"
+      :cargando="cargando"
+      :pagina="pagina"
+      :por-pagina="POR_PAGINA"
+      :total="total"
+      :acciones="accionesDe"
+      :resaltar-id="resaltar"
+      vacio-titulo="Sin usuarios"
+      vacio-texto="No hay usuarios con esos filtros."
+      vacio-icono="ti-users"
+      @ver="(u) => abrirFormulario(u)"
+      @accion="alAccion"
+      @cambiar-pagina="cambiarPagina"
+    >
+      <template #celda-name="{ fila }">
+        <span class="us__persona">
+          <span class="us__avatar" aria-hidden="true">{{ iniciales(fila) }}</span>
+          <span class="us__texto">
+            <strong>{{ nombre(fila) }}<span v-if="esYo(fila)" class="us__yo"> (tú)</span></strong>
+            <span class="us__sec">{{ fila.email }}</span>
+          </span>
+        </span>
+      </template>
+      <template #celda-rol="{ fila }"><StatusBadge :texto="fila.rol?.nombre || 'Sin rol'" tono="gris" /></template>
+      <template #celda-cargo="{ fila }">
+        {{ fila.cargo || 'Sin cargo' }}
+        <span class="us__sec">{{ fila.oficina_regional || fila.area || 'Sin oficina' }}</span>
+      </template>
+      <template #celda-rostro="{ fila }">
+        <span :class="fila.tiene_rostro ? 'us__ok' : 'us__sec'"><i :class="['ti', fila.tiene_rostro ? 'ti-face-id' : 'ti-face-id-error']" aria-hidden="true"></i> {{ fila.tiene_rostro ? 'Registrado' : 'Sin registrar' }}</span>
+      </template>
+      <template #celda-estado="{ fila }"><StatusBadge :texto="fila.activo ? 'Activo' : 'Inactivo'" :tono="fila.activo ? 'verde' : 'rojo'" /></template>
+    </DataTable>
 
-    <!-- Estadísticas -->
-    <div v-if="!loading" class="users-stats mb20">
-      <div class="sc">
-        <div class="slabel">Total usuarios</div>
-        <div class="sval">{{ users.length }}</div>
-        <div class="ssub">
-          <i class="ti ti-users up"></i>
-          registrados
-        </div>
-      </div>
+    <UsuarioFormDrawer v-model="formulario" :usuario="editando" :roles="roles" @guardado="alGuardar" />
 
-      <div class="sc blue">
-        <div class="slabel">Activos</div>
-        <div class="sval">{{ usuariosActivos }}</div>
-        <div class="ssub">
-          <i class="ti ti-check up"></i>
-          con acceso
-        </div>
-      </div>
-
-      <div class="sc amber">
-        <div class="slabel">Con foto facial</div>
-        <div class="sval">{{ usuariosConFoto }}</div>
-        <div class="ssub">
-          <i class="ti ti-face-id"></i>
-          biometría activa
-        </div>
-      </div>
-
-      <div class="sc purple">
-        <div class="slabel">Roles activos</div>
-        <div class="sval">{{ roles.length }}</div>
-        <div class="ssub">
-          <i class="ti ti-shield"></i>
-          configurados
-        </div>
-      </div>
-    </div>
-
-    <!-- Tabla -->
-    <div class="card users-card">
-      <div class="users-toolbar">
-        <div>
-          <h3>Listado de usuarios</h3>
-          <p>Filtra por rol, estado o búsqueda general.</p>
-        </div>
-
-        <div class="users-filters">
-          <BaseSelect
-            v-model="filtroRol"
-            variante="filtro"
-            aria-label="Rol"
-            vacio="Todos los roles"
-            :valor-vacio="''"
-            :opciones="roles.map((r) => ({ valor: r.id, etiqueta: r.nombre }))"
-          />
-
-          <BaseSelect
-            v-model="filtroEstado"
-            aria-label="Estado"
-            :opciones="[
-              { valor: 'true', etiqueta: 'Activos' },
-              { valor: 'false', etiqueta: 'Inactivos' },
-            ]"
-            vacio="Todos"
-            :valor-vacio="''"
-            variante="filtro"
-          />
-
-          <div class="search-box users-search">
-            <i class="ti ti-search"></i>
-            <input v-model="search" placeholder="Buscar usuario..." />
-          </div>
-        </div>
-      </div>
-
-      <div v-if="loading" class="loading-state">
-        <div class="spinner"></div>
-        <span>Cargando usuarios...</span>
-      </div>
-
-      <div v-else class="users-table-wrap">
-        <table class="tbl users-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Usuario</th>
-              <th>CI</th>
-              <th>Correo</th>
-              <th>Celular</th>
-              <th>Cargo / Área</th>
-              <th>Rol</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr v-for="u in filteredUsers" :key="u.id">
-              <td class="users-id">
-                {{ u.id }}
-              </td>
-
-              <td>
-                <div class="users-person">
-                  <div class="users-avatar">
-                    <img v-if="u.face_photo" :src="u.face_photo" alt="foto usuario" />
-                    <span v-else>{{ inicial(u) }}</span>
-                  </div>
-
-                  <div class="users-person-info">
-                    <strong>{{ nombreCompleto(u) }}</strong>
-                    <small>{{ u.sexo || 'Sin sexo registrado' }}</small>
-                  </div>
-                </div>
-              </td>
-
-              <td class="users-ci">
-                {{ formatCi(u) }}
-              </td>
-
-              <td class="users-email">
-                {{ u.email }}
-              </td>
-
-              <td>
-                {{ u.celular || '—' }}
-              </td>
-
-              <td>
-                <div class="users-job">
-                  <strong>{{ u.cargo || '—' }}</strong>
-                  <small>{{ u.area || 'Sin área' }}</small>
-                </div>
-              </td>
-
-              <td>
-                <span class="b" :class="badgeRol(u.rol?.nombre)">
-                  {{ u.rol?.nombre || '—' }}
-                </span>
-              </td>
-
-              <td>
-                <span class="b" :class="u.activo ? 'bg' : 'bgr'">
-                  <i :class="u.activo ? 'ti ti-check' : 'ti ti-x'"></i>
-                  {{ u.activo ? 'Activo' : 'Inactivo' }}
-                </span>
-              </td>
-
-              <td>
-                <div class="users-actions">
-                  <button
-                    class="users-action view"
-                    type="button"
-                    title="Ver detalle"
-                    @click="openView(u)"
-                  >
-                    <i class="ti ti-eye"></i>
-                  </button>
-
-                  <button
-                    v-if="puedeModificarUsuario(u)"
-                    class="users-action edit"
-                    type="button"
-                    title="Editar"
-                    @click="openEdit(u)"
-                  >
-                    <i class="ti ti-pencil"></i>
-                  </button>
-
-                  <button
-                    v-if="u.activo && puedeModificarUsuario(u)"
-                    class="users-action delete"
-                    type="button"
-                    title="Desactivar"
-                    @click="openDelete(u)"
-                  >
-                    <i class="ti ti-user-off"></i>
-                  </button>
-
-                  <button
-                    v-else-if="!u.activo && puedeModificarUsuario(u)"
-                    class="users-action activate"
-                    type="button"
-                    title="Activar"
-                    @click="handleActivate(u)"
-                  >
-                    <i class="ti ti-user-check"></i>
-                  </button>
-
-                  <button
-                    v-else
-                    class="users-action view"
-                    type="button"
-                    title="Acción restringida"
-                    @click="openAlertModal('Solo un Superadmin puede editar, activar o desactivar usuarios con rol Superadmin.')"
-                  >
-                    <i class="ti ti-lock"></i>
-                  </button>
-                </div>
-              </td>
-            </tr>
-
-            <tr v-if="!filteredUsers.length">
-              <td colspan="9" style="text-align:center; padding: 28px;">
-                No se encontraron usuarios con los filtros seleccionados.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <UserViewModal
-      v-if="showViewModal"
-      :user="selectedUser"
-      @close="closeViewModal"
-    />
-
-    <UserFormModal
-      v-if="showFormModal"
-      :mode="modalMode"
-      :user="selectedUser"
-      :roles="roles"
-      :saving="saving"
-      @close="closeFormModal"
-      @save="handleSave"
-    />
-
-    <UserDeleteModal
-      v-if="showDeleteModal"
-      :user="selectedUser"
-      :saving="saving"
-      @close="closeDeleteModal"
-      @confirm="handleDelete"
-    />
-
-    <UserAlertModal
-      v-if="showAlertModal"
-      title="No permitido"
-      :message="alertMessage"
-      @close="closeAlertModal"
-    />
+    <ConfirmDialog
+      v-model="confirmar"
+      :titulo="objetivo ? `${objetivo.activo ? '¿Desactivar' : '¿Activar'} a ${nombre(objetivo)}?` : 'Confirmar'"
+      :texto-confirmar="objetivo?.activo ? 'Sí, desactivar' : 'Sí, activar'"
+      :peligro="Boolean(objetivo?.activo)"
+      :cargando="trabajando"
+      @confirmar="cambiarEstado"
+    >
+      <p class="us__confirm">{{ objetivo?.activo ? 'No podrá iniciar sesión y se cerrarán sus sesiones abiertas. Su historial se conserva.' : 'Podrá volver a iniciar sesión con su rol actual.' }}</p>
+      <p v-if="errorAccion" class="us__error-dialogo" role="alert">{{ errorAccion }}</p>
+    </ConfirmDialog>
   </div>
 </template>
 
 <script setup>
-import { hoyIso } from '@/utils/fechas';
+import { computed, onMounted, ref, watch } from 'vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
-import { ref, computed, onMounted, provide } from 'vue';
-import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
+import KpiCard from '@/components/ui/KpiCard.vue';
+import FilterBar from '@/components/ui/FilterBar.vue';
+import DataTable from '@/components/ui/DataTable.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import UsuarioFormDrawer from '@/components/usuarios/UsuarioFormDrawer.vue';
 import usuarioService from '@/services/modules/usuarioService';
-import UserFormModal from '../../../components/users/UserFormModal.vue';
-import UserDeleteModal from '../../../components/users/UserDeleteModal.vue';
-import UserViewModal from '../../../components/users/UserViewModal.vue';
-import UserAlertModal from '../../../components/users/UserAlertModal.vue';
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
-import '@/styles/users.css';
+import { obtenerMensajeError } from '@/services/errorService';
+import { useToast } from '@/composables/useToast';
 import { normalizeList } from '@/utils/datos';
+import { numero } from '@/utils/formato';
+import { obtenerRolNombre, usuarioGuardado } from '@/utils/permisos';
 
-const users = ref([]);
-const roles = ref([]);
+const POR_PAGINA = 15;
+const COLUMNAS = [
+  { clave: 'name', titulo: 'Usuario' },
+  { clave: 'rol', titulo: 'Rol', ancho: '170px' },
+  { clave: 'cargo', titulo: 'Cargo u oficina', ancho: '200px' },
+  { clave: 'rostro', titulo: 'Rostro', ancho: '140px' },
+  { clave: 'estado', titulo: 'Estado', ancho: '110px' },
+];
+const FILTROS = [
+  { valor: '', etiqueta: 'Todos' },
+  { valor: 'activos', etiqueta: 'Activos' },
+  { valor: 'inactivos', etiqueta: 'Inactivos' },
+  { valor: 'sin_rostro', etiqueta: 'Sin rostro' },
+];
 
-const loading = ref(true);
-provide(CATALOGOS_CARGANDO, loading);
-const saving = ref(false);
+const toast = useToast();
+const yo = usuarioGuardado();
+const soySuperadmin = obtenerRolNombre(yo) === 'Superadmin';
+
+const usuarios = ref([]);
+const total = ref(0);
+const pagina = ref(1);
+const cargando = ref(true);
 const error = ref('');
-
-const search = ref('');
+const busqueda = ref('');
+const filtro = ref('');
 const filtroRol = ref('');
-const filtroEstado = ref('');
+const roles = ref([]);
+const resaltar = ref(null);
+const exportando = ref('');
 
-const showFormModal = ref(false);
-const showDeleteModal = ref(false);
-const showViewModal = ref(false);
-const showAlertModal = ref(false);
+const resumen = ref({ activos: 0, inactivos: 0, sin_rostro: 0, por_rol: [] });
+const cargandoResumen = ref(true);
 
-const modalMode = ref('create');
-const selectedUser = ref(null);
-const alertMessage = ref('');
+const formulario = ref(false);
+const editando = ref(null);
 
-const currentUser = computed(() => {
-  try {
-    return JSON.parse(localStorage.getItem('user_data') || '{}');
-  } catch {
-    return {};
-  }
+const confirmar = ref(false);
+const objetivo = ref(null);
+const trabajando = ref(false);
+const errorAccion = ref('');
+
+const nombre = (u) => [u?.name, u?.paterno, u?.materno].filter(Boolean).join(' ') || u?.email || 'Usuario';
+const iniciales = (u) => ((u?.name?.[0] || '') + (u?.paterno?.[0] || '')).toUpperCase() || '?';
+const esYo = (u) => Number(u?.id) === Number(yo?.id);
+
+// Un administrador no puede editar ni (des)activar a un Superadmin (el backend también lo impide).
+const intocable = (u) => u?.rol?.nombre === 'Superadmin' && !soySuperadmin;
+
+function accionesDe(u) {
+  if (intocable(u)) return [];
+
+  const lista = [{ id: 'editar', etiqueta: 'Editar', icono: 'ti-pencil' }];
+
+  if (!esYo(u)) lista.push(u.activo ? { id: 'estado', etiqueta: 'Desactivar', icono: 'ti-user-off', peligro: true } : { id: 'estado', etiqueta: 'Activar', icono: 'ti-user-check' });
+
+  return lista;
+}
+
+const parametros = computed(() => {
+  const p = { page: pagina.value, per_page: POR_PAGINA };
+  const texto = busqueda.value.trim();
+
+  if (texto) p.buscar = texto.slice(0, 80);
+  if (filtro.value === 'activos') p.activo = 1;
+  if (filtro.value === 'inactivos') p.activo = 0;
+  if (filtro.value === 'sin_rostro') Object.assign(p, { rostro: 'sin', activo: 1 });
+  if (filtroRol.value) p.id_rol = filtroRol.value;
+
+  return p;
 });
 
-const rolActual = computed(() => {
-  return (
-    currentUser.value?.rol?.nombre ||
-    currentUser.value?.role?.nombre ||
-    currentUser.value?.rol ||
-    currentUser.value?.role ||
-    ''
-  );
-});
-
-const esSuperadminActual = computed(() => rolActual.value === 'Superadmin');
-
-const usuariosActivos = computed(() => {
-  return users.value.filter((u) => Boolean(u.activo)).length;
-});
-
-const usuariosConFoto = computed(() => {
-  return users.value.filter((u) => Boolean(u.face_photo)).length;
-});
-
-const filteredUsers = computed(() => {
-  const lista = Array.isArray(users.value) ? users.value : [];
-  const q = search.value.trim().toLowerCase();
-
-  return lista.filter((u) => {
-    const texto = [
-      u.name,
-      u.paterno,
-      u.materno,
-      u.ci,
-      u.email,
-      u.celular,
-      u.cargo,
-      u.area,
-      u.oficina_regional,
-      u.sexo,
-      u.rol?.nombre,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase();
-
-    const matchSearch = !q || texto.includes(q);
-    const matchRol = !filtroRol.value || Number(u.id_rol) === Number(filtroRol.value);
-
-    const matchEstado =
-      filtroEstado.value === ''
-        ? true
-        : Boolean(u.activo) === (filtroEstado.value === 'true');
-
-    return matchSearch && matchRol && matchEstado;
-  });
-});
-
-onMounted(() => {
-  fetchAll();
-});
-
-async function fetchAll() {
-  loading.value = true;
+async function cargar() {
+  cargando.value = true;
   error.value = '';
 
   try {
-    await Promise.all([
-      fetchUsers(),
-      fetchRoles(),
-    ]);
+    const { data } = await usuarioService.listar(parametros.value);
+
+    usuarios.value = normalizeList(data);
+    total.value = Number(data?.total ?? usuarios.value.length);
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudieron cargar los usuarios.');
+    usuarios.value = [];
+    total.value = 0;
   } finally {
-    loading.value = false;
+    cargando.value = false;
   }
 }
 
-async function fetchUsers() {
+async function cargarResumen() {
+  cargandoResumen.value = true;
+
   try {
-    const { data } = await usuarioService.listar({ todos: true });
+    const { data } = await usuarioService.resumen();
 
-    users.value = normalizeList(data);
-  } catch (err) {
-    if (
-      err.code === 'ERR_CANCELED' ||
-      err.name === 'CanceledError' ||
-      err.message === 'Request aborted'
-    ) {
-      return;
-    }
-
-    console.error(err);
-    error.value = err.response?.data?.message || 'No se pudieron cargar los usuarios.';
-    users.value = [];
+    resumen.value = data;
+  } catch {
+    // Indicadores informativos: la lista sigue disponible.
+  } finally {
+    cargandoResumen.value = false;
   }
 }
 
-async function fetchRoles() {
+function cambiarPagina(p) {
+  pagina.value = p;
+  cargar();
+}
+
+let espera = null;
+
+watch(busqueda, () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => {
+    pagina.value = 1;
+    cargar();
+  }, 350);
+});
+
+watch([filtro, filtroRol], () => {
+  pagina.value = 1;
+  cargar();
+});
+
+function abrirFormulario(u) {
+  if (u && intocable(u)) {
+    toast.info('Solo un Superadmin puede editar usuarios con rol Superadmin.');
+
+    return;
+  }
+
+  editando.value = u;
+  formulario.value = true;
+}
+
+function alAccion({ id, fila }) {
+  if (id === 'editar') abrirFormulario(fila);
+
+  if (id === 'estado') {
+    objetivo.value = fila;
+    errorAccion.value = '';
+    confirmar.value = true;
+  }
+}
+
+async function alGuardar({ usuario, modo }) {
+  toast.exito(modo === 'crear' ? 'Usuario creado.' : 'Cambios guardados.');
+  resaltar.value = usuario?.id ?? null;
+  await Promise.all([cargar(), cargarResumen()]);
+}
+
+async function cambiarEstado() {
+  if (!objetivo.value || trabajando.value) return;
+
+  trabajando.value = true;
+  errorAccion.value = '';
+
+  try {
+    if (objetivo.value.activo) await usuarioService.desactivar(objetivo.value.id);
+    else await usuarioService.activar(objetivo.value.id);
+
+    toast.exito(`${nombre(objetivo.value)} ${objetivo.value.activo ? 'quedó inactivo' : 'quedó activo'}.`);
+    confirmar.value = false;
+    await Promise.all([cargar(), cargarResumen()]);
+  } catch (e) {
+    errorAccion.value = obtenerMensajeError(e, 'No se pudo cambiar el estado del usuario.');
+  } finally {
+    trabajando.value = false;
+  }
+}
+
+async function exportar(tipo) {
+  exportando.value = tipo;
+
+  try {
+    const { data } = await usuarioService.listar({ ...parametros.value, todos: true, page: undefined, per_page: undefined });
+    const lista = normalizeList(data);
+    const filtros = [FILTROS.find((f) => f.valor === filtro.value)?.etiqueta, roles.value.find((r) => r.id === filtroRol.value)?.nombre, busqueda.value.trim() && `«${busqueda.value.trim()}»`].filter(Boolean).join(' · ');
+    const modulo = await import('@/utils/exportarUsuarios');
+
+    if (tipo === 'pdf') await modulo.exportarUsuariosPdf(lista, yo, filtros);
+    else await modulo.exportarUsuariosExcel(lista, yo, filtros);
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo exportar la lista.'));
+  } finally {
+    exportando.value = '';
+  }
+}
+
+onMounted(async () => {
   try {
     const { data } = await usuarioService.roles();
-    const lista = normalizeList(data);
 
-    roles.value = esSuperadminActual.value
-      ? lista
-      : lista.filter((rol) => rol.nombre !== 'Superadmin');
-  } catch (err) {
-    if (
-      err.code === 'ERR_CANCELED' ||
-      err.name === 'CanceledError' ||
-      err.message === 'Request aborted'
-    ) {
-      return;
-    }
-
-    console.error(err);
-    error.value = err.response?.data?.message || 'No se pudieron cargar los roles.';
+    roles.value = normalizeList(data);
+  } catch {
     roles.value = [];
   }
-}
 
-function usuarioEsSuperadmin(user) {
-  const rol =
-    user?.rol?.nombre ||
-    user?.role?.nombre ||
-    user?.rol ||
-    user?.role ||
-    '';
-
-  return rol === 'Superadmin';
-}
-
-function puedeModificarUsuario(user) {
-  if (esSuperadminActual.value) {
-    return true;
-  }
-
-  return !usuarioEsSuperadmin(user);
-}
-
-function openCreate() {
-  selectedUser.value = null;
-  modalMode.value = 'create';
-  showFormModal.value = true;
-}
-
-function openEdit(user) {
-  if (!puedeModificarUsuario(user)) {
-    openAlertModal('Solo un Superadmin puede editar usuarios con rol Superadmin.');
-    return;
-  }
-
-  selectedUser.value = user;
-  modalMode.value = 'edit';
-  showFormModal.value = true;
-}
-
-function closeFormModal() {
-  showFormModal.value = false;
-  selectedUser.value = null;
-}
-
-function openDelete(user) {
-  if (!puedeModificarUsuario(user)) {
-    openAlertModal('Solo un Superadmin puede desactivar usuarios con rol Superadmin.');
-    return;
-  }
-
-  selectedUser.value = user;
-  showDeleteModal.value = true;
-}
-
-function closeDeleteModal() {
-  showDeleteModal.value = false;
-  selectedUser.value = null;
-}
-
-function openView(user) {
-  selectedUser.value = user;
-  showViewModal.value = true;
-}
-
-function closeViewModal() {
-  showViewModal.value = false;
-  selectedUser.value = null;
-}
-
-function openAlertModal(message) {
-  alertMessage.value = message;
-  showAlertModal.value = true;
-}
-
-function closeAlertModal() {
-  showAlertModal.value = false;
-  alertMessage.value = '';
-}
-
-async function handleSave(payload) {
-  saving.value = true;
-  error.value = '';
-
-  try {
-    if (modalMode.value === 'create') {
-      await usuarioService.crear(payload);
-    } else {
-      await usuarioService.actualizar(selectedUser.value.id, payload);
-    }
-
-    await fetchUsers();
-    closeFormModal();
-  } catch (err) {
-    console.error(err);
-
-    const mensaje =
-      err.response?.data?.message ||
-      err.response?.data?.error ||
-      'Error al guardar el usuario.';
-
-    error.value = mensaje;
-    openAlertModal(mensaje);
-  } finally {
-    saving.value = false;
-  }
-}
-
-async function handleDelete() {
-  if (!selectedUser.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-  error.value = '';
-
-  try {
-    await usuarioService.desactivar(selectedUser.value.id);
-    await fetchUsers();
-    closeDeleteModal();
-  } catch (err) {
-    console.error(err);
-
-    const mensaje =
-      err.response?.data?.message ||
-      err.response?.data?.error ||
-      'Error al desactivar el usuario.';
-
-    error.value = mensaje;
-    openAlertModal(mensaje);
-    closeDeleteModal();
-  } finally {
-    saving.value = false;
-  }
-}
-
-async function handleActivate(user) {
-  if (!user?.id) {
-    return;
-  }
-
-  if (!puedeModificarUsuario(user)) {
-    openAlertModal('Solo un Superadmin puede activar usuarios con rol Superadmin.');
-    return;
-  }
-
-  saving.value = true;
-  error.value = '';
-
-  try {
-    await usuarioService.activar(user.id);
-    await fetchUsers();
-  } catch (err) {
-    console.error(err);
-
-    const mensaje =
-      err.response?.data?.message ||
-      err.response?.data?.error ||
-      'Error al activar el usuario.';
-
-    error.value = mensaje;
-    openAlertModal(mensaje);
-  } finally {
-    saving.value = false;
-  }
-}
-
-function badgeRol(nombre) {
-  return {
-    Superadmin: 'bg',
-    Administrador: 'bg',
-    Agrónomo: 'bb',
-    Técnico: 'ba',
-    'Encargado de almacén': 'bb',
-    Comercial: 'ba',
-    Agricultor: 'bgr',
-  }[nombre] || 'bgr';
-}
-
-function nombreCompleto(user) {
-  return [
-    user?.name,
-    user?.paterno,
-    user?.materno,
-  ]
-    .filter(Boolean)
-    .join(' ') || 'Usuario';
-}
-
-function inicial(user) {
-  return nombreCompleto(user).charAt(0).toUpperCase();
-}
-
-function formatCi(user) {
-  if (!user?.ci) {
-    return '—';
-  }
-
-  return `${user.ci}${user.ci_extension ? ' ' + user.ci_extension : ''}`;
-}
-
-function usersForReport() {
-  return filteredUsers.value.map((u) => ({
-    ID: u.id,
-    Usuario: nombreCompleto(u),
-    CI: formatCi(u),
-    Correo: u.email || '—',
-    Celular: u.celular || '—',
-    Cargo: u.cargo || '—',
-    Área: u.area || '—',
-    Rol: u.rol?.nombre || '—',
-    Estado: u.activo ? 'Activo' : 'Inactivo',
-  }));
-}
-
-function getReportMetadata() {
-  const user = currentUser.value || {};
-  const nombre = [
-    user.name,
-    user.paterno,
-    user.materno,
-  ].filter(Boolean).join(' ') || 'Usuario no identificado';
-
-  return {
-    titulo: 'Reporte de Usuarios',
-    sistema: 'Sistema PROINPA - Gestión Agrícola Inteligente',
-    generadoPor: nombre,
-    correo: user.email || '—',
-    rol: user.rol?.nombre || '—',
-    fecha: new Date().toLocaleString('es-BO'),
-    total: filteredUsers.value.length,
-    filtroRol: filtroRol.value
-      ? roles.value.find((r) => Number(r.id) === Number(filtroRol.value))?.nombre || '—'
-      : 'Todos los roles',
-    filtroEstado: filtroEstado.value === ''
-      ? 'Todos'
-      : filtroEstado.value === 'true'
-        ? 'Activos'
-        : 'Inactivos',
-    busqueda: search.value || 'Sin búsqueda',
-  };
-}
-
-function exportUsersPdf() {
-  const doc = new jsPDF('landscape');
-  const meta = getReportMetadata();
-
-  doc.setFillColor(22, 101, 52);
-  doc.rect(0, 0, 297, 26, 'F');
-
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(16);
-  doc.setFont('helvetica', 'bold');
-  doc.text(meta.sistema, 14, 10);
-
-  doc.setFontSize(12);
-  doc.setFont('helvetica', 'normal');
-  doc.text(meta.titulo, 14, 18);
-
-  doc.setTextColor(15, 23, 42);
-  doc.setFontSize(10);
-
-  doc.text(`Generado por: ${meta.generadoPor}`, 14, 36);
-  doc.text(`Rol: ${meta.rol}`, 14, 42);
-  doc.text(`Correo: ${meta.correo}`, 14, 48);
-
-  doc.text(`Fecha y hora: ${meta.fecha}`, 160, 36);
-  doc.text(`Total de registros: ${meta.total}`, 160, 42);
-  doc.text(`Estado: ${meta.filtroEstado}`, 160, 48);
-
-  doc.text(`Rol filtrado: ${meta.filtroRol}`, 14, 56);
-  doc.text(`Búsqueda: ${meta.busqueda}`, 160, 56);
-
-  autoTable(doc, {
-    startY: 64,
-    head: [[
-      'ID',
-      'Usuario',
-      'CI',
-      'Correo',
-      'Celular',
-      'Cargo',
-      'Área',
-      'Rol',
-      'Estado',
-    ]],
-    body: usersForReport().map((u) => [
-      u.ID,
-      u.Usuario,
-      u.CI,
-      u.Correo,
-      u.Celular,
-      u.Cargo,
-      u.Área,
-      u.Rol,
-      u.Estado,
-    ]),
-    theme: 'grid',
-    styles: {
-      fontSize: 8,
-      cellPadding: 2.5,
-      textColor: [30, 41, 59],
-      lineColor: [203, 213, 225],
-      lineWidth: 0.2,
-    },
-    headStyles: {
-      fillColor: [22, 101, 52],
-      textColor: [255, 255, 255],
-      fontStyle: 'bold',
-    },
-    alternateRowStyles: {
-      fillColor: [248, 250, 252],
-    },
-    didDrawPage: function () {
-      const pageCount = doc.internal.getNumberOfPages();
-      const pageSize = doc.internal.pageSize;
-      const pageWidth = pageSize.width || pageSize.getWidth();
-      const pageHeight = pageSize.height || pageSize.getHeight();
-
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text(
-        'Documento generado automáticamente por el Sistema PROINPA',
-        14,
-        pageHeight - 10
-      );
-      doc.text(
-        `Página ${doc.internal.getCurrentPageInfo().pageNumber} de ${pageCount}`,
-        pageWidth - 40,
-        pageHeight - 10
-      );
-    },
-  });
-
-  doc.save(`reporte_usuarios_${hoyIso()}.pdf`);
-}
-
-function exportUsersExcel() {
-  const rows = usersForReport();
-  const meta = getReportMetadata();
-
-  const metadataRows = [
-    ['Sistema', meta.sistema],
-    ['Reporte', meta.titulo],
-    ['Generado por', meta.generadoPor],
-    ['Rol', meta.rol],
-    ['Correo', meta.correo],
-    ['Fecha y hora', meta.fecha],
-    ['Total de registros', meta.total],
-    ['Filtro rol', meta.filtroRol],
-    ['Filtro estado', meta.filtroEstado],
-    ['Búsqueda', meta.busqueda],
-    [],
-  ];
-
-  const worksheet = XLSX.utils.aoa_to_sheet(metadataRows);
-  XLSX.utils.sheet_add_json(worksheet, rows, {
-    origin: `A${metadataRows.length + 1}`,
-  });
-
-  worksheet['!cols'] = [
-    { wch: 8 },
-    { wch: 32 },
-    { wch: 16 },
-    { wch: 32 },
-    { wch: 16 },
-    { wch: 22 },
-    { wch: 22 },
-    { wch: 22 },
-    { wch: 14 },
-  ];
-
-  const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Usuarios');
-
-  const buffer = XLSX.write(workbook, {
-    bookType: 'xlsx',
-    type: 'array',
-  });
-
-  const blob = new Blob([buffer], {
-    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-  });
-
-  saveAs(blob, `reporte_usuarios_${hoyIso()}.xlsx`);
-}
+  await Promise.all([cargar(), cargarResumen()]);
+});
 </script>
+
+<style scoped>
+.us { display: grid; gap: 16px; }
+.us__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.us__roles { background: #fff; border-radius: 20px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); display: grid; gap: 8px; align-content: start; min-width: 0; }
+.us__roles-tit { font-size: 13px; color: #4a6070; font-weight: 600; }
+.us__roles ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; }
+.us__roles li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #111827; min-width: 0; }
+.us__roles li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.us__persona { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.us__avatar { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #a8e6c6; color: #0d3d2b; font-weight: 800; font-size: 13px; }
+.us__texto { display: grid; min-width: 0; }
+.us__texto strong { overflow-wrap: anywhere; }
+.us__yo { color: #4a6070; font-weight: 500; }
+.us__sec { display: block; font-size: 12px; color: #4a6070; overflow-wrap: anywhere; }
+.us__ok { color: #1a5c3e; font-weight: 600; }
+.us__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; }
+.us__confirm { margin: 0; }
+.us__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
+@media (max-width: 1000px) { .us__kpis { grid-template-columns: 1fr; } }
+</style>

@@ -13,7 +13,10 @@ class UserService
 {
     public function index(Request $request): LengthAwarePaginator|Collection
     {
+        // tiene_rostro sin exponer el descriptor (que sigue oculto en el modelo).
         $query = User::with('rol:id,nombre,permisos,activo')
+            ->select('users.*')
+            ->selectRaw('(face_descriptor is not null) as tiene_rostro')
             ->when($request->buscar, function ($query, $buscar) {
                 $query->where(function ($q) use ($buscar) {
                     $q->where('name', 'ILIKE', "%{$buscar}%")
@@ -35,6 +38,7 @@ class UserService
                     $q->where('nombre', $rol);
                 });
             })
+            ->when($request->rostro === 'sin', fn ($q) => $q->whereNull('face_descriptor'))
             ->when($request->filled('activo'), function ($query) use ($request) {
                 $activo = filter_var(
                     $request->activo,

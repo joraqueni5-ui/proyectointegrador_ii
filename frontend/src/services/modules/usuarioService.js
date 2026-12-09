@@ -5,6 +5,18 @@ const usuarioService = {
     return api.get('/profile');
   },
 
+  resumen() {
+    return api.get('/users/resumen');
+  },
+
+  cambiarContrasena(data) {
+    return api.put('/profile/contrasena', data);
+  },
+
+  registrarRostro(data) {
+    return api.put('/profile/rostro', data);
+  },
+
   listar(params = {}) {
     return api.get('/users', { params });
   },
