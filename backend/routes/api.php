@@ -182,6 +182,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
 
     Route::get('alertas/no-leidas', [AlertaController::class, 'noLeidas']);
     Route::get('alertas/estadisticas', [AlertaController::class, 'estadisticas']);
+    Route::get('alertas/tablero', [AlertaController::class, 'tablero']);
     Route::patch('alertas/{alerta}/leer', [AlertaController::class, 'marcarLeida']);
     Route::patch('alertas/{alerta}/atender', [AlertaController::class, 'atender']);
     Route::patch('alertas/{alerta}/planificar', [AlertaController::class, 'planificar']);

@@ -1,202 +1,176 @@
 <template>
-  <div class="alertas-page fade-in">
-    <!-- =====================================================
-         BARRA SUPERIOR
-    ====================================================== -->
-
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size: 14px"></i>
-
-        <span>›</span>
-
-        <span> Módulo Diagnóstico </span>
-
-        <span>›</span>
-
-        <span class="cur"> Alertas </span>
-      </div>
-
-      <div class="cbar-right">
-        <span v-if="noLeidas > 0" class="b br alertas-no-leidas-badge">
-          <i class="ti ti-bell-ringing"></i>
-
-          {{ noLeidas }} sin leer
-        </span>
-
-        <button type="button" class="btn btn-s" :disabled="loading" @click="cargarTodo">
-          <i class="ti ti-refresh"></i>
-
-          {{ loading ? 'Actualizando...' : 'Actualizar' }}
+  <div class="pagina alv">
+    <PageHeader titulo="Alertas" :migas="[{ texto: 'Diagnóstico' }, { texto: 'Alertas' }]" :resumen="resumen">
+      <div class="alv__vistas" role="tablist" aria-label="Vista de alertas">
+        <button
+          v-for="v in VISTAS"
+          :key="v.id"
+          type="button"
+          role="tab"
+          :aria-selected="vista === v.id"
+          :class="{ 'is-activa': vista === v.id }"
+          @click="cambiarVista(v.id)"
+        >
+          <i :class="['ti', v.icono]" aria-hidden="true"></i>{{ v.texto }}
         </button>
       </div>
-    </div>
+    </PageHeader>
 
-    <!-- =====================================================
-         CABECERA
-    ====================================================== -->
+    <p v-if="error" class="alv__error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>{{ error }}
+      <BaseButton variante="fantasma" icono="ti-refresh" @click="cargar">Reintentar</BaseButton>
+    </p>
 
-    <div class="pg-header alertas-header">
-      <div>
-        <div class="pg-title">Alertas diagnósticas</div>
+    <!-- ============ TABLERO ============ -->
+    <section v-if="vista === 'tablero'" class="alv__tablero" aria-label="Tablero de alertas">
+      <div v-for="c in columnas" :key="c.clave" class="alv__col">
+        <header class="alv__col-cab" :style="{ '--c': c.color }">
+          <h2>{{ c.titulo }}</h2>
+          <span class="alv__conteo">{{ cargandoTablero ? '…' : c.alertas.length }}</span>
+        </header>
 
-        <div class="pg-sub">Notificaciones generadas por diagnósticos de riesgo fitosanitario.</div>
+        <div class="alv__col-cuerpo">
+          <template v-if="cargandoTablero">
+            <div v-for="n in 2" :key="n" class="alv__esqueleto"></div>
+          </template>
+          <p v-else-if="!c.alertas.length" class="alv__vacio">{{ VACIOS[c.clave] }}</p>
+          <AlertaTarjeta
+            v-for="a in c.alertas"
+            v-else
+            :key="a.id"
+            :alerta="a"
+            :hoy="hoy"
+            :puede-gestionar="puedeGestionar"
+            @ver="verDetalle"
+            @accion="abrirModal"
+          />
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- =====================================================
-         ERROR GENERAL
-    ====================================================== -->
+    <!-- ============ LISTA ============ -->
+    <section v-else-if="vista === 'lista'" class="alv__lista">
+      <FilterBar
+        v-model:activo="filtroEstado"
+        v-model:busqueda="busqueda"
+        placeholder="Buscar por enfermedad, parcela o productor…"
+        :filtros="filtrosEstado"
+        :filtros-extra="(filtroNivel ? 1 : 0) + (soloAsignadas ? 1 : 0)"
+      >
+        <template #mas>
+          <BaseSelect
+            v-model="filtroNivel"
+            etiqueta="Nivel de riesgo"
+            variante="filtro"
+            :opciones="OPCIONES_NIVEL"
+            valor-vacio=""
+            vacio="Todos los niveles"
+          />
+          <label class="alv__check"><input v-model="soloAsignadas" type="checkbox" /> Solo las asignadas a mí</label>
+        </template>
+      </FilterBar>
 
-    <div v-if="pageError" class="alertas-error">
-      {{ pageError }}
-    </div>
+      <DataTable
+        :columnas="COLUMNAS_LISTA"
+        :filas="lista"
+        :cargando="cargandoLista"
+        :pagina="pagina"
+        :por-pagina="15"
+        :total="totalLista"
+        vacio-titulo="No hay alertas con estos filtros"
+        vacio-texto="Cambia el estado o el nivel de riesgo para ver más alertas."
+        vacio-icono="ti-bell-off"
+        :acciones="accionesFila"
+        @ver="verDetalle"
+        @accion="({ id, fila }) => abrirModal({ accion: id, alerta: fila })"
+        @cambiar-pagina="cargarLista"
+      >
+        <template #celda-enfermedad="{ fila }">
+          <strong class="alv__nombre">{{ nombreEnfermedad(fila) }}</strong>
+          <span class="alv__sec">{{ lugarDe(fila) }}</span>
+        </template>
+        <template #celda-prioridad="{ fila }"><PriorityBadge :puntaje="fila.puntaje_prioridad" /></template>
+        <template #celda-estado="{ fila }">
+          <StatusBadge :estado="ETIQUETA_SEGUIMIENTO[fila.estado_seguimiento]" :texto="ETIQUETA_SEGUIMIENTO[fila.estado_seguimiento] || fila.estado_seguimiento" />
+          <span v-if="!fila.leida" class="alv__nueva">Sin leer</span>
+        </template>
+        <template #celda-emision="{ fila }">{{ fecha(fila.fecha_emision) }}</template>
+        <template #celda-revision="{ fila }">
+          <span :class="{ 'alv__vence': avisoSeguimiento(fila, hoy) }">{{ fila.proxima_revision ? fecha(fechaLocal(fila.proxima_revision)) : '—' }}</span>
+        </template>
+      </DataTable>
+    </section>
 
-    <!-- =====================================================
-         KPIS GLOBALES
-    ====================================================== -->
+    <!-- ============ MAPA ============ -->
+    <section v-else class="alv__mapa" aria-label="Mapa de alertas abiertas">
+      <AlertasMapa :alertas="tablero" @ver="verDetalle" />
+    </section>
 
-    <AlertasKpis
-      v-if="!loading"
-      :total-alertas="estadisticas.total"
-      :criticas="estadisticas.criticas"
-      :altas="estadisticas.por_prioridad?.Alto ?? 0"
-      :no-leidas="estadisticas.no_leidas"
-      :atendidas="estadisticas.resueltas"
-    />
-
-    <!-- =====================================================
-         CONTENIDO
-    ====================================================== -->
-
-    <div class="alertas-layout">
-      <!-- ===================================================
-           COLUMNA IZQUIERDA
-      ==================================================== -->
-
-      <div class="alertas-left">
-        <AlertasFiltros
-          v-model:nivel="filtros.nivel"
-          v-model:estado="filtros.estado"
-          v-model:estadoSeguimiento="filtros.estadoSeguimiento"
-          v-model:soloMias="filtros.soloMias"
-          :loading="loading"
-          @buscar="buscarAlertas"
-          @limpiar="limpiarFiltros"
-          @actualizar="cargarTodo"
-        />
-
-        <AlertasLista :alertas="alertas" :loading="loading" @select="seleccionarAlerta" />
-
-        <AlertasPaginacion :pagination="pagination" @change-page="cambiarPagina" />
-      </div>
-
-      <!-- ===================================================
-           COLUMNA DERECHA
-      ==================================================== -->
-
-      <div class="alertas-right">
+    <!-- ============ DETALLE ============ -->
+    <DetailDrawer
+      v-model="detalleAbierto"
+      :titulo="detalle ? nombreEnfermedad(detalle) : 'Alerta'"
+      :subtitulo="detalle ? lugarDe(detalle) : ''"
+      :ancho="620"
+    >
+      <template #estado>
+        <PriorityBadge v-if="detalle" :puntaje="detalle.puntaje_prioridad" />
+      </template>
+      <div class="alv__detalle">
         <AlertaDetallePanel
-          :alerta="alertaSeleccionada"
-          :saving="saving"
+          :alerta="detalle"
+          :saving="guardando"
           :puede-gestionar="puedeGestionar"
-          @close="limpiarSeleccion"
+          @close="detalleAbierto = false"
           @marcar-leida="marcarLeida"
-          @atender="abrirAtender"
-          @planificar="abrirPlanificar"
-          @iniciar-tratamiento="abrirTratamiento"
-          @registrar-seguimiento="abrirSeguimiento"
-          @resolver="abrirResolver"
-        />
-
-        <AlertasResumen
-          :activas="conteo.activas"
-          :vencidas="conteo.vencidas"
-          :ignoradas="conteo.ignoradas"
-          :atendidas="conteo.atendidas"
+          @atender="(a) => abrirModal({ accion: 'atender', alerta: a })"
+          @planificar="(a) => abrirModal({ accion: 'planificar', alerta: a })"
+          @iniciar-tratamiento="(a) => abrirModal({ accion: 'tratamiento', alerta: a })"
+          @registrar-seguimiento="(a) => abrirModal({ accion: 'seguimiento', alerta: a })"
+          @resolver="(a) => abrirModal({ accion: 'resolver', alerta: a })"
         />
       </div>
-    </div>
+    </DetailDrawer>
 
-    <!-- =====================================================
-         MODAL INICIAR REVISIÓN
-    ====================================================== -->
-
-    <AlertaAtenderModal
-      v-if="showAtenderModal"
-      :alerta="alertaAAtender"
-      :saving="saving"
-      :error="atenderError"
-      @close="cerrarAtender"
-      @save="handleAtender"
-    />
-
-    <!-- =====================================================
-         MODAL PLANIFICAR
-    ====================================================== -->
-
-    <AlertaPlanificarModal
-      v-if="showPlanificarModal"
-      :alerta="alertaAPlanificar"
-      :saving="saving"
-      :error="planificarError"
-      @close="cerrarPlanificar"
-      @save="handlePlanificar"
-    />
-
-    <!-- =====================================================
-         MODAL TRATAMIENTO
-    ====================================================== -->
-
-    <AlertaTratamientoModal
-      v-if="showTratamientoModal"
-      :alerta="alertaATratamiento"
-      :saving="saving"
-      :error="tratamientoError"
-      @close="cerrarTratamiento"
-      @save="handleIniciarTratamiento"
-    />
-
-    <!-- =====================================================
-         MODAL SEGUIMIENTO
-    ====================================================== -->
-
-    <AlertaSeguimientoModal
-      v-if="showSeguimientoModal"
-      :alerta="alertaASeguimiento"
-      :saving="saving"
-      :error="seguimientoError"
-      @close="cerrarSeguimiento"
-      @save="handleSeguimiento"
-    />
-
-    <!-- =====================================================
-         MODAL RESOLVER
-    ====================================================== -->
-
-    <AlertaResolverModal
-      v-if="showResolverModal"
-      :alerta="alertaAResolver"
-      :saving="saving"
-      :error="resolverError"
-      @close="cerrarResolver"
-      @save="handleResolver"
-    />
+    <!-- ============ MODALES (los mismos de siempre, con sus validaciones) ============ -->
+    <AlertaAtenderModal v-if="modal?.accion === 'atender'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
+    <AlertaPlanificarModal v-if="modal?.accion === 'planificar'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
+    <AlertaTratamientoModal v-if="modal?.accion === 'tratamiento'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
+    <AlertaSeguimientoModal v-if="modal?.accion === 'seguimiento'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
+    <AlertaResolverModal v-if="modal?.accion === 'resolver'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
   </div>
 </template>
 
 <script setup>
-import { ahoraIsoLaPaz } from '@/utils/fechas';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import alertaService from '@/services/modules/alertaService';
 import { obtenerMensajeError } from '@/services/errorService';
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
-import AlertasKpis from '@/components/alertas/AlertasKpis.vue';
-import AlertasFiltros from '@/components/alertas/AlertasFiltros.vue';
-import AlertasLista from '@/components/alertas/AlertasLista.vue';
+import { useToast } from '@/composables/useToast';
+import { fecha } from '@/utils/formato';
+import { hoyIso } from '@/utils/fechas';
+import {
+  COLUMNAS,
+  ETIQUETA_SEGUIMIENTO,
+  avisoSeguimiento,
+  columnaDe,
+  fechaLocal,
+  lugarDe,
+  nombreEnfermedad,
+  siguientePaso,
+} from '@/utils/alertaTablero';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
+import BaseSelect from '@/components/ui/BaseSelect.vue';
+import FilterBar from '@/components/ui/FilterBar.vue';
+import DataTable from '@/components/ui/DataTable.vue';
+import DetailDrawer from '@/components/ui/DetailDrawer.vue';
+import PriorityBadge from '@/components/ui/PriorityBadge.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
+import AlertaTarjeta from '@/components/alertas/AlertaTarjeta.vue';
+import AlertasMapa from '@/components/alertas/AlertasMapa.vue';
 import AlertaDetallePanel from '@/components/alertas/AlertaDetallePanel.vue';
-import AlertasResumen from '@/components/alertas/AlertasResumen.vue';
-import AlertasPaginacion from '@/components/alertas/AlertasPaginacion.vue';
 import AlertaAtenderModal from '@/components/alertas/AlertaAtenderModal.vue';
 import AlertaPlanificarModal from '@/components/alertas/AlertaPlanificarModal.vue';
 import AlertaTratamientoModal from '@/components/alertas/AlertaTratamientoModal.vue';
@@ -204,671 +178,276 @@ import AlertaSeguimientoModal from '@/components/alertas/AlertaSeguimientoModal.
 import AlertaResolverModal from '@/components/alertas/AlertaResolverModal.vue';
 import '@/styles/alertas.css';
 
-/* ============================================================
-   ALERTAS
-============================================================ */
+const VISTAS = [
+  { id: 'tablero', texto: 'Tablero', icono: 'ti-layout-kanban' },
+  { id: 'lista', texto: 'Lista', icono: 'ti-list' },
+  { id: 'mapa', texto: 'Mapa', icono: 'ti-map-2' },
+];
 
-const alertas = ref([]);
+const VACIOS = {
+  pendientes: 'No hay alertas pendientes.',
+  planificadas: 'Ninguna alerta está planificada.',
+  tratamiento: 'No hay tratamientos en curso.',
+  resueltas: 'No se resolvieron alertas en los últimos 30 días.',
+};
 
-const alertaSeleccionada = ref(null);
+const COLUMNAS_LISTA = [
+  { clave: 'enfermedad', titulo: 'Alerta' },
+  { clave: 'prioridad', titulo: 'Prioridad', ancho: '130px' },
+  { clave: 'estado', titulo: 'Estado', ancho: '170px' },
+  { clave: 'emision', titulo: 'Emitida', ancho: '120px' },
+  { clave: 'revision', titulo: 'Próxima revisión', ancho: '150px' },
+];
 
-/* ============================================================
-   ESTADÍSTICAS GLOBALES
-============================================================ */
+const OPCIONES_NIVEL = ['Critico', 'Alto', 'Medio', 'Bajo'].map((n) => ({ valor: n, etiqueta: n === 'Critico' ? 'Crítico' : n }));
 
-const estadisticas = ref({
-  total: 0,
-  resueltas: 0,
-  descartadas: 0,
-  pendientes: 0,
-  criticas: 0,
-  vencidas_seguimiento: 0,
-  sin_responsable: 0,
-  en_tratamiento: 0,
-  en_seguimiento: 0,
-  no_leidas: 0,
-  tasa_resolucion: 0,
-  por_prioridad: {
-    Critico: 0,
-    Alto: 0,
-    Medio: 0,
-    Bajo: 0,
-  },
-  por_seguimiento: {},
-});
+const ESTADOS_FILTRO = ['Nueva', 'En_revision', 'Planificada', 'En_tratamiento', 'En_seguimiento', 'Escalada', 'Reincidente', 'Resuelta', 'Descartada'];
 
-/* ============================================================
-   MODAL REVISIÓN
-============================================================ */
+const PASOS_SERVICIO = {
+  atender: { llamar: (id, datos) => alertaService.iniciarRevision(id, datos), exito: 'La alerta pasó a revisión.', error: 'No se pudo iniciar la revisión.' },
+  planificar: { llamar: (id, datos) => alertaService.planificar(id, datos), exito: 'Plan de manejo registrado.', error: 'No se pudo registrar el plan de manejo.' },
+  tratamiento: { llamar: (id, datos) => alertaService.iniciarTratamiento(id, datos), exito: 'Tratamiento iniciado.', error: 'No se pudo iniciar el tratamiento.' },
+  seguimiento: { llamar: (id, datos) => alertaService.registrarSeguimiento(id, datos), exito: 'Seguimiento registrado.', error: 'No se pudo registrar el seguimiento.' },
+  resolver: { llamar: (id, datos) => alertaService.resolver(id, datos), exito: 'Alerta resuelta.', error: 'No se pudo resolver la alerta.' },
+};
 
-const alertaAAtender = ref(null);
-
-const showAtenderModal = ref(false);
-
-const atenderError = ref('');
-
-/* ============================================================
-   MODAL PLANIFICACIÓN
-============================================================ */
-
-const alertaAPlanificar = ref(null);
-
-const showPlanificarModal = ref(false);
-
-const planificarError = ref('');
-
-/* ============================================================
-   MODAL TRATAMIENTO
-============================================================ */
-
-const alertaATratamiento = ref(null);
-
-const showTratamientoModal = ref(false);
-
-const tratamientoError = ref('');
-
-/* ============================================================
-   MODAL SEGUIMIENTO
-============================================================ */
-
-const alertaASeguimiento = ref(null);
-
-const showSeguimientoModal = ref(false);
-
-const seguimientoError = ref('');
-
-/* ============================================================
-   MODAL RESOLVER
-============================================================ */
-
-const alertaAResolver = ref(null);
-
-const showResolverModal = ref(false);
-
-const resolverError = ref('');
-
-/* ============================================================
-   ESTADO GENERAL
-============================================================ */
-
-const loading = ref(true);
-
-const saving = ref(false);
-
-const pageError = ref('');
-
-const noLeidas = ref(0);
-
-/* ============================================================
-   PAGINACIÓN
-============================================================ */
-
-const pagination = ref({
-  current_page: 1,
-  last_page: 1,
-  total: 0,
-});
-
-/* ============================================================
-   FILTROS
-============================================================ */
-
-const filtros = ref({
-  nivel: '',
-  estado: '',
-  estadoSeguimiento: '',
-  soloMias: false,
-});
-
-/* ============================================================
-   CONTEOS DE LA PÁGINA ACTUAL
-============================================================ */
-
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
 const puedeGestionar = tienePermiso(usuarioGuardado(), 'gestionar_alertas');
 
-const conteo = computed(() => ({
-  Critico: alertas.value.filter((alerta) => ['Critico', 'Crítico'].includes(alerta.nivel_riesgo))
-    .length,
-  Alto: alertas.value.filter((alerta) => alerta.nivel_riesgo === 'Alto').length,
-  Medio: alertas.value.filter((alerta) => alerta.nivel_riesgo === 'Medio').length,
-  Bajo: alertas.value.filter((alerta) => alerta.nivel_riesgo === 'Bajo').length,
-  activas: alertas.value.filter((alerta) => alerta.estado === 'Activa').length,
-  atendidas: alertas.value.filter((alerta) => alerta.estado === 'Atendida').length,
-  vencidas: alertas.value.filter((alerta) => alerta.estado === 'Vencida').length,
-  ignoradas: alertas.value.filter((alerta) => alerta.estado === 'Ignorada').length,
-}));
+const vista = ref(VISTAS.some((v) => v.id === route.query.vista) ? route.query.vista : 'tablero');
+const error = ref('');
+const hoy = ref(hoyIso());
 
-/* ============================================================
-   INICIO
-============================================================ */
+// Tablero y mapa
+const tablero = ref([]);
+const cargandoTablero = ref(true);
 
-onMounted(cargarTodo);
+// Lista
+const lista = ref([]);
+const cargandoLista = ref(false);
+const pagina = ref(1);
+const totalLista = ref(0);
+const filtroEstado = ref('');
+const filtroNivel = ref('');
+const soloAsignadas = ref(false);
+const busqueda = ref('');
+let temporizador = null;
+const conteos = ref({});
+const noLeidas = ref(0);
 
-/* ============================================================
-   CARGAR TODO
-============================================================ */
+// Detalle y modales
+const detalle = ref(null);
+const detalleAbierto = ref(false);
+const modal = ref(null);
+const errorModal = ref('');
+const guardando = ref(false);
 
-async function cargarTodo() {
-  pageError.value = '';
+const columnas = computed(() =>
+  COLUMNAS.map((c) => ({ ...c, alertas: tablero.value.filter((a) => columnaDe(a) === c.clave) })),
+);
 
-  await Promise.all([
-    fetchAlertas(pagination.value.current_page || 1),
+const resumen = computed(() => {
+  if (cargandoTablero.value) return 'Cargando alertas…';
 
-    fetchNoLeidas(),
+  const abiertas = tablero.value.filter((a) => columnaDe(a) !== 'resueltas').length;
+  const partes = [`${abiertas} ${abiertas === 1 ? 'alerta abierta' : 'alertas abiertas'}`];
 
-    fetchEstadisticas(),
-  ]);
+  if (noLeidas.value) partes.push(`${noLeidas.value} sin leer`);
+
+  return partes.join(' · ');
+});
+
+const filtrosEstado = computed(() => [
+  { valor: '', etiqueta: 'Todas', conteo: Object.values(conteos.value).reduce((s, n) => s + n, 0) || undefined },
+  ...ESTADOS_FILTRO.filter((e) => conteos.value[e]).map((e) => ({ valor: e, etiqueta: ETIQUETA_SEGUIMIENTO[e], conteo: conteos.value[e] })),
+]);
+
+function accionesFila(fila) {
+  const paso = siguientePaso(fila);
+
+  return puedeGestionar && paso ? [{ id: paso.accion, etiqueta: paso.texto, icono: paso.icono }] : [];
 }
 
-/* ============================================================
-   ESTADÍSTICAS GLOBALES
-============================================================ */
+function cambiarVista(id) {
+  vista.value = id;
+  router.replace({ query: { ...route.query, vista: id === 'tablero' ? undefined : id } });
+}
 
-async function fetchEstadisticas() {
+async function cargarTablero() {
+  cargandoTablero.value = true;
+
   try {
-    const { data } = await alertaService.estadisticas();
+    const { data } = await alertaService.tablero();
 
-    estadisticas.value = {
-      total: Number(data?.total ?? 0),
-      resueltas: Number(data?.resueltas ?? 0),
-      descartadas: Number(data?.descartadas ?? 0),
-      pendientes: Number(data?.pendientes ?? 0),
-      criticas: Number(data?.criticas ?? 0),
-      vencidas_seguimiento: Number(data?.vencidas_seguimiento ?? 0),
-      sin_responsable: Number(data?.sin_responsable ?? 0),
-      en_tratamiento: Number(data?.en_tratamiento ?? 0),
-      en_seguimiento: Number(data?.en_seguimiento ?? 0),
-      no_leidas: Number(data?.no_leidas ?? 0),
-      tasa_resolucion: Number(data?.tasa_resolucion ?? 0),
-      por_prioridad: data?.por_prioridad ?? {},
-      por_seguimiento: data?.por_seguimiento ?? {},
-    };
-
-    /*
-     * Sincronizamos también el contador
-     * de la barra superior.
-     */
-    noLeidas.value = estadisticas.value.no_leidas;
-  } catch (err) {
-    console.error('Error cargando estadísticas de alertas:', err);
+    tablero.value = data?.data ?? [];
+    hoy.value = data?.hoy || hoyIso();
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudieron cargar las alertas.');
+  } finally {
+    cargandoTablero.value = false;
   }
 }
 
-/* ============================================================
-   LISTAR ALERTAS
-============================================================ */
-
-async function fetchAlertas(page = 1) {
-  loading.value = true;
-
-  pageError.value = '';
+async function cargarLista(p = 1) {
+  cargandoLista.value = true;
 
   try {
-    const params = {
-      page,
-    };
+    const params = { page: p, per_page: 15 };
 
-    /* NIVEL DE RIESGO */
-
-    if (filtros.value.nivel) {
-      params.nivel_riesgo = filtros.value.nivel;
-    }
-
-    /* ESTADO GENERAL */
-
-    if (filtros.value.estado) {
-      params.estado = filtros.value.estado;
-    }
-
-    /* ESTADO DE SEGUIMIENTO */
-
-    if (filtros.value.estadoSeguimiento) {
-      params.estado_seguimiento = filtros.value.estadoSeguimiento;
-    }
-
-    /* SOLO ALERTAS ASIGNADAS AL USUARIO */
-
-    if (filtros.value.soloMias) {
-      params.solo_asignadas = 1;
-    }
+    if (filtroEstado.value) params.estado_seguimiento = filtroEstado.value;
+    if (filtroNivel.value) params.nivel_riesgo = filtroNivel.value;
+    if (soloAsignadas.value) params.solo_asignadas = 1;
+    if (busqueda.value.trim()) params.buscar = busqueda.value.trim();
 
     const { data } = await alertaService.listar(params);
 
-    alertas.value = Array.isArray(data) ? data : (data?.data ?? []);
-
-    pagination.value = {
-      current_page: data?.current_page ?? page,
-      last_page: data?.last_page ?? 1,
-      total: data?.total ?? alertas.value.length,
-    };
-
-    sincronizarSeleccion();
-  } catch (err) {
-    console.error(err);
-
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las alertas diagnósticas.');
-
-    alertas.value = [];
+    lista.value = data?.data ?? [];
+    pagina.value = data?.current_page ?? p;
+    totalLista.value = data?.total ?? lista.value.length;
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudieron cargar las alertas.');
+    lista.value = [];
   } finally {
-    loading.value = false;
+    cargandoLista.value = false;
   }
 }
 
-/* ============================================================
-   NO LEÍDAS
-============================================================ */
-
-async function fetchNoLeidas() {
+async function cargarEstadisticas() {
   try {
-    const { data } = await alertaService.noLeidas();
+    const { data } = await alertaService.estadisticas();
 
-    noLeidas.value = Number(data?.count ?? 0);
-  } catch (err) {
-    console.error('Error cargando alertas no leídas:', err);
+    conteos.value = data?.por_seguimiento ?? {};
+    noLeidas.value = Number(data?.no_leidas ?? 0);
+  } catch {
+    // Los conteos son complementarios: si fallan, la lista sigue funcionando.
   }
 }
 
-/* ============================================================
-   BUSCAR
-============================================================ */
-
-async function buscarAlertas() {
-  pagination.value.current_page = 1;
-
-  await fetchAlertas(1);
+async function cargar() {
+  error.value = '';
+  await Promise.all([cargarTablero(), cargarEstadisticas(), vista.value === 'lista' ? cargarLista(pagina.value) : null]);
 }
 
-/* ============================================================
-   LIMPIAR FILTROS
-============================================================ */
+watch([filtroEstado, filtroNivel, soloAsignadas], () => cargarLista(1));
+watch(busqueda, () => {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(() => cargarLista(1), 350);
+});
+watch(vista, (v) => {
+  if (v === 'lista' && !lista.value.length) cargarLista(1);
+});
 
-async function limpiarFiltros() {
-  filtros.value = {
-    nivel: '',
-    estado: '',
-    estadoSeguimiento: '',
-    soloMias: false,
-  };
-
-  pagination.value.current_page = 1;
-
-  await fetchAlertas(1);
-}
-
-/* ============================================================
-   CAMBIAR PÁGINA
-============================================================ */
-
-function cambiarPagina(page) {
-  fetchAlertas(page);
-}
-
-/* ============================================================
-   SELECCIONAR ALERTA
-============================================================ */
-
-async function seleccionarAlerta(alerta) {
-  if (!alerta?.id) {
-    return;
-  }
-
-  pageError.value = '';
+async function verDetalle(alerta) {
+  detalle.value = alerta;
+  detalleAbierto.value = true;
 
   try {
     const { data } = await alertaService.obtener(alerta.id);
 
-    alertaSeleccionada.value = data;
+    detalle.value = data;
 
-    if (!data?.leida) {
-      await marcarLeida(data);
-    }
-  } catch (err) {
-    console.error(err);
-
-    alertaSeleccionada.value = alerta;
-
-    if (!alerta.leida) {
-      await marcarLeida(alerta);
-    }
+    if (!data?.leida) await marcarLeida(data);
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo abrir la alerta.'));
   }
 }
 
-/* ============================================================
-   MARCAR LEÍDA
-============================================================ */
-
 async function marcarLeida(alerta) {
-  if (!alerta?.id || alerta.leida) {
-    return;
-  }
-
-  saving.value = true;
-
-  pageError.value = '';
+  if (!alerta?.id || alerta.leida) return;
 
   try {
     await alertaService.marcarLeida(alerta.id);
 
-    actualizarAlertaLocal(alerta.id, {
-      leida: true,
-      fecha_lectura: ahoraIsoLaPaz(),
-    });
-
-    if (alertaSeleccionada.value?.id === alerta.id) {
-      alertaSeleccionada.value = {
-        ...alertaSeleccionada.value,
-        leida: true,
-        fecha_lectura: ahoraIsoLaPaz(),
-      };
-    }
+    if (detalle.value?.id === alerta.id) detalle.value = { ...detalle.value, leida: true };
 
     noLeidas.value = Math.max(0, noLeidas.value - 1);
 
-    estadisticas.value.no_leidas = noLeidas.value;
-  } catch (err) {
-    console.error(err);
+    for (const lista_ of [tablero, lista]) {
+      const i = lista_.value.findIndex((a) => a.id === alerta.id);
 
-    pageError.value = obtenerMensajeError(err, 'No se pudo marcar la alerta como leída.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ============================================================
-   INICIAR REVISIÓN
-============================================================ */
-
-function abrirAtender(alerta) {
-  alertaAAtender.value = alerta;
-
-  atenderError.value = '';
-
-  showAtenderModal.value = true;
-}
-
-function cerrarAtender() {
-  showAtenderModal.value = false;
-
-  alertaAAtender.value = null;
-
-  atenderError.value = '';
-}
-
-async function handleAtender(payload) {
-  if (!alertaAAtender.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-
-  atenderError.value = '';
-
-  const id = alertaAAtender.value.id;
-
-  try {
-    await alertaService.iniciarRevision(id, payload);
-
-    cerrarAtender();
-
-    await refrescarAlerta(id);
-  } catch (err) {
-    console.error(err);
-
-    atenderError.value = obtenerMensajeError(err, 'No se pudo iniciar la revisión.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ============================================================
-   PLANIFICAR
-============================================================ */
-
-function abrirPlanificar(alerta) {
-  alertaAPlanificar.value = alerta;
-
-  planificarError.value = '';
-
-  showPlanificarModal.value = true;
-}
-
-function cerrarPlanificar() {
-  showPlanificarModal.value = false;
-
-  alertaAPlanificar.value = null;
-
-  planificarError.value = '';
-}
-
-async function handlePlanificar(payload) {
-  if (!alertaAPlanificar.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-
-  planificarError.value = '';
-
-  const id = alertaAPlanificar.value.id;
-
-  try {
-    await alertaService.planificar(id, payload);
-
-    cerrarPlanificar();
-
-    await refrescarAlerta(id);
-  } catch (err) {
-    console.error(err);
-
-    planificarError.value = obtenerMensajeError(err, 'No se pudo registrar el plan de manejo.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ============================================================
-   INICIAR TRATAMIENTO
-============================================================ */
-
-function abrirTratamiento(alerta) {
-  alertaATratamiento.value = alerta;
-
-  tratamientoError.value = '';
-
-  showTratamientoModal.value = true;
-}
-
-function cerrarTratamiento() {
-  showTratamientoModal.value = false;
-
-  alertaATratamiento.value = null;
-
-  tratamientoError.value = '';
-}
-
-async function handleIniciarTratamiento(payload) {
-  if (!alertaATratamiento.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-
-  tratamientoError.value = '';
-
-  const id = alertaATratamiento.value.id;
-
-  try {
-    await alertaService.iniciarTratamiento(id, payload);
-
-    cerrarTratamiento();
-
-    await refrescarAlerta(id);
-  } catch (err) {
-    console.error(err);
-
-    tratamientoError.value = obtenerMensajeError(err, 'No se pudo iniciar el tratamiento.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ============================================================
-   REGISTRAR SEGUIMIENTO
-============================================================ */
-
-function abrirSeguimiento(alerta) {
-  alertaASeguimiento.value = alerta;
-
-  seguimientoError.value = '';
-
-  showSeguimientoModal.value = true;
-}
-
-function cerrarSeguimiento() {
-  showSeguimientoModal.value = false;
-
-  alertaASeguimiento.value = null;
-
-  seguimientoError.value = '';
-}
-
-async function handleSeguimiento(payload) {
-  if (!alertaASeguimiento.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-
-  seguimientoError.value = '';
-
-  const id = alertaASeguimiento.value.id;
-
-  try {
-    await alertaService.registrarSeguimiento(id, payload);
-
-    cerrarSeguimiento();
-
-    await refrescarAlerta(id);
-  } catch (err) {
-    console.error(err);
-
-    seguimientoError.value = obtenerMensajeError(err, 'No se pudo registrar el seguimiento.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ============================================================
-   RESOLVER ALERTA
-============================================================ */
-
-function abrirResolver(alerta) {
-  alertaAResolver.value = alerta;
-
-  resolverError.value = '';
-
-  showResolverModal.value = true;
-}
-
-function cerrarResolver() {
-  showResolverModal.value = false;
-
-  alertaAResolver.value = null;
-
-  resolverError.value = '';
-}
-
-async function handleResolver(payload) {
-  if (!alertaAResolver.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-
-  resolverError.value = '';
-
-  const id = alertaAResolver.value.id;
-
-  try {
-    await alertaService.resolver(id, payload);
-
-    cerrarResolver();
-
-    await refrescarAlerta(id);
-  } catch (err) {
-    console.error(err);
-
-    resolverError.value = obtenerMensajeError(err, 'No se pudo resolver la alerta.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-/* ============================================================
-   REFRESCAR ALERTA Y ESTADÍSTICAS
-============================================================ */
-
-async function refrescarAlerta(id) {
-  await Promise.all([
-    fetchAlertas(pagination.value.current_page || 1),
-
-    fetchNoLeidas(),
-
-    fetchEstadisticas(),
-  ]);
-
-  try {
-    const { data } = await alertaService.obtener(id);
-
-    alertaSeleccionada.value = data;
-  } catch (err) {
-    console.error(err);
-
-    alertaSeleccionada.value = null;
-  }
-}
-
-/* ============================================================
-   ACTUALIZAR ALERTA LOCAL
-============================================================ */
-
-function actualizarAlertaLocal(id, cambios) {
-  alertas.value = alertas.value.map((alerta) => {
-    if (alerta.id !== id) {
-      return alerta;
+      if (i >= 0) lista_.value[i] = { ...lista_.value[i], leida: true };
     }
-
-    return {
-      ...alerta,
-
-      ...cambios,
-    };
-  });
-}
-
-/* ============================================================
-   SINCRONIZAR SELECCIÓN
-============================================================ */
-
-function sincronizarSeleccion() {
-  if (!alertaSeleccionada.value?.id) {
-    return;
-  }
-
-  const existe = alertas.value.find((alerta) => alerta.id === alertaSeleccionada.value.id);
-
-  if (!existe) {
-    alertaSeleccionada.value = null;
+  } catch {
+    // Marcar como leída es secundario: no interrumpe la consulta.
   }
 }
 
-/* ============================================================
-   CERRAR DETALLE
-============================================================ */
+function abrirModal({ accion, alerta }) {
+  if (!puedeGestionar || !PASOS_SERVICIO[accion]) return;
 
-function limpiarSeleccion() {
-  alertaSeleccionada.value = null;
-
-  pageError.value = '';
+  detalleAbierto.value = false;
+  errorModal.value = '';
+  modal.value = { accion, alerta };
 }
+
+function cerrarModal() {
+  if (guardando.value) return;
+
+  modal.value = null;
+  errorModal.value = '';
+}
+
+async function guardarModal(datos) {
+  const paso = PASOS_SERVICIO[modal.value?.accion];
+  const id = modal.value?.alerta?.id;
+
+  if (!paso || !id || guardando.value) return;
+
+  guardando.value = true;
+  errorModal.value = '';
+
+  try {
+    await paso.llamar(id, datos);
+    guardando.value = false;
+    modal.value = null;
+    toast.exito(paso.exito);
+    await cargar();
+  } catch (e) {
+    errorModal.value = obtenerMensajeError(e, paso.error);
+  } finally {
+    guardando.value = false;
+  }
+}
+
+onMounted(cargar);
 </script>
+
+<style scoped>
+.alv { display: grid; gap: 18px; }
+.alv__vistas { display: inline-flex; padding: 4px; gap: 4px; background: #fff; border: 1px solid #dbe5df; border-radius: 14px; }
+.alv__vistas button {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 8px 14px;
+  border-radius: 10px; font: inherit; font-weight: 700; font-size: 13px; color: #4a6070; cursor: pointer;
+}
+.alv__vistas button.is-activa { background: #1a5c3e; color: #fff; }
+.alv__vistas button:focus-visible { outline: 3px solid #a8e6c6; }
+.alv__error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; font-weight: 600; }
+.alv__tablero { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 14px; align-items: start; }
+.alv__col { background: #f6f9f7; border: 1px solid #e3ebe6; border-radius: 20px; padding: 12px; min-width: 0; }
+.alv__col-cab { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 10px; border-bottom: 3px solid var(--c); margin-bottom: 10px; }
+.alv__col-cab h2 { margin: 0; font-size: 14px; font-weight: 800; color: #111827; }
+.alv__conteo { min-width: 28px; text-align: center; padding: 2px 8px; border-radius: 99px; background: #fff; border: 1px solid #dbe5df; font-weight: 800; font-size: 13px; }
+.alv__col-cuerpo { display: grid; gap: 10px; }
+.alv__vacio { margin: 8px 4px; font-size: 13px; color: #4a6070; }
+.alv__esqueleto { height: 150px; border-radius: 16px; background: linear-gradient(90deg, #eef3f0, #f8faf9, #eef3f0); background-size: 200% 100%; animation: alv-brillo 1.2s infinite; }
+@keyframes alv-brillo { to { background-position: -200% 0; } }
+.alv__lista { display: grid; gap: 12px; }
+.alv__check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #111827; padding: 6px 2px; }
+.alv__nombre { display: block; font-weight: 800; color: #111827; }
+.alv__sec { display: block; font-size: 12px; color: #4a6070; }
+.alv__nueva { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: #2563eb; }
+.alv__vence { color: #b91c1c; font-weight: 700; }
+.alv__detalle :deep(.alerta-detalle-close) { display: none; }
+.alv__detalle :deep(.alerta-detalle-panel) { position: static; max-height: none; }
+@media (max-width: 1200px) {
+  .alv__tablero { grid-template-columns: repeat(4, minmax(250px, 1fr)); overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+  .alv__col { scroll-snap-align: start; }
+}
+@media (max-width: 640px) {
+  .alv__tablero { grid-template-columns: repeat(4, 85vw); }
+  .alv__vistas { width: 100%; }
+  .alv__vistas button { flex: 1; justify-content: center; padding: 8px 6px; }
+}
+</style>

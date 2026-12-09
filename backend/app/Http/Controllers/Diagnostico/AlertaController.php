@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Diagnostico;
 use App\Http\Controllers\Controller;
 use App\Models\Alerta;
 use App\Services\Alerta\AlertaSeguimientoService;
+use App\Support\Fecha;
 use App\Support\Paginacion;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -50,6 +51,17 @@ class AlertaController extends Controller
                     : $query->where('nivel_riesgo', $nivel);
             })
             ->when($request->estado, fn ($query, $estado) => $query->where('estado', $estado))
+            ->when(trim((string) $request->query('buscar', '')), function ($query, $texto) {
+                // Busca en el título, la enfermedad, la parcela y el productor (B7, solo lectura).
+                $like = '%'.mb_substr($texto, 0, 80).'%';
+                $query->where(function ($q) use ($like) {
+                    $q->where('titulo', 'ilike', $like)
+                        ->orWhereHas('diagnostico.enfermedad', fn ($e) => $e->where('nombre_comun', 'ilike', $like))
+                        ->orWhereHas('diagnostico.inspeccion.parcela', fn ($p) => $p->where('nombre_referencial', 'ilike', $like)
+                            ->orWhere('codigo_parcela', 'ilike', $like)
+                            ->orWhereHas('productor', fn ($pr) => $pr->where('nombre_completo', 'ilike', $like)));
+                });
+            })
             ->when($request->estado_seguimiento, fn ($query, $estado) => $query->where('estado_seguimiento', $estado))
             ->when($request->boolean('solo_mias'), fn ($query) => $query->where('id_usuario_destino', $request->user()->id))
             ->when($request->boolean('solo_asignadas'), fn ($query) => $query->where('id_responsable', $request->user()->id))
@@ -58,6 +70,43 @@ class AlertaController extends Controller
             ->paginate(Paginacion::porPagina($request->query('per_page')));
 
         return response()->json($alertas);
+    }
+
+    /**
+     * Tablero (B7, solo lectura): alertas abiertas y las resueltas de los últimos 30 días,
+     * con la parcela, el productor y la comunidad en una sola consulta por relación (sin N+1).
+     * Las columnas y el siguiente paso se calculan en el frontend a partir de estado_seguimiento.
+     */
+    public function tablero(Request $request)
+    {
+        $this->checkPermiso($request, 'ver_alertas');
+
+        $desde = Fecha::ahora()->subDays(30)->startOfDay();
+
+        $alertas = Alerta::with([
+            'diagnostico:id,id_inspeccion,id_enfermedad,porcentaje_confianza,nivel_severidad,estado_validacion',
+            'diagnostico.inspeccion:id,id_parcela,fecha_visita,estado,pct_plantas_afectadas',
+            'diagnostico.inspeccion.parcela:id,codigo_parcela,nombre_referencial,id_productor,latitud,longitud,superficie_ha',
+            'diagnostico.inspeccion.parcela.productor:id,nombre_completo,nombres,apellido_paterno,apellido_materno,id_comunidad',
+            'diagnostico.inspeccion.parcela.productor.comunidad:id,nombre_comunidad',
+            'diagnostico.enfermedad:id,nombre_comun,nivel_riesgo_base',
+            'responsable:id,name,paterno,materno',
+        ])
+            ->where(function ($q) use ($desde) {
+                $q->whereNotIn('estado_seguimiento', self::ESTADOS_CERRADOS)
+                    ->orWhere(fn ($r) => $r->where('estado_seguimiento', 'Resuelta')->where('fecha_resolucion', '>=', $desde));
+            })
+            ->when($request->boolean('solo_asignadas'), fn ($query) => $query->where('id_responsable', $request->user()->id))
+            ->orderByDesc('puntaje_prioridad')
+            ->orderByDesc('fecha_emision')
+            ->orderByDesc('id')
+            ->limit(500)
+            ->get();
+
+        return response()->json([
+            'data' => $alertas,
+            'hoy' => Fecha::hoy(),
+        ]);
     }
 
     public function show(Request $request, Alerta $alerta)

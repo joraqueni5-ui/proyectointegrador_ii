@@ -114,7 +114,7 @@
             class="seguimiento-range"
             type="range"
             min="0"
-            max="100"
+            max="95"
             step="5"
             :disabled="saving"
           />
@@ -377,8 +377,8 @@ function guardar() {
 
   const progreso = Number(form.progreso_seguimiento);
 
-  if (Number.isNaN(progreso) || progreso < 0 || progreso > 100) {
-    localError.value = 'El progreso debe estar entre 0% y 100%.';
+  if (Number.isNaN(progreso) || progreso < 0 || progreso > 99) {
+    localError.value = 'El progreso debe estar entre 0 % y 99 %. Para cerrar la alerta usa «Resolver».';
 
     return;
   }

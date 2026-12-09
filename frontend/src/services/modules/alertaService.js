@@ -9,6 +9,10 @@ const alertaService = {
     return api.get(`/alertas/${id}`);
   },
 
+  tablero(params = {}) {
+    return api.get('/alertas/tablero', { params });
+  },
+
   estadisticas() {
     return api.get('/alertas/estadisticas');
   },
