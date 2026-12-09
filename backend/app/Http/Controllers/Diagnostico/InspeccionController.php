@@ -49,6 +49,26 @@ class InspeccionController extends Controller
         return response()->json($this->service->resumen());
     }
 
+    public function agenda(Request $request)
+    {
+        $this->checkPermiso($request, 'ver_inspecciones');
+
+        $datos = $request->validate([
+            'desde' => ['required', 'date_format:Y-m-d'],
+            'hasta' => ['required', 'date_format:Y-m-d', 'after_or_equal:desde', function ($atributo, $valor, $falla) use ($request) {
+                if (\Carbon\Carbon::parse($request->input('desde'))->diffInDays(\Carbon\Carbon::parse($valor)) > 13) {
+                    $falla('La agenda muestra como máximo 14 días.');
+                }
+            }],
+            'id_usuario' => ['nullable', 'integer', 'exists:users,id'],
+        ], [
+            'desde.required' => 'Indica la fecha de inicio de la semana.',
+            'hasta.after_or_equal' => 'La fecha final no puede ser anterior a la inicial.',
+        ]);
+
+        return response()->json($this->service->agenda($datos['desde'], $datos['hasta'], $datos['id_usuario'] ?? null));
+    }
+
     public function show(Request $request, Inspeccion $inspeccion)
     {
         $this->checkPermiso($request, 'ver_inspecciones');

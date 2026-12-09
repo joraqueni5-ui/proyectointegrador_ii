@@ -63,6 +63,42 @@ class InspeccionService
     }
 
     /**
+     * Agenda semanal (B4, solo lectura): visitas entre dos fechas (máx. 14 días) con parcela, comunidad,
+     * técnico y cantidad de fotos; y las parcelas activas sin visita hace más de 30 días.
+     */
+    public function agenda(string $desde, string $hasta, ?int $idUsuario = null): array
+    {
+        $visitas = Inspeccion::with([
+            'usuario:id,name,paterno',
+            'parcela:id,codigo_parcela,nombre_referencial,id_productor,estado',
+            'parcela.productor:id,id_comunidad,nombre_completo,nombres,apellido_paterno,apellido_materno',
+            'parcela.productor.comunidad:id,nombre_comunidad',
+            'cultivo:id,variedad_papa,estado',
+        ])
+            ->withCount('diagnosticos')
+            ->whereDate('fecha_visita', '>=', $desde)
+            ->whereDate('fecha_visita', '<=', $hasta)
+            ->when($idUsuario, fn ($q) => $q->where('id_usuario', $idUsuario))
+            ->orderBy('fecha_visita')
+            ->orderByRaw('hora_visita nulls last')
+            ->orderBy('id')
+            ->get();
+
+        $sinVisita = \App\Models\Parcela::query()->conResumenSanitario()->get()
+            ->filter(fn ($p) => $p->estado_sanitario !== 'descanso' && ($p->dias_sin_visita === null || $p->dias_sin_visita > 30))
+            ->pluck('id')
+            ->values();
+
+        return [
+            'desde' => $desde,
+            'hasta' => $hasta,
+            'hoy' => \App\Support\Fecha::hoy(),
+            'visitas' => $visitas,
+            'parcelas_sin_visita' => $sinVisita,
+        ];
+    }
+
+    /**
      * Conteo real por estado (no solo de la página visible) y visitas atrasadas.
      */
     public function resumen(): array

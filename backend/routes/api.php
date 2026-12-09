@@ -165,6 +165,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     */
 
     Route::get('inspecciones/resumen', [InspeccionController::class, 'resumen']);
+    Route::get('inspecciones/agenda', [InspeccionController::class, 'agenda']);
     Route::patch('inspecciones/{inspeccion}/estado', [InspeccionController::class, 'actualizarEstado']);
     Route::apiResource('inspecciones', InspeccionController::class)
         ->except(['destroy'])

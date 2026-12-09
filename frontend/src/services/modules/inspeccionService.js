@@ -5,6 +5,10 @@ const inspeccionService = {
     return api.get('/inspecciones', { params });
   },
 
+  agenda(params) {
+    return api.get('/inspecciones/agenda', { params });
+  },
+
   resumen() {
     return api.get('/inspecciones/resumen');
   },

@@ -1,571 +1,352 @@
 <template>
-  <div class="inspecciones-page fade-in">
-    <!-- Contextbar -->
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size: 14px"></i>
-        <span>›</span>
-        <span>Diagnóstico IA</span>
-        <span>›</span>
-        <span class="cur">Inspecciones</span>
-      </div>
+  <div class="pagina ag">
+    <PageHeader titulo="Agenda de inspecciones" :migas="[{ texto: 'Visitas' }, { texto: 'Inspecciones' }]" :resumen="resumen">
+      <BaseButton v-if="puedeProgramar" icono="ti-calendar-plus" @click="abrirProgramar()">Programar visita</BaseButton>
+    </PageHeader>
 
-      <div class="cbar-right">
-        <button v-if="puedeGestionar" class="btn btn-p" type="button" @click="openCreate">
-          <i class="ti ti-plus"></i>
-          Nueva inspección
-        </button>
-      </div>
+    <div class="ag__pestanas" role="tablist" aria-label="Vista de inspecciones">
+      <button v-for="t in PESTANAS" :key="t.id" type="button" role="tab" :aria-selected="pestana === t.id" :class="{ 'is-activa': pestana === t.id }" @click="cambiarPestana(t.id)">
+        <i :class="['ti', t.icono]" aria-hidden="true"></i>{{ t.texto }}
+      </button>
     </div>
 
-    <!-- Encabezado -->
-    <div class="pg-header inspecciones-header">
-      <div>
-        <div class="pg-title">Inspecciones de campo</div>
-        <div class="pg-sub">
-          Visitas técnicas a las parcelas. Cada tarjeta te muestra el siguiente paso a seguir.
+    <template v-if="pestana === 'agenda'">
+      <div class="ag__barra">
+        <div class="ag__semana">
+          <button type="button" class="ag__nav" aria-label="Semana anterior" @click="moverSemana(-7)"><i class="ti ti-chevron-left"></i></button>
+          <strong>{{ textoSemana(lunes) }}</strong>
+          <button type="button" class="ag__nav" aria-label="Semana siguiente" @click="moverSemana(7)"><i class="ti ti-chevron-right"></i></button>
+          <BaseButton v-if="lunes !== lunesDe(hoy)" variante="fantasma" @click="irAHoy">Hoy</BaseButton>
+        </div>
+        <div class="ag__tecnico">
+          <BaseSelect
+            v-model="idTecnico"
+            aria-label="Técnico"
+            variante="filtro"
+            :opciones="opcionesTecnico"
+            :valor-vacio="null"
+            vacio="Todos los técnicos"
+            :cargando="cargandoCatalogos"
+          />
         </div>
       </div>
 
-      <button class="btn btn-s" type="button" :disabled="loading" @click="fetchAll">
-        <i class="ti ti-refresh" :class="{ girando: loading }"></i>
-        {{ loading ? 'Actualizando...' : 'Actualizar' }}
-      </button>
-    </div>
+      <p v-if="error" class="ag__error" role="alert"><i class="ti ti-alert-circle"></i>{{ error }}</p>
 
-    <div v-if="pageError" class="inspecciones-error">
-      <i class="ti ti-alert-circle"></i>
-      <span>{{ pageError }}</span>
-    </div>
+      <div class="ag__cuerpo">
+        <section class="ag__grilla" :style="{ '--dias': diasVisibles.length }" aria-label="Visitas de la semana">
+          <div v-for="d in diasVisibles" :key="d.iso" class="ag__dia" :class="{ 'ag__dia--hoy': d.iso === hoy }">
+            <header>
+              <span>{{ d.nombre }}</span>
+              <strong>{{ d.numero }}</strong>
+              <em v-if="d.iso === hoy">Hoy</em>
+            </header>
+            <div class="ag__visitas">
+              <template v-if="cargando"><div class="ag__esqueleto"></div></template>
+              <p v-else-if="!porDia[d.iso]?.length" class="ag__libre">Sin visitas</p>
+              <button
+                v-for="v in porDia[d.iso] || []"
+                v-else
+                :key="v.id"
+                type="button"
+                class="ag__visita"
+                :class="[`ag__visita--${claseEstado(v)}`, { 'ag__visita--choque': mapaChoques.has(v.id) }]"
+                @click="verVisita(v)"
+              >
+                <strong>{{ horaCorta(v.hora_visita) || 'Sin hora' }} · {{ v.parcela?.nombre_visible || v.parcela?.codigo_parcela || 'Parcela' }}</strong>
+                <span>{{ [v.parcela?.productor?.comunidad?.nombre_comunidad, motivoDe(v) || tipoTexto(v)].filter(Boolean).join(' · ') }}</span>
+                <span v-if="!idTecnico" class="ag__quien"><i class="ti ti-user"></i>{{ nombreTecnico(v.usuario) }}</span>
+                <small v-if="mapaChoques.has(v.id)" class="ag__choque">
+                  <i class="ti ti-alert-triangle"></i>Choca con otra visita de {{ nombreTecnico(mapaChoques.get(v.id).usuario || v.usuario) }}
+                </small>
+                <small v-else class="ag__estado">{{ ESTADO_TEXTO[v.estado] || v.estado }}</small>
+              </button>
+            </div>
+          </div>
+        </section>
 
-    <!-- Filtro rápido por estado, con el total real de cada uno -->
-    <div class="insp-chips" role="tablist" aria-label="Filtrar por estado">
-      <button
-        v-for="chip in chips"
-        :key="chip.clave"
-        type="button"
-        role="tab"
-        class="insp-chip"
-        :class="[`chip-${chip.clave}`, { activo: chipActivo === chip.clave }]"
-        :aria-selected="chipActivo === chip.clave"
-        @click="seleccionarChip(chip.clave)"
-      >
-        <i class="ti" :class="chip.icono"></i>
-        <span>{{ chip.texto }}</span>
-        <strong>{{ chip.total }}</strong>
-      </button>
-    </div>
+        <aside class="ag__lado">
+          <section class="ag__curso" aria-labelledby="ag-curso">
+            <h2 id="ag-curso">Visita en curso</h2>
+            <template v-if="enCurso">
+              <p class="ag__curso-lugar">
+                <strong>{{ enCurso.parcela?.nombre_visible || enCurso.parcela?.codigo_parcela }}</strong>
+                {{ [enCurso.parcela?.productor?.comunidad?.nombre_comunidad, nombreTecnico(enCurso.usuario)].filter(Boolean).join(' · ') }}
+              </p>
+              <ol class="ag__pasos">
+                <li v-for="(p, i) in pasosVisita(enCurso)" :key="p.clave" :class="{ 'is-hecho': p.hecho }">
+                  <span class="ag__num">{{ p.hecho ? '✓' : i + 1 }}</span>{{ p.texto }}
+                </li>
+              </ol>
+              <BaseButton v-if="puedeDiagnosticar && enCurso.tipo_inspeccion === 'Cultivo'" bloque icono="ti-camera" @click="tomarFoto(enCurso)">Tomar foto de la hoja</BaseButton>
+              <BaseButton variante="secundario" bloque icono="ti-eye" @click="verVisita(enCurso)">Ver la visita</BaseButton>
+            </template>
+            <p v-else class="ag__vacio">No hay visitas en curso {{ idTecnico ? 'para este técnico' : '' }} en esta semana.</p>
+          </section>
 
-    <!-- Filtros -->
-    <div class="insp-filtros">
-      <label class="insp-campo insp-campo-ancho">
-        <span>Parcela</span>
-        <BaseSelect
-          v-model="filtroParcela"
-          variante="filtro"
-          aria-label="Parcela"
-          vacio="Todas las parcelas"
-          :valor-vacio="''"
-          :opciones="parcelas.map((p) => opcionParcela(p))"
-        />
-      </label>
+          <section v-if="sinVisita.length" class="ag__aviso" role="status">
+            <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+            <div>
+              <strong>{{ sinVisita.length }} {{ sinVisita.length === 1 ? 'parcela sin visita' : 'parcelas sin visita' }} hace más de 30 días</strong>
+              <button v-if="puedeProgramar" type="button" class="ag__enlace" @click="abrirProgramar()">Programarlas</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </template>
 
-      <label class="insp-campo">
-        <span>Tipo</span>
-        <BaseSelect
-          v-model="filtroTipoInspeccion"
-          aria-label="Tipo"
-          :opciones="[
-            { valor: 'Cultivo', etiqueta: 'Cultivo' },
-            { valor: 'Pre_siembra', etiqueta: 'Pre siembra' },
-          ]"
-          vacio="Todos"
-          :valor-vacio="''"
-          variante="filtro"
-        />
-      </label>
+    <InspeccionesLista v-else ref="lista" />
 
-      <label class="insp-campo">
-        <span>Desde</span>
-        <BaseDate
-          v-model="filtroFechaDesde"
-          aria-label="Desde"
-          :max="filtroFechaHasta || ''"
-        />
-      </label>
-
-      <label class="insp-campo">
-        <span>Hasta</span>
-        <BaseDate
-          v-model="filtroFechaHasta"
-          aria-label="Hasta"
-          :min="filtroFechaDesde || ''"
-        />
-      </label>
-
-      <button v-if="hayFiltros" class="btn btn-s insp-limpiar" type="button" @click="limpiarFiltros">
-        <i class="ti ti-x"></i>
-        Limpiar filtros
-      </button>
-    </div>
-
-    <!-- Listado -->
-    <div v-if="loading" class="loading-state">
-      <div class="spinner"></div>
-      <span>Cargando inspecciones...</span>
-    </div>
-
-    <div v-else-if="inspecciones.length" class="insp-grid">
-      <InspeccionCard
-        v-for="i in inspecciones"
-        :key="i.id"
-        :inspeccion="i"
-        :saving="saving"
-        :puede-gestionar="puedeGestionar"
-        :puede-diagnosticar="puedeDiagnosticar"
-        @ver="openView"
-        @editar="openEdit"
-        @estado="openEstado"
-        @iniciar="iniciarVisita"
-        @completar="completarVisita"
-      />
-    </div>
-
-    <div v-else class="insp-vacio">
-      <i class="ti" :class="hayFiltros ? 'ti-filter-off' : 'ti-clipboard-list'"></i>
-      <h3>{{ hayFiltros ? 'No hay inspecciones con esos filtros' : 'Todavía no hay inspecciones' }}</h3>
-      <p>
-        {{
-          hayFiltros
-            ? 'Prueba quitando algún filtro para ver más resultados.'
-            : 'Programa la primera visita técnica a una parcela para empezar.'
-        }}
-      </p>
-      <button v-if="hayFiltros" class="btn btn-s" type="button" @click="limpiarFiltros">
-        <i class="ti ti-x"></i>
-        Limpiar filtros
-      </button>
-      <button v-else-if="puedeGestionar" class="btn btn-p" type="button" @click="openCreate">
-        <i class="ti ti-plus"></i>
-        Nueva inspección
-      </button>
-    </div>
-
-    <PaginacionTabla
-      class="insp-paginacion"
-      :pagination="pagination"
-      etiqueta="inspecciones"
-      :disabled="loading"
-      @change-page="cambiarPagina"
-    />
-
-    <InspeccionFormModal
-      v-if="showFormModal"
-      :mode="modalMode"
-      :inspeccion="selectedInspeccion"
+    <ProgramarVisitaDrawer
+      v-model="programarAbierto"
       :parcelas="parcelas"
-      :cultivos="cultivos"
-      :etapas="etapas"
       :tecnicos="tecnicos"
-      :saving="saving"
-      :error="formError"
-      @close="closeFormModal"
-      @save="handleSave"
+      :sin-visita="sinVisita"
+      :cargando="cargandoCatalogos"
+      :inicial="inicialProgramar"
+      @guardada="alProgramar"
     />
 
-    <InspeccionViewModal v-if="showViewModal" :inspeccion="selectedInspeccion" @close="closeViewModal" />
-
-    <InspeccionEstadoModal
-      v-if="showEstadoModal"
-      :inspeccion="selectedInspeccion"
-      :saving="saving"
-      :error="estadoError"
-      @close="closeEstadoModal"
-      @confirm="handleCambiarEstado"
-    />
+    <InspeccionViewModal v-if="detalle" :inspeccion="detalle" @close="detalle = null" />
   </div>
 </template>
 
 <script setup>
-import BaseDate from '@/components/ui/BaseDate.vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
-import { opcionParcela } from '@/utils/opcionesSelect';
-import { ref, computed, watch, onMounted, provide } from 'vue';
-import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
-
+import InspeccionesLista from '@/components/inspecciones/InspeccionesLista.vue';
+import InspeccionViewModal from '@/components/inspecciones/InspeccionViewModal.vue';
+import ProgramarVisitaDrawer from '@/components/inspecciones/ProgramarVisitaDrawer.vue';
 import inspeccionService from '@/services/modules/inspeccionService';
 import parcelaService from '@/services/modules/parcelaService';
-import cultivoVariedadService from '@/services/modules/cultivoVariedadService';
-import catalogoAgricolaService from '@/services/modules/catalogoAgricolaService';
-import { obtenerMensajeError } from '@/services/errorService';
 import usuarioService from '@/services/modules/usuarioService';
-import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
+import { obtenerMensajeError } from '@/services/errorService';
+import { useToast } from '@/composables/useToast';
+import { obtenerRolNombre, tienePermiso, usuarioGuardado } from '@/utils/permisos';
+import { hoyIso, sumarDias } from '@/utils/fechas';
+import { opcionTecnico } from '@/utils/opcionesSelect';
+import { choques, diasDeSemana, horaCorta, lunesDe, motivoDe, nombreTecnico, pasosVisita, textoSemana } from '@/utils/agenda';
 
-import InspeccionCard from '@/components/inspecciones/InspeccionCard.vue';
-import InspeccionFormModal from '@/components/inspecciones/InspeccionFormModal.vue';
-import InspeccionViewModal from '@/components/inspecciones/InspeccionViewModal.vue';
-import InspeccionEstadoModal from '@/components/inspecciones/InspeccionEstadoModal.vue';
-import PaginacionTabla from '@/components/ui/PaginacionTabla.vue';
+const PESTANAS = [
+  { id: 'agenda', texto: 'Agenda', icono: 'ti-calendar-week' },
+  { id: 'lista', texto: 'Lista', icono: 'ti-list' },
+];
 
-import '@/styles/inspecciones.css';
-import { normalizeList, paginacionDe } from '@/utils/datos';
+const ESTADO_TEXTO = { Pendiente: 'Programada', En_proceso: 'En curso', Completada: 'Completada', Validada: 'Validada', No_realizada: 'No realizada' };
 
-const inspecciones = ref([]);
-const parcelas = ref([]);
-const cultivos = ref([]);
-const etapas = ref([]);
-const tecnicos = ref([]);
-const resumen = ref({ total: 0, por_estado: {}, atrasadas: 0 });
-
-const loading = ref(true);
-provide(CATALOGOS_CARGANDO, loading);
-const saving = ref(false);
-
-const pageError = ref('');
-const formError = ref('');
-const estadoError = ref('');
-
-const pagination = ref(null);
-const paginaActual = ref(1);
-
-const filtroParcela = ref('');
-const filtroTipoInspeccion = ref('');
-const filtroEstado = ref('');
-const filtroAtrasadas = ref(false);
-const filtroFechaDesde = ref('');
-const filtroFechaHasta = ref('');
-
-const showFormModal = ref(false);
-const showViewModal = ref(false);
-const showEstadoModal = ref(false);
-
-const modalMode = ref('create');
-const selectedInspeccion = ref(null);
-
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
 const usuario = usuarioGuardado();
-const puedeGestionar = tienePermiso(usuario, 'crear_inspecciones');
+const puedeProgramar = tienePermiso(usuario, 'crear_inspecciones');
 const puedeDiagnosticar = tienePermiso(usuario, 'crear_diagnosticos');
+const esTecnico = obtenerRolNombre(usuario) === 'Técnico';
 
-const chips = computed(() => {
-  const por = resumen.value.por_estado || {};
-  const lista = [
-    { clave: 'todas', texto: 'Todas', icono: 'ti-list', total: resumen.value.total },
-    { clave: 'Pendiente', texto: 'Pendientes', icono: 'ti-clock', total: por.Pendiente ?? 0 },
-    { clave: 'En_proceso', texto: 'En proceso', icono: 'ti-player-play', total: por.En_proceso ?? 0 },
-    { clave: 'Completada', texto: 'Completadas', icono: 'ti-circle-check', total: por.Completada ?? 0 },
-    { clave: 'Validada', texto: 'Validadas', icono: 'ti-shield-check', total: por.Validada ?? 0 },
-    { clave: 'No_realizada', texto: 'No realizadas', icono: 'ti-circle-x', total: por.No_realizada ?? 0 },
-  ];
+const hoy = ref(hoyIso());
+const pestana = ref(route.query.vista === 'lista' ? 'lista' : 'agenda');
+const lunes = ref(lunesDe(hoyIso()));
+const idTecnico = ref(esTecnico ? usuario?.id ?? null : null);
+const visitas = ref([]);
+const sinVisita = ref([]);
+const cargando = ref(true);
+const error = ref('');
+const parcelas = ref([]);
+const tecnicos = ref([]);
+const cargandoCatalogos = ref(true);
+const programarAbierto = ref(false);
+const inicialProgramar = ref({});
+const detalle = ref(null);
+const lista = ref(null);
 
-  // Las atrasadas solo aparecen cuando hay alguna que atender.
-  if (resumen.value.atrasadas > 0) {
-    lista.splice(2, 0, {
-      clave: 'atrasadas',
-      texto: 'Atrasadas',
-      icono: 'ti-alert-triangle',
-      total: resumen.value.atrasadas,
-    });
-  }
+const dias = computed(() => diasDeSemana(lunes.value));
+// 5 columnas (lunes a viernes) salvo que haya visitas el fin de semana.
+const diasVisibles = computed(() => (dias.value.slice(5).some((d) => porDia.value[d.iso]?.length) ? dias.value : dias.value.slice(0, 5)));
 
-  return lista;
+const porDia = computed(() => {
+  const grupos = {};
+
+  for (const v of visitas.value) (grupos[String(v.fecha_visita).slice(0, 10)] ||= []).push(v);
+
+  return grupos;
 });
 
-const chipActivo = computed(() => {
-  if (filtroAtrasadas.value) return 'atrasadas';
+const mapaChoques = computed(() => choques(visitas.value));
 
-  return filtroEstado.value || 'todas';
+const enCurso = computed(() => {
+  const curso = visitas.value.filter((v) => v.estado === 'En_proceso');
+
+  return curso.find((v) => v.id_usuario === usuario?.id) || curso[0] || null;
 });
 
-const hayFiltros = computed(() =>
-  Boolean(
-    filtroParcela.value ||
-      filtroTipoInspeccion.value ||
-      filtroEstado.value ||
-      filtroAtrasadas.value ||
-      filtroFechaDesde.value ||
-      filtroFechaHasta.value
-  )
-);
+const resumen = computed(() => {
+  if (pestana.value === 'lista') return 'Todas las visitas técnicas, con filtros por estado, parcela y fechas.';
+  if (cargando.value) return `${textoSemana(lunes.value)} · cargando…`;
 
-onMounted(fetchAll);
+  const n = visitas.value.filter((v) => v.estado !== 'No_realizada').length;
 
-// Los filtros se aplican solos al cambiar; no hace falta un botón "Filtrar".
-watch(
-  [filtroParcela, filtroTipoInspeccion, filtroEstado, filtroAtrasadas, filtroFechaDesde, filtroFechaHasta],
-  aplicarFiltros
-);
+  return `${textoSemana(lunes.value)} · ${n} ${n === 1 ? 'visita' : 'visitas'}`;
+});
 
-async function fetchAll() {
-  loading.value = true;
-  pageError.value = '';
+const opcionesTecnico = computed(() => tecnicos.value.map(opcionTecnico));
+
+function claseEstado(v) {
+  if (['Completada', 'Validada'].includes(v.estado)) return 'completada';
+  if (v.estado === 'En_proceso') return 'curso';
+  if (v.estado === 'No_realizada') return 'no';
+
+  return 'programada';
+}
+
+const tipoTexto = (v) => (v.tipo_inspeccion === 'Pre_siembra' ? 'Pre-siembra' : 'Cultivo');
+
+async function cargarAgenda() {
+  cargando.value = true;
+  error.value = '';
 
   try {
-    await Promise.all([
-      fetchInspecciones(),
-      fetchResumen(),
-      fetchParcelas(),
-      fetchCultivos(),
-      fetchEtapas(),
-      fetchTecnicosInspeccion(),
+    const { data } = await inspeccionService.agenda({ desde: lunes.value, hasta: sumarDias(lunes.value, 6), id_usuario: idTecnico.value || undefined });
+
+    visitas.value = data?.visitas ?? [];
+    sinVisita.value = data?.parcelas_sin_visita ?? [];
+    hoy.value = data?.hoy || hoyIso();
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudo cargar la agenda.');
+    visitas.value = [];
+  } finally {
+    cargando.value = false;
+  }
+}
+
+async function cargarCatalogos() {
+  cargandoCatalogos.value = true;
+
+  try {
+    const [p, t] = await Promise.all([
+      puedeProgramar ? parcelaService.listar({ todos: 1, resumen: 1 }) : Promise.resolve({ data: [] }),
+      usuarioService.listarTecnicosInspeccion(),
     ]);
+
+    parcelas.value = Array.isArray(p.data) ? p.data : p.data?.data ?? [];
+    tecnicos.value = Array.isArray(t.data) ? t.data : t.data?.data ?? [];
+  } catch {
+    // Sin catálogos la agenda se ve igual; el selector de técnico queda con «Todos».
   } finally {
-    loading.value = false;
+    cargandoCatalogos.value = false;
   }
 }
 
-// Evita que una respuesta lenta pise a otra más reciente al cambiar filtros rápido.
-let ultimaPeticion = 0;
+function moverSemana(dias_) {
+  lunes.value = sumarDias(lunes.value, dias_);
+}
 
-async function fetchInspecciones() {
-  const peticion = ++ultimaPeticion;
+function irAHoy() {
+  lunes.value = lunesDe(hoy.value);
+}
 
+function cambiarPestana(id) {
+  pestana.value = id;
+  router.replace({ query: { ...route.query, vista: id === 'agenda' ? undefined : id } });
+}
+
+function abrirProgramar(inicial = {}) {
+  inicialProgramar.value = { id_usuario: idTecnico.value || (esTecnico ? usuario?.id : null), ...inicial };
+  programarAbierto.value = true;
+}
+
+async function alProgramar(visita) {
+  toast.exito('Visita programada.');
+
+  const fecha = String(visita?.fecha_visita ?? '').slice(0, 10);
+
+  if (fecha && lunesDe(fecha) !== lunes.value) lunes.value = lunesDe(fecha);
+  else await cargarAgenda();
+
+  lista.value?.recargar?.();
+}
+
+async function verVisita(v) {
   try {
-    const params = {
-      page: paginaActual.value,
-      per_page: 12,
-    };
+    const { data } = await inspeccionService.obtener(v.id);
 
-    if (filtroParcela.value) params.id_parcela = filtroParcela.value;
-    if (filtroTipoInspeccion.value) params.tipo_inspeccion = filtroTipoInspeccion.value;
-    if (filtroEstado.value) params.estado = filtroEstado.value;
-    if (filtroAtrasadas.value) params.atrasadas = 1;
-    if (filtroFechaDesde.value) params.fecha_desde = filtroFechaDesde.value;
-    if (filtroFechaHasta.value) params.fecha_hasta = filtroFechaHasta.value;
-
-    const { data } = await inspeccionService.listar(params);
-
-    if (peticion !== ultimaPeticion) return;
-
-    inspecciones.value = normalizeList(data);
-    pagination.value = paginacionDe(data);
-  } catch (err) {
-    if (peticion !== ultimaPeticion) return;
-
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las inspecciones.');
-    inspecciones.value = [];
-    pagination.value = null;
+    detalle.value = data;
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo abrir la visita.'));
   }
 }
 
-async function fetchResumen() {
-  try {
-    const { data } = await inspeccionService.resumen();
-
-    resumen.value = data;
-  } catch (err) {
-    console.error(err);
-  }
+function tomarFoto(v) {
+  router.push({ name: 'nuevo-diagnostico', query: { inspeccion: v.id } });
 }
 
-async function fetchParcelas() {
-  try {
-    const { data } = await parcelaService.listar({ todos: 1, resumen: 1 });
+watch([lunes, idTecnico], cargarAgenda);
 
-    parcelas.value = normalizeList(data).filter((p) => p.estado !== 'Inactiva');
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las parcelas.');
-    parcelas.value = [];
-  }
-}
-
-async function fetchCultivos() {
-  try {
-    const { data } = await cultivoVariedadService.listar({ todos: 1 });
-
-    cultivos.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar los cultivos.');
-    cultivos.value = [];
-  }
-}
-
-async function fetchEtapas() {
-  try {
-    const { data } = await catalogoAgricolaService.etapasFenologicas();
-
-    etapas.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar las etapas fenológicas.');
-    etapas.value = [];
-  }
-}
-
-async function fetchTecnicosInspeccion() {
-  try {
-    const { data } = await usuarioService.listarTecnicosInspeccion();
-
-    tecnicos.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudieron cargar los técnicos.');
-    tecnicos.value = [];
-  }
-}
-
-// Recarga el listado y los totales tras cualquier cambio.
-function refrescar() {
-  return Promise.all([fetchInspecciones(), fetchResumen()]);
-}
-
-async function aplicarFiltros() {
-  paginaActual.value = 1;
-  pageError.value = '';
-
-  if (
-    filtroFechaDesde.value &&
-    filtroFechaHasta.value &&
-    filtroFechaDesde.value > filtroFechaHasta.value
-  ) {
-    pageError.value = 'La fecha "desde" no puede ser posterior a la fecha "hasta".';
-    return;
-  }
-
-  await fetchInspecciones();
-}
-
-function limpiarFiltros() {
-  filtroParcela.value = '';
-  filtroTipoInspeccion.value = '';
-  filtroEstado.value = '';
-  filtroAtrasadas.value = false;
-  filtroFechaDesde.value = '';
-  filtroFechaHasta.value = '';
-}
-
-function seleccionarChip(clave) {
-  filtroAtrasadas.value = clave === 'atrasadas';
-  filtroEstado.value = clave === 'todas' || clave === 'atrasadas' ? '' : clave;
-}
-
-async function cambiarPagina(pagina) {
-  paginaActual.value = pagina;
-  await fetchInspecciones();
-}
-
-function openCreate() {
-  selectedInspeccion.value = null;
-  modalMode.value = 'create';
-  pageError.value = '';
-  showFormModal.value = true;
-}
-
-async function openEdit(inspeccion) {
-  pageError.value = '';
-
-  try {
-    const { data } = await inspeccionService.obtener(inspeccion.id);
-    selectedInspeccion.value = data;
-    modalMode.value = 'edit';
-    showFormModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudo cargar la inspección para editar.');
-  }
-}
-
-async function openView(inspeccion) {
-  pageError.value = '';
-
-  try {
-    const { data } = await inspeccionService.obtener(inspeccion.id);
-    selectedInspeccion.value = data;
-    showViewModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, 'No se pudo cargar el detalle de la inspección.');
-  }
-}
-
-function openEstado(inspeccion) {
-  selectedInspeccion.value = inspeccion;
-  estadoError.value = '';
-  showEstadoModal.value = true;
-}
-
-function closeFormModal() {
-  formError.value = '';
-  showFormModal.value = false;
-  selectedInspeccion.value = null;
-}
-
-function closeViewModal() {
-  showViewModal.value = false;
-  selectedInspeccion.value = null;
-}
-
-function closeEstadoModal() {
-  showEstadoModal.value = false;
-  selectedInspeccion.value = null;
-  estadoError.value = '';
-}
-
-async function handleSave(payload) {
-  saving.value = true;
-  formError.value = '';
-
-  try {
-    if (modalMode.value === 'create') {
-      await inspeccionService.crear(payload);
-    } else {
-      await inspeccionService.actualizar(selectedInspeccion.value.id, payload);
-    }
-
-    await Promise.all([refrescar(), fetchCultivos()]);
-
-    closeFormModal();
-  } catch (err) {
-    console.error(err);
-    formError.value = obtenerMensajeError(err, 'Error al guardar inspección.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-async function handleCambiarEstado(payload) {
-  if (!selectedInspeccion.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-  estadoError.value = '';
-
-  try {
-    await inspeccionService.cambiarEstado(selectedInspeccion.value.id, payload);
-    await refrescar();
-    closeEstadoModal();
-  } catch (err) {
-    console.error(err);
-    estadoError.value = obtenerMensajeError(err, 'Error al cambiar estado.');
-  } finally {
-    saving.value = false;
-  }
-}
-
-// Acciones rápidas de la tarjeta: cambian el estado sin abrir ningún formulario.
-async function cambiarEstadoRapido(inspeccion, estado, mensajeError) {
-  saving.value = true;
-  pageError.value = '';
-
-  try {
-    await inspeccionService.cambiarEstado(inspeccion.id, { estado });
-    await refrescar();
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(err, mensajeError);
-  } finally {
-    saving.value = false;
-  }
-}
-
-function iniciarVisita(inspeccion) {
-  return cambiarEstadoRapido(inspeccion, 'En_proceso', 'No se pudo iniciar la visita.');
-}
-
-function completarVisita(inspeccion) {
-  return cambiarEstadoRapido(inspeccion, 'Completada', 'No se pudo marcar la inspección como completada.');
-}
+onMounted(() => {
+  cargarAgenda();
+  cargarCatalogos();
+});
 </script>
+
+<style scoped>
+.ag { display: grid; gap: 16px; }
+.ag__pestanas { display: inline-flex; justify-self: start; gap: 4px; padding: 4px; background: #fff; border: 1px solid #dbe5df; border-radius: 14px; }
+.ag__pestanas button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 8px 14px; border-radius: 10px; font: inherit; font-weight: 700; font-size: 13px; color: #4a6070; cursor: pointer; }
+.ag__pestanas button.is-activa { background: #1a5c3e; color: #fff; }
+.ag__barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.ag__semana { display: flex; align-items: center; gap: 8px; }
+.ag__semana strong { font-size: 15px; color: #111827; }
+.ag__nav { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #dbe5df; background: #fff; cursor: pointer; font-size: 18px; color: #0d3d2b; }
+.ag__nav:focus-visible { outline: 3px solid #a8e6c6; }
+.ag__tecnico { width: min(280px, 100%); }
+.ag__error { display: flex; gap: 8px; align-items: center; margin: 0; padding: 10px 12px; border-radius: 12px; background: #fef2f2; color: #b91c1c; font-weight: 600; }
+.ag__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+.ag__grilla { display: grid; grid-template-columns: repeat(var(--dias), minmax(0, 1fr)); gap: 8px; background: #fff; border: 1px solid #e3ebe6; border-radius: 20px; padding: 10px; }
+.ag__dia { min-width: 0; border-radius: 14px; padding: 8px 6px; }
+.ag__dia--hoy { background: #edfaf4; }
+.ag__dia header { display: flex; align-items: baseline; gap: 6px; padding: 0 4px 8px; border-bottom: 1px solid #e3ebe6; margin-bottom: 8px; }
+.ag__dia header span { font-size: 12px; font-weight: 700; color: #4a6070; text-transform: uppercase; letter-spacing: .02em; }
+.ag__dia header strong { font-size: 18px; color: #111827; }
+.ag__dia header em { margin-left: auto; font-style: normal; font-size: 11px; font-weight: 800; color: #1a5c3e; }
+.ag__visitas { display: grid; gap: 6px; }
+.ag__libre { margin: 4px; font-size: 12px; color: #8ba3b5; }
+.ag__visita { all: unset; box-sizing: border-box; display: grid; gap: 3px; width: 100%; padding: 8px 9px; border-radius: 12px; border: 1px solid #dbe5df; background: #fff; cursor: pointer; font-size: 12px; color: #4a6070; }
+.ag__visita:focus-visible { outline: 3px solid #a8e6c6; }
+.ag__visita strong { color: #111827; font-size: 13px; line-height: 1.25; overflow-wrap: anywhere; }
+.ag__visita span { overflow-wrap: anywhere; }
+.ag__visita--completada { background: #edfaf4; border-color: #a8e6c6; }
+.ag__visita--curso { background: #fff3e8; border-color: #f07a2a; }
+.ag__visita--no { opacity: .6; text-decoration: line-through; }
+.ag__visita--choque { background: #fef2f2; border-color: #b91c1c; }
+.ag__quien { display: flex; align-items: center; gap: 4px; }
+.ag__choque { color: #b91c1c; font-weight: 700; display: flex; gap: 4px; }
+.ag__estado { font-weight: 700; color: #0d3d2b; }
+.ag__esqueleto { height: 64px; border-radius: 12px; background: linear-gradient(90deg, #eef3f0, #f8faf9, #eef3f0); background-size: 200% 100%; animation: ag-brillo 1.2s infinite; }
+@keyframes ag-brillo { to { background-position: -200% 0; } }
+.ag__lado { display: grid; gap: 12px; align-items: start; }
+.ag__curso { display: grid; gap: 10px; background: #fff; border: 1px solid #e3ebe6; border-radius: 20px; padding: 16px; }
+.ag__curso h2 { margin: 0; font-size: 15px; font-weight: 800; color: #111827; }
+.ag__curso-lugar { margin: 0; font-size: 13px; color: #4a6070; display: grid; gap: 2px; }
+.ag__curso-lugar strong { color: #111827; font-size: 14px; }
+.ag__pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ag__pasos li { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #4a6070; }
+.ag__pasos li.is-hecho { color: #0d3d2b; font-weight: 700; }
+.ag__num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; background: #eef3f0; font-size: 12px; font-weight: 800; color: #4a6070; flex: none; }
+.ag__pasos li.is-hecho .ag__num { background: #1a5c3e; color: #fff; }
+.ag__vacio { margin: 0; font-size: 13px; color: #4a6070; }
+.ag__aviso { display: flex; gap: 10px; padding: 14px; border-radius: 16px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 13px; }
+.ag__aviso i { font-size: 18px; color: #d97706; }
+.ag__aviso div { display: grid; gap: 4px; }
+.ag__enlace { all: unset; cursor: pointer; font-weight: 800; color: #92400e; text-decoration: underline; justify-self: start; }
+.ag__enlace:focus-visible { outline: 3px solid #fcd34d; }
+@media (max-width: 1280px) {
+  .ag__cuerpo { grid-template-columns: 1fr; }
+  .ag__lado { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ag__grilla { grid-template-columns: 1fr; }
+  .ag__dia header { border-bottom: 0; margin-bottom: 0; }
+  .ag__tecnico { width: 100%; }
+}
+</style>
