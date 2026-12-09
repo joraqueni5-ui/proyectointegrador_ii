@@ -16,6 +16,26 @@ Actualmente, el modelo CNN reconoce las siguientes categorías:
 
 El diagnóstico generado por la inteligencia artificial queda pendiente de validación por parte del personal técnico o agronómico, quien puede confirmar, corregir o rechazar el resultado.
 
+## Inicio rápido (Windows)
+
+Con PostgreSQL encendido, el `.env` del backend configurado y el entorno virtual de `cnn_service` creado:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\iniciar.ps1
+```
+
+El script abre una ventana por servicio:
+- CNN en el puerto 8001.
+- Laravel en el puerto 8000.
+- Vue en el puerto 5173.
+
+Luego revisa `/health` del servicio CNN y `/up` de Laravel, muestra el modelo activo y abre `http://localhost:5173`. No ejecuta migraciones ni modifica datos.
+
+Documentos de cierre:
+- [docs/ENTREGA_FINAL.md](docs/ENTREGA_FINAL.md): guía de prueba, usuarios, recorrido por rol, pruebas automáticas, pendientes y cambios por módulo.
+- [docs/decisiones.md](docs/decisiones.md): decisiones menores.
+- [docs/validaciones.md](docs/validaciones.md): validaciones por módulo.
+
 ---
 
 # Funcionalidades Principales

@@ -411,7 +411,7 @@ class ReporteFitosanitarioService
                     ?: $i->observaciones
                     ?: 'Sin recomendación registrada.';
             } elseif ($i->pct_plantas_afectadas !== null) {
-                $hallazgo = 'Afectación registrada: '.$i->pct_plantas_afectadas.'%';
+                $hallazgo = 'Afectación registrada: '.$this->porcentaje($i->pct_plantas_afectadas);
             } else {
                 $hallazgo = $i->observaciones ?: 'Sin afectación registrada.';
             }
@@ -473,7 +473,7 @@ class ReporteFitosanitarioService
                 'parcela_productor' => $this->nombreParcela($inspeccion).' / '.$this->nombreProductor($inspeccion->parcela?->productor),
                 'tecnico' => $this->nombreUsuario($inspeccion->usuario),
                 'cultivo' => $inspeccion->cultivo?->variedad_papa ?? 'No aplica',
-                'diagnostico' => $this->recortar(($diagnostico->enfermedad?->nombre_comun ?? 'Sin enfermedad').' · Confianza '.($diagnostico->porcentaje_confianza !== null ? $diagnostico->porcentaje_confianza.'%' : '—'), 90),
+                'diagnostico' => $this->recortar(($diagnostico->enfermedad?->nombre_comun ?? 'Sin enfermedad').' · Confianza '.($diagnostico->porcentaje_confianza !== null ? $this->porcentaje($diagnostico->porcentaje_confianza) : '—'), 90),
                 'severidad' => $this->limpiar($diagnostico->nivel_severidad),
                 'validacion' => $this->limpiar($diagnostico->estado_validacion),
                 'alerta' => $this->recortar('Riesgo: '.($alertas->pluck('nivel_riesgo')->filter()->unique()->implode(', ') ?: '—').' · Estado: '.($alertas->pluck('estado')->filter()->unique()->implode(', ') ?: '—'), 90),
@@ -526,7 +526,7 @@ class ReporteFitosanitarioService
         $diagnosticoTexto = $diagnostico
             ? ($diagnostico->enfermedad?->nombre_comun ?? 'Sin enfermedad asignada')
             .' · '.$this->limpiar($diagnostico->nivel_severidad)
-            .' · '.($diagnostico->porcentaje_confianza !== null ? $diagnostico->porcentaje_confianza.'%' : 'sin confianza')
+            .' · '.($diagnostico->porcentaje_confianza !== null ? $this->porcentaje($diagnostico->porcentaje_confianza) : 'sin confianza')
             : 'Sin diagnóstico registrado';
 
         $alertaTexto = $alertas->isNotEmpty()
@@ -773,5 +773,11 @@ class ReporteFitosanitarioService
         }
 
         return substr($texto, 0, $limite).'...';
+    }
+
+    /** «99,6 %»: porcentaje con formato boliviano (B13; antes salía «99.56%»). */
+    private function porcentaje(mixed $valor): string
+    {
+        return number_format((float) $valor, 1, ',', '.').' %';
     }
 }

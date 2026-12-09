@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,6 +24,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->definirLimitesDeAutenticacion();
+
+        // Los ids de las rutas son números: «/inspecciones/undefined» da 404 y no un error 500 de
+        // PostgreSQL al convertir el texto (B13).
+        Route::patterns(array_fill_keys([
+            'alerta', 'almacen', 'comunidad', 'cosecha', 'cotizacion', 'cultivoVariedad', 'diagnostico', 'enfermedad',
+            'factura', 'inspeccion', 'movimiento', 'parcela', 'producto', 'productor',
+        ], '[0-9]+'));
     }
 
     /**

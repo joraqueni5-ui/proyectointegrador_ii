@@ -112,7 +112,7 @@ class AlertaPrioridadService
         $motivos[] = [
             'factor' => 'Plantas afectadas',
             'valor' => $porcentajeAfectado !== null
-                ? round($porcentajeAfectado, 2).'%'
+                ? number_format(round($porcentajeAfectado, 2), 1, ',', '.').' %'
                 : 'No registrado',
             'puntos' => $puntosAfectacion,
             'maximo' => 20,

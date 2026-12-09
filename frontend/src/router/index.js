@@ -6,23 +6,8 @@ import LoginView from '../views/auth/LoginView.vue';
 import OtpView from '../views/auth/OtpView.vue';
 
 // ── Dashboard ──────────────────────────────────────────────────────────────
+// El layout se carga de entrada; cada pantalla, recién cuando se abre (carga diferida, B13).
 import DashboardLayout from '../components/layout/DashboardLayout.vue';
-import HomeView from '../views/dashboard/HomeView.vue';
-import ProfileView from '../views/dashboard/ProfileView.vue';
-
-// ── Admin ──────────────────────────────────────────────────────────────────
-import UsersView from '../views/dashboard/admin/UsersView.vue';
-
-// ── Agrícola ───────────────────────────────────────────────────────────────
-import ComunidadesView from '../views/dashboard/agricola/ComunidadesView.vue';
-import ProductoresView from '../views/dashboard/agricola/ProductoresView.vue';
-import ParcelasView from '../views/dashboard/agricola/ParcelasView.vue';
-import CosechasView from '../views/dashboard/agricola/CosechasView.vue';
-
-// ── Diagnóstico ────────────────────────────────────────────────────────────
-import InspeccionesView from '../views/dashboard/diagnostico/InspeccionesView.vue';
-import DiagnosticosView from '../views/dashboard/diagnostico/DiagnosticosView.vue';
-import AlertasView from '../views/dashboard/diagnostico/AlertasView.vue';
 
 const routes = [
   // ── Auth ─────────────────────────────────────────────────────────────────
@@ -55,12 +40,12 @@ const routes = [
     children: [
       {
         path: '',
-        component: HomeView,
+        component: () => import('../views/dashboard/HomeView.vue'),
         name: 'home',
       },
       {
         path: 'perfil',
-        component: ProfileView,
+        component: () => import('../views/dashboard/ProfileView.vue'),
         name: 'perfil',
       },
 
@@ -123,7 +108,7 @@ const routes = [
       // ── Admin ────────────────────────────────────────────────────────────
       {
         path: 'usuarios',
-        component: UsersView,
+        component: () => import('../views/dashboard/admin/UsersView.vue'),
         name: 'usuarios',
         meta: { permiso: 'gestionar_usuarios' },
       },
@@ -138,19 +123,19 @@ const routes = [
       // ── Agrícola ─────────────────────────────────────────────────────────
       {
         path: 'comunidades',
-        component: ComunidadesView,
+        component: () => import('../views/dashboard/agricola/ComunidadesView.vue'),
         name: 'comunidades',
         meta: { permiso: 'gestionar_productores' },
       },
       {
         path: 'productores',
-        component: ProductoresView,
+        component: () => import('../views/dashboard/agricola/ProductoresView.vue'),
         name: 'productores',
         meta: { permiso: 'gestionar_productores' },
       },
       {
         path: 'parcelas',
-        component: ParcelasView,
+        component: () => import('../views/dashboard/agricola/ParcelasView.vue'),
         name: 'parcelas',
         meta: { permiso: 'gestionar_parcelas' },
       },
@@ -162,7 +147,7 @@ const routes = [
       },
       {
         path: 'cosechas',
-        component: CosechasView,
+        component: () => import('../views/dashboard/agricola/CosechasView.vue'),
         name: 'cosechas',
         meta: { permiso: 'registrar_cosechas' },
       },
@@ -176,13 +161,13 @@ const routes = [
       // ── Diagnóstico ──────────────────────────────────────────────────────
       {
         path: 'inspecciones',
-        component: InspeccionesView,
+        component: () => import('../views/dashboard/diagnostico/InspeccionesView.vue'),
         name: 'inspecciones',
         meta: { permiso: 'ver_inspecciones' },
       },
       {
         path: 'diagnosticos',
-        component: DiagnosticosView,
+        component: () => import('../views/dashboard/diagnostico/DiagnosticosView.vue'),
         name: 'diagnosticos',
         meta: { permiso: 'ver_diagnosticos' },
       },
@@ -206,7 +191,7 @@ const routes = [
       },
       {
         path: 'alertas',
-        component: AlertasView,
+        component: () => import('../views/dashboard/diagnostico/AlertasView.vue'),
         name: 'alertas',
         meta: { permiso: 'ver_alertas' },
       },

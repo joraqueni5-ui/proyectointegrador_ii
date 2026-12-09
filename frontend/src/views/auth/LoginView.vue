@@ -357,10 +357,11 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { computed, defineAsyncComponent, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import FaceCaptureModal from '@/components/FaceCaptureModal.vue';
+// La cámara facial (face-api + TensorFlow.js, ~1,3 MB) se descarga solo si se usa.
+const FaceCaptureModal = defineAsyncComponent(() => import('@/components/FaceCaptureModal.vue'));
 
 import authService from '@/services/modules/authService';
 import { FACE_RECOGNITION_ENABLED } from '@/services/api';
