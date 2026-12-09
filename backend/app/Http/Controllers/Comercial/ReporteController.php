@@ -40,7 +40,7 @@ class ReporteController extends Controller
 
         $reporte = $this->service->generar($tipo, $data);
 
-        $filename = 'reporte_'.$tipo.'_'.now()->format('Ymd_His').'.xlsx';
+        $filename = \App\Support\FormatoReporte::archivo($reporte['titulo'] ?? 'reporte', 'xlsx');
 
         return Excel::download(
             new ReporteExport($reporte, $data),
@@ -62,10 +62,10 @@ class ReporteController extends Controller
         $pdf = Pdf::loadView('reportes.comercial_pdf', [
             'reporte' => $reporte,
             'filtros' => $data,
-            'fechaGeneracion' => now()->format('d/m/Y H:i'),
+            'fechaGeneracion' => \App\Support\FormatoReporte::generado(),
         ])->setPaper('letter', 'landscape');
 
-        $filename = 'reporte_'.$tipo.'_'.now()->format('Ymd_His').'.pdf';
+        $filename = \App\Support\FormatoReporte::archivo($reporte['titulo'] ?? 'reporte', 'pdf');
 
         return $pdf->download($filename);
     }

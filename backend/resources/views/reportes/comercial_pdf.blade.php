@@ -98,20 +98,18 @@
 <body>
     <div class="header">
         <h1>{{ $reporte['titulo'] ?? 'Reporte' }}</h1>
+        <p>Fundación PROINPA · {{ \App\Support\FormatoReporte::periodo($filtros) }}</p>
         <p>Generado: {{ $fechaGeneracion }}</p>
-        <p>Sistema de gestión comercial e inventario</p>
     </div>
 
-    @if (!empty($filtros))
+    @if (!empty(\App\Support\FormatoReporte::filtros(array_diff_key($filtros, ['fecha_inicio' => 1, 'fecha_fin' => 1]))))
     <div class="section-title">Filtros aplicados</div>
 
     <div class="filters">
-        @foreach ($filtros as $key => $value)
-        @if ($value !== null && $value !== '')
-        <strong>{{ ucfirst(str_replace('_', ' ', $key)) }}:</strong>
+        @foreach (\App\Support\FormatoReporte::filtros(array_diff_key($filtros, ['fecha_inicio' => 1, 'fecha_fin' => 1])) as $etiqueta => $value)
+        <strong>{{ $etiqueta }}:</strong>
         {{ $value }}
         &nbsp;&nbsp;
-        @endif
         @endforeach
     </div>
     @endif
@@ -121,8 +119,8 @@
     <table class="summary">
         @foreach (($reporte['resumen'] ?? []) as $key => $value)
         <tr>
-            <td>{{ ucfirst(str_replace('_', ' ', $key)) }}</td>
-            <td>{{ $value }}</td>
+            <td>{{ \App\Support\FormatoReporte::etiqueta((string) $key) }}</td>
+            <td>{{ \App\Support\FormatoReporte::valor($value) }}</td>
         </tr>
         @endforeach
     </table>
@@ -142,7 +140,7 @@
             @forelse (($reporte['filas'] ?? []) as $fila)
             <tr>
                 @foreach ($fila as $valor)
-                <td>{{ $valor }}</td>
+                <td>{{ \App\Support\FormatoReporte::valor($valor) }}</td>
                 @endforeach
             </tr>
             @empty

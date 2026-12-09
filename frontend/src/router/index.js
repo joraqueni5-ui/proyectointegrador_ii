@@ -217,10 +217,10 @@ const routes = [
         meta: { permiso: 'gestionar_enfermedades' },
       },
       {
+        // B10: los reportes fitosanitarios viven ahora en la pantalla única de reportes.
         path: 'reportes-fitosanitarios',
-        component: () => import('../views/dashboard/diagnostico/ReportesFitosanitariosView.vue'),
         name: 'reportes-fitosanitarios',
-        meta: { permiso: { todos: ['ver_reportes', 'ver_diagnosticos'] } },
+        redirect: { name: 'reportes', query: { reporte: 'general' } },
       },
     ],
   },

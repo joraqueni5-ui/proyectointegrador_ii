@@ -198,9 +198,8 @@
     $filasPdf = array_slice($filas, 0, $limitePdf);
     $filasRestantes = max(count($filas) - count($filasPdf), 0);
 
-    $label = function ($value) {
-    return ucfirst(str_replace('_', ' ', (string) $value));
-    };
+    $label = fn ($value) => \App\Support\FormatoReporte::etiqueta((string) $value);
+    $filtrosLegibles = \App\Support\FormatoReporte::filtros(array_diff_key($filtros ?? [], ['fecha_inicio' => 1, 'fecha_fin' => 1]));
     @endphp
 
     <div class="header">
@@ -211,27 +210,25 @@
                 </td>
                 <td>
                     <h1>{{ $reporte['titulo'] ?? 'Reporte fitosanitario' }}</h1>
-                    <p>Sistema PROINPA — Seguimiento fitosanitario de parcelas, diagnósticos y alertas.</p>
+                    <p>Fundación PROINPA · {{ \App\Support\FormatoReporte::periodo($filtros ?? []) }}</p>
                 </td>
                 <td class="meta" style="width:185px;">
                     <strong>Fecha de generación</strong><br>
                     {{ $fechaGeneracion }}<br>
                     <strong>Total de filas</strong><br>
-                    {{ count($filas) }} registro(s)
+                    {{ \App\Support\FormatoReporte::valor(count($filas)) }} registro(s)
                 </td>
             </tr>
         </table>
     </div>
 
-    @if (!empty(array_filter($filtros ?? [])))
+    @if (!empty($filtrosLegibles))
     <div class="section-title">Filtros aplicados</div>
     <div class="filters">
-        @foreach ($filtros as $key => $value)
-        @if ($value !== null && $value !== '')
+        @foreach ($filtrosLegibles as $etiqueta => $value)
         <span class="filter-item">
-            <strong>{{ $label($key) }}:</strong> {{ $value }}
+            <strong>{{ $etiqueta }}:</strong> {{ $value }}
         </span>
-        @endif
         @endforeach
     </div>
     @endif
@@ -244,7 +241,7 @@
             @foreach ($grupo as $key => $value)
             <td>
                 <span class="label">{{ $label($key) }}</span>
-                <span class="value">{{ $value }}</span>
+                <span class="value">{{ \App\Support\FormatoReporte::valor($value) }}</span>
             </td>
             @endforeach
 
@@ -261,7 +258,7 @@
     @if ($filasRestantes > 0)
     <div class="notice">
         Para evitar cortes y mantener el diseño listo para impresión, este PDF muestra los primeros
-        {{ $limitePdf }} registros del detalle. El Excel conserva el reporte completo con {{ count($filas) }} registros.
+        {{ $limitePdf }} registros del detalle. El Excel conserva el reporte completo con {{ \App\Support\FormatoReporte::valor(count($filas)) }} registros.
     </div>
     @endif
 
@@ -278,7 +275,7 @@
             @forelse ($filasPdf as $fila)
             <tr>
                 @foreach ($fila as $valor)
-                <td>{{ $valor ?: '—' }}</td>
+                <td>{{ \App\Support\FormatoReporte::valor($valor) }}</td>
                 @endforeach
             </tr>
             @empty

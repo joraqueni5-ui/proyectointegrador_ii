@@ -50,19 +50,7 @@ export const MENU = [
       { etiqueta: 'Cotizaciones', to: '/dashboard/cotizaciones', permiso: 'gestionar_cotizaciones' },
     ],
   },
-  {
-    id: 'reportes',
-    etiqueta: 'Reportes',
-    icono: 'ti-chart-bar',
-    hijos: [
-      {
-        etiqueta: 'Fitosanitarios',
-        to: '/dashboard/reportes-fitosanitarios',
-        permiso: { todos: ['ver_reportes', 'ver_diagnosticos'] },
-      },
-      { etiqueta: 'Comerciales', to: '/dashboard/reportes', permiso: 'ver_reportes' },
-    ],
-  },
+  { id: 'reportes', etiqueta: 'Reportes', icono: 'ti-chart-bar', to: '/dashboard/reportes', permiso: 'ver_reportes' },
   { id: 'usuarios', etiqueta: 'Usuarios', icono: 'ti-users', to: '/dashboard/usuarios', permiso: 'gestionar_usuarios' },
 ];
 

@@ -110,3 +110,5 @@ Antes no existía ninguna validación de "no vender producto vencido" porque la 
 | Ventas (B9) | `GET /api/ventas/sugerencias` (nuevo) | no existía | `gestionar_ventas` o `gestionar_cotizaciones`; `id_productor` obligatorio y existente (422 si no) | VentasCotizacionesB9Test |
 | Cotizaciones (B9) | `GET /api/cotizaciones/resumen` (nuevo) | no existía | `gestionar_cotizaciones`; por aprobar, por vencer (7 días), vencidas, convertidas (total y del mes) | VentasCotizacionesB9Test |
 | Cotizaciones (B9) | rechazo | modal propio | motivo obligatorio, recortado, máximo 500 (igual al backend) | navegador |
+| Reportes (B10) | fechas de la pantalla | dos componentes distintos con reglas propias | «Desde» y «Hasta» ≤ hoy; «Hasta» ≥ «Desde» y rango ≤ 3 años (igual al backend); con error, Excel y PDF quedan deshabilitados y no se pide la vista previa | tests/reportes.test.mjs + navegador |
+| Reportes (B10) | PDF y Excel | `1234.5`, ids en los filtros y «Critico» sin tilde | formato boliviano, nombres en los filtros, «Crítico» | ReportesFormatoTest |

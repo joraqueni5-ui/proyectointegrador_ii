@@ -241,7 +241,7 @@ class ReporteFitosanitarioService
                     'enfermedad' => $enfermedad,
                     'diagnosticos' => $grupo->count(),
                     'parcelas_afectadas' => $grupo->pluck('inspeccion.id_parcela')->unique()->count(),
-                    'confianza_promedio' => number_format((float) $grupo->avg(fn ($item) => $item['diagnostico']->porcentaje_confianza), 1).'%',
+                    'confianza_promedio' => number_format((float) $grupo->avg(fn ($item) => $item['diagnostico']->porcentaje_confianza), 1, ',', '.').' %',
                     'severidad_dominante' => $this->limpiar($this->valorFrecuente($grupo->map(fn ($item) => $item['diagnostico']->nivel_severidad))),
                     'riesgo_principal' => $this->riesgosTexto($alertas),
                     'parcelas_relevantes' => $this->recortar($grupo->map(fn ($item) => $this->nombreParcela($item['inspeccion']))->unique()->implode(', '), 90),
@@ -732,9 +732,8 @@ class ReporteFitosanitarioService
             return '—';
         }
 
-        return $parcela->nombre_referencial
-            ? $parcela->codigo_parcela.' — '.$parcela->nombre_referencial
-            : $parcela->codigo_parcela;
+        // Nombre legible (accessor del modelo): el nombre referencial o, si falta, el código.
+        return $parcela->nombre_visible ?? '—';
     }
 
     private function fecha($value): string
@@ -754,7 +753,7 @@ class ReporteFitosanitarioService
             return '—';
         }
 
-        return str_replace('_', ' ', (string) $valor);
+        return preg_replace('/\bCritico\b/u', 'Crítico', str_replace('_', ' ', (string) $valor));
     }
 
     private function recortar($texto, int $limite = 80): string
