@@ -47,6 +47,7 @@
 </template>
 
 <script setup>
+import { hoyIso } from '@/utils/fechas';
 import { computed } from 'vue';
 import { etapaDe, progresoCultivo } from '@/utils/cultivo';
 import { fecha, numero, toneladas } from '@/utils/formato';
@@ -76,7 +77,7 @@ const tono = computed(() => {
 const fechaCorta = (v) => {
   const texto = fecha(v);
 
-  return String(v ?? '').slice(0, 4) === String(new Date().getFullYear()) ? texto.replace(/ \d{4}$/, '') : texto;
+  return String(v ?? '').slice(0, 4) === hoyIso().slice(0, 4) ? texto.replace(/ \d{4}$/, '') : texto;
 };
 
 const textoCosecha = computed(() => {

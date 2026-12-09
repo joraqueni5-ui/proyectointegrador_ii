@@ -22,7 +22,7 @@ class CotizacionDTO
             id_usuario: (int) $data['id_usuario'],
             metodo_pago: $data['metodo_pago'] ?? 'Efectivo',
             detalles: $data['detalles'] ?? [],
-            fecha_emision: $data['fecha_emision'] ?? now()->toDateString(),
+            fecha_emision: $data['fecha_emision'] ?? \App\Support\Fecha::hoy(),
             fecha_vencimiento: $data['fecha_vencimiento'] ?? null,
             descuento: isset($data['descuento']) ? (float) $data['descuento'] : 0,
             observaciones: $data['observaciones'] ?? null,

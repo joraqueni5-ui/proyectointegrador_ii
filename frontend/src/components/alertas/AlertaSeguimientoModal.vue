@@ -282,6 +282,7 @@ const fechaMinima = computed(() => {
   const ahora = new Date();
 
   return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/La_Paz',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -478,6 +479,7 @@ function formatearParaInput(fecha) {
   }
 
   return new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/La_Paz',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+import { hoyIso } from '@/utils/fechas';
 defineProps({
   alertas: {
     type: Array,
@@ -130,7 +131,7 @@ function vencida(alerta) {
     return false;
   }
 
-  return new Date(alerta.fecha_limite_accion) < new Date() && alerta.estado === 'Activa';
+  return String(alerta.fecha_limite_accion).slice(0, 10) < hoyIso() && alerta.estado === 'Activa';
 }
 
 /* ============================================================

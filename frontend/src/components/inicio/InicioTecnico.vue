@@ -88,6 +88,7 @@
 </template>
 
 <script setup>
+import { saludoLaPaz } from '@/utils/fechas';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from '@/components/ui/BaseButton.vue';
@@ -125,12 +126,8 @@ const error = ref('');
 const rotas = reactive(new Set());
 
 const nombre = String(usuario.name || '').split(' ')[0] || 'de nuevo';
-const saludo = (() => {
-  const h = new Date().getHours();
-
-  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-})();
-const fechaHoy = new Date().toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
+const saludo = saludoLaPaz();
+const fechaHoy = new Date().toLocaleDateString('es-BO', { timeZone: 'America/La_Paz', weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase());
 
 const porHora = (a, b) => String(a.fecha_visita).localeCompare(String(b.fecha_visita)) || String(a.hora_visita || '').localeCompare(String(b.hora_visita || ''));
 const deHoy = computed(() => visitas.value.filter((v) => String(v.fecha_visita).slice(0, 10) === hoy && v.estado !== 'No_realizada').sort(porHora));

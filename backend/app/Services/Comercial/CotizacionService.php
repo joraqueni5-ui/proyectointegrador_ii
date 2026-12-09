@@ -199,7 +199,7 @@ class CotizacionService
                 'id_usuario' => $idUsuario,
                 'tipo' => 'Venta',
                 'metodo_pago' => $cotizacion->metodo_pago,
-                'fecha_emision' => now()->toDateString(),
+                'fecha_emision' => \App\Support\Fecha::hoy(),
                 'fecha_vencimiento' => $cotizacion->fecha_vencimiento?->toDateString(),
                 'descuento' => (float) $cotizacion->descuento,
                 'observaciones' => "Venta generada desde cotización #{$cotizacion->nro_cotizacion}",
@@ -232,7 +232,7 @@ class CotizacionService
 
     private function validarVigencia(Cotizacion $cotizacion): void
     {
-        if ($cotizacion->fecha_vencimiento && $cotizacion->fecha_vencimiento->lt(today())) {
+        if ($cotizacion->fecha_vencimiento && $cotizacion->fecha_vencimiento->lt(\App\Support\Fecha::ahora()->startOfDay())) {
             throw new ReglaNegocioException('La cotización está vencida. Registre una nueva cotización con precios actualizados.');
         }
     }

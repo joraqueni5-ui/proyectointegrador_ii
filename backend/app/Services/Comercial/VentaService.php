@@ -37,7 +37,7 @@ class VentaService
 
         $facturasVencidas = Factura::where('estado', 'Pendiente')
             ->whereNotNull('fecha_vencimiento')
-            ->whereDate('fecha_vencimiento', '<', now()->toDateString())
+            ->whereDate('fecha_vencimiento', '<', \App\Support\Fecha::hoy())
             ->count();
 
         return [
@@ -194,7 +194,7 @@ class VentaService
                     'tipo' => 'Entrada',
                     'cantidad' => (float) $salida->cantidad,
                     'motivo' => 'Devolucion',
-                    'fecha_movimiento' => now()->toDateString(),
+                    'fecha_movimiento' => \App\Support\Fecha::hoy(),
                     'observaciones' => "Anulación de factura #{$factura->nro_factura}",
                 ]));
             }

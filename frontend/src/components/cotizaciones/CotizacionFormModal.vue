@@ -290,6 +290,7 @@
 </template>
 
 <script setup>
+import { hoyIso } from '@/utils/fechas';
 import { errorDeFechas } from '@/utils/fechaCampo';
 import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
@@ -355,7 +356,7 @@ function defaultForm() {
   return {
     id_productor: '',
     metodo_pago: 'Efectivo',
-    fecha_emision: new Date().toISOString().slice(0, 10),
+    fecha_emision: hoyIso(),
     fecha_vencimiento: '',
     descuento: 0,
     observaciones: '',

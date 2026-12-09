@@ -4,6 +4,7 @@
 // Cada regla recibe (valor, formulario) y devuelve '' si es válida o el mensaje de error en español.
 
 import { reactive } from 'vue';
+import { hoyIso } from '@/utils/fechas';
 
 const texto = (valor) => String(valor ?? '').trim();
 
@@ -76,11 +77,8 @@ export const fechaNacimientoAdulta = () => (valor) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return 'La fecha de nacimiento no tiene un formato válido.';
   if (t < '1900-01-01') return 'La fecha de nacimiento no puede ser anterior al año 1900.';
 
-  const limite = new Date();
-
-  limite.setFullYear(limite.getFullYear() - 18);
-
-  const iso = `${limite.getFullYear()}-${String(limite.getMonth() + 1).padStart(2, '0')}-${String(limite.getDate()).padStart(2, '0')}`;
+  const hoy = hoyIso();
+  const iso = `${Number(hoy.slice(0, 4)) - 18}${hoy.slice(4)}`; // hoy en La Paz, 18 años atrás
 
   return t <= iso ? '' : 'El productor debe ser mayor de edad (al menos 18 años).';
 };

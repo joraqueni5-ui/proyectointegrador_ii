@@ -154,6 +154,7 @@
 </template>
 
 <script setup>
+import { hoyIso } from '@/utils/fechas';
 import { errorDeFechas } from '@/utils/fechaCampo';
 import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
@@ -187,7 +188,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'save']);
 
 const localError = ref('');
-const today = new Date().toISOString().slice(0, 10);
+const today = hoyIso();
 
 const motivosEntrada = [
   'Compra',

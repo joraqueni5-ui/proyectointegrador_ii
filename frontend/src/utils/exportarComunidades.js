@@ -1,3 +1,4 @@
+import { hoyIso } from '@/utils/fechas';
 // Exportación de la lista de comunidades (PDF y Excel). Las librerías pesadas se cargan solo al
 // exportar, para no engordar la carga inicial. Formato boliviano en todas las cifras.
 
@@ -36,7 +37,7 @@ function metadatos(lista, usuario, filtros) {
   };
 }
 
-const hoy = () => new Date().toISOString().slice(0, 10);
+const hoy = () => hoyIso();
 
 export async function exportarComunidadesPdf(lista, usuario, filtros) {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);

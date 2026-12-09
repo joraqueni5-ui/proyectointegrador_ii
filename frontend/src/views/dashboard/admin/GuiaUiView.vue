@@ -210,6 +210,7 @@
 </template>
 
 <script setup>
+import { hoyIso, sumarDias } from '@/utils/fechas';
 import { computed, reactive, ref, watch } from 'vue';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseInput from '@/components/ui/BaseInput.vue';
@@ -255,11 +256,7 @@ const gruposEstado = [
 ];
 
 const haceDias = (n) => {
-  const d = new Date();
-
-  d.setDate(d.getDate() - n);
-
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return sumarDias(hoyIso(), -n);
 };
 
 // ----- campos de ejemplo

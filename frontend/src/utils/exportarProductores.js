@@ -1,3 +1,4 @@
+import { hoyIso } from '@/utils/fechas';
 // Exportación de productores (PDF y Excel). Las librerías se cargan solo al exportar.
 import { hectareas, numero } from '@/utils/formato';
 
@@ -34,7 +35,7 @@ function metadatos(lista, usuario, filtros) {
   };
 }
 
-const hoy = () => new Date().toISOString().slice(0, 10);
+const hoy = () => hoyIso();
 
 export async function exportarProductoresPdf(lista, usuario, filtros) {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);

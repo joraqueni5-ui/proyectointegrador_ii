@@ -295,6 +295,7 @@
 </template>
 
 <script setup>
+import { hoyIso } from '@/utils/fechas';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { ref, computed, onMounted, provide } from 'vue';
 import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
@@ -784,7 +785,7 @@ function exportUsersPdf() {
     },
   });
 
-  doc.save(`reporte_usuarios_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.save(`reporte_usuarios_${hoyIso()}.pdf`);
 }
 
 function exportUsersExcel() {
@@ -834,6 +835,6 @@ function exportUsersExcel() {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
 
-  saveAs(blob, `reporte_usuarios_${new Date().toISOString().slice(0, 10)}.xlsx`);
+  saveAs(blob, `reporte_usuarios_${hoyIso()}.xlsx`);
 }
 </script>

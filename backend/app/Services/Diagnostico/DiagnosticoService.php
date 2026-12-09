@@ -454,7 +454,7 @@ class DiagnosticoService
 
                 'accion_recomendada' => $accionRecomendada,
 
-                'fecha_emision' => now()->toDateString(),
+                'fecha_emision' => \App\Support\Fecha::hoy(),
 
                 'fecha_limite_accion' => now()
                     ->addDays($diasParaActuar)

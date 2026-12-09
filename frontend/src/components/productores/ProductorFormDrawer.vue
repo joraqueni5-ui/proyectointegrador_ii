@@ -62,6 +62,7 @@
 </template>
 
 <script setup>
+import { hoyIso } from '@/utils/fechas';
 import { computed, reactive, ref, watch } from 'vue';
 import FormDrawer from '@/components/ui/FormDrawer.vue';
 import FormSection from '@/components/ui/FormSection.vue';
@@ -123,11 +124,9 @@ const { errores, validarCampo, limpiar } = useValidacion(form, esquema);
 const mensaje = (campo) => errores[campo] || props.erroresServidor?.[campo] || '';
 
 const maxNacimiento = computed(() => {
-  const d = new Date();
+  const hoy = hoyIso();
 
-  d.setFullYear(d.getFullYear() - 18);
-
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return `${Number(hoy.slice(0, 4)) - 18}${hoy.slice(4)}`;
 });
 
 const opcionesComunidad = computed(() =>

@@ -46,7 +46,7 @@ class InspeccionService
                 $query->whereDate('fecha_visita', '<=', $hasta);
             })
             ->when($filtros['atrasadas'] ?? false, function ($query) {
-                $query->where('estado', 'Pendiente')->whereDate('fecha_visita', '<', today());
+                $query->where('estado', 'Pendiente')->whereDate('fecha_visita', '<', \App\Support\Fecha::hoy());
             })
             ->when($filtros['diagnostico_elegible'] ?? false, function ($query) {
                 $query
@@ -76,7 +76,7 @@ class InspeccionService
         return [
             'total' => (int) $porEstado->sum(),
             'por_estado' => collect($estados)->mapWithKeys(fn ($e) => [$e => (int) ($porEstado[$e] ?? 0)])->all(),
-            'atrasadas' => Inspeccion::where('estado', 'Pendiente')->whereDate('fecha_visita', '<', today())->count(),
+            'atrasadas' => Inspeccion::where('estado', 'Pendiente')->whereDate('fecha_visita', '<', \App\Support\Fecha::hoy())->count(),
         ];
     }
 

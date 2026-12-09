@@ -116,6 +116,7 @@
 </template>
 
 <script setup>
+import { partesLaPaz } from '@/utils/fechas';
 import { ref, computed, onMounted, provide } from 'vue';
 import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
 
@@ -176,9 +177,9 @@ const totalSalidas = computed(() => {
 });
 
 const movimientosMes = computed(() => {
-  const ahora = new Date();
-  const mes = ahora.getMonth();
-  const anio = ahora.getFullYear();
+  const ahora = partesLaPaz();
+  const mes = ahora.mes - 1;
+  const anio = ahora.anio;
 
   return movimientos.value.filter((mov) => {
     if (!mov.fecha_movimiento) {

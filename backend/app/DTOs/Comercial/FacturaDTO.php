@@ -27,7 +27,7 @@ class FacturaDTO
             tipo: $data['tipo'] ?? 'Venta',
             metodo_pago: $metodoPago,
             detalles: $data['detalles'] ?? [],
-            fecha_emision: $data['fecha_emision'] ?? now()->toDateString(),
+            fecha_emision: $data['fecha_emision'] ?? \App\Support\Fecha::hoy(),
             fecha_vencimiento: $data['fecha_vencimiento'] ?? null,
             descuento: isset($data['descuento']) ? (float) $data['descuento'] : 0,
             observaciones: $data['observaciones'] ?? null,

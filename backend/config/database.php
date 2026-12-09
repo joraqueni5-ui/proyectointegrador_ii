@@ -93,6 +93,9 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
+            // Sesión de PostgreSQL en la misma zona que la aplicación (solo afecta a now()/CURRENT_DATE en SQL;
+            // las columnas son timestamp sin zona y las escribe Laravel en APP_TIMEZONE).
+            'timezone' => env('DB_TIMEZONE', env('APP_TIMEZONE', 'America/La_Paz')),
             'search_path' => 'public',
             'sslmode' => 'prefer',
         ],

@@ -184,7 +184,7 @@ class StoreInspeccionRequest extends FormRequest
             if (
                 in_array($estado, ['En_proceso', 'Completada', 'Validada']) &&
                 $fechaVisita &&
-                $fechaVisita > now()->toDateString()
+                $fechaVisita > \App\Support\Fecha::hoy()
             ) {
                 $validator->errors()->add(
                     'fecha_visita',

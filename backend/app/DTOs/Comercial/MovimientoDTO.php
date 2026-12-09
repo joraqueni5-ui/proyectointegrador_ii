@@ -29,7 +29,7 @@ class MovimientoDTO
                 ? (int) $data['id_factura']
                 : null,
             observaciones: $data['observaciones'] ?? null,
-            fecha_movimiento: $data['fecha_movimiento'] ?? now()->toDateString(),
+            fecha_movimiento: $data['fecha_movimiento'] ?? \App\Support\Fecha::hoy(),
         );
     }
 

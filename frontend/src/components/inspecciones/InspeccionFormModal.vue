@@ -206,6 +206,7 @@
 </template>
 
 <script setup>
+import { hoyIso } from '@/utils/fechas';
 import { errorDeFechas } from '@/utils/fechaCampo';
 import BaseTime from '@/components/ui/BaseTime.vue';
 import BaseDate from '@/components/ui/BaseDate.vue';
@@ -255,7 +256,7 @@ const emit = defineEmits(['close', 'save']);
 const localError = ref('');
 const form = reactive(defaultForm());
 
-const hoy = computed(() => new Date().toISOString().split('T')[0]);
+const hoy = computed(() => hoyIso());
 
 const parcelasFiltradas = computed(() => {
   return props.parcelas.filter((parcela) => {
@@ -348,7 +349,7 @@ function defaultForm() {
 
     id_parcela: '',
     id_cultivo: '',
-    fecha_visita: new Date().toISOString().split('T')[0],
+    fecha_visita: hoyIso(),
     hora_visita: '',
     id_etapa_fenologica: '',
     condicion_climatica: '',

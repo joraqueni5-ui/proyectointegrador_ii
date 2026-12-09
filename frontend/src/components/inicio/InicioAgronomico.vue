@@ -40,6 +40,7 @@
 </template>
 
 <script setup>
+import { saludoLaPaz } from '@/utils/fechas';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import KpiCard from '@/components/ui/KpiCard.vue';
@@ -92,11 +93,7 @@ const totalPendientes = ref(0);
 const cargandoDiag = ref(puedeVerDiagnosticos);
 
 const nombre = String(usuario.name || 'de nuevo').split(' ')[0];
-const saludo = (() => {
-  const h = new Date().getHours();
-
-  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-})();
+const saludo = saludoLaPaz();
 
 async function cargarInicio() {
   cargando.value = true;

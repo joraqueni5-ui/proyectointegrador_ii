@@ -93,6 +93,8 @@
 </template>
 
 <script setup>
+import { partesLaPaz } from '@/utils/fechas';
+import { saludoLaPaz } from '@/utils/fechas';
 import { computed, onMounted, ref, watch } from 'vue';
 import KpiCard from '@/components/ui/KpiCard.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
@@ -136,11 +138,7 @@ const movimientos = ref([]);
 const error = ref('');
 
 const nombre = String(usuario.name || '').split(' ')[0] || 'de nuevo';
-const saludo = (() => {
-  const h = new Date().getHours();
-
-  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-})();
+const saludo = saludoLaPaz();
 
 const resumen = computed(() => {
   const partes = [];
@@ -177,7 +175,8 @@ onMounted(async () => {
   resumenInventario.value = inv?.data || null;
   // Los 6 meses hasta el actual, con 0 en los meses sin ventas (el eje de tiempo no se salta meses).
   const porMes = new Map(normalizeList(tend?.data || []).map((m) => [String(m.mes), m]));
-  const hoy = new Date();
+  const ahoraLP = partesLaPaz();
+  const hoy = new Date(ahoraLP.anio, ahoraLP.mes - 1, 1);
 
   tendencia.value = puedeVentas
     ? Array.from({ length: 6 }, (_, k) => {

@@ -186,6 +186,7 @@
 </template>
 
 <script setup>
+import { ahoraIsoLaPaz } from '@/utils/fechas';
 import { computed, onMounted, ref } from 'vue';
 import alertaService from '@/services/modules/alertaService';
 import { obtenerMensajeError } from '@/services/errorService';
@@ -550,14 +551,14 @@ async function marcarLeida(alerta) {
 
     actualizarAlertaLocal(alerta.id, {
       leida: true,
-      fecha_lectura: new Date().toISOString(),
+      fecha_lectura: ahoraIsoLaPaz(),
     });
 
     if (alertaSeleccionada.value?.id === alerta.id) {
       alertaSeleccionada.value = {
         ...alertaSeleccionada.value,
         leida: true,
-        fecha_lectura: new Date().toISOString(),
+        fecha_lectura: ahoraIsoLaPaz(),
       };
     }
 

@@ -2,7 +2,7 @@
 // de inicio (config/agricola.php -> GET /api/configuracion/agricola). Por defecto 7: la campaña
 // 2025–2026 va del 1-jul-2025 al 30-jun-2026.
 
-import { partesFecha } from '@/utils/fechas';
+import { hoyIso, partesFecha } from '@/utils/fechas';
 
 let mesInicio = 7;
 
@@ -30,11 +30,6 @@ export async function cargarConfigAgricola() {
 
 const dos = (n) => String(n).padStart(2, '0');
 
-function hoyIso() {
-  const d = new Date();
-
-  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
-}
 
 /**
  * @param {string|null} fecha AAAA-MM-DD (o ISO); sin valor, hoy.
