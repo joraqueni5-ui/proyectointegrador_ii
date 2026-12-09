@@ -18,8 +18,9 @@ class VentaService
 
     public function dashboard(): array
     {
-        $mesActual = now()->month;
-        $anio = now()->year;
+        // Mes en curso según la hora de La Paz (no la del servidor).
+        $mesActual = \App\Support\Fecha::ahora()->month;
+        $anio = \App\Support\Fecha::ahora()->year;
 
         $facturasMes = Factura::whereMonth('fecha_emision', $mesActual)
             ->whereYear('fecha_emision', $anio)
@@ -43,6 +44,7 @@ class VentaService
         return [
             'ventas_mes' => (float) $ventasMes,
             'facturas_emitidas' => $facturasMesCnt,
+            'ticket_promedio' => $facturasMesCnt > 0 ? round((float) $ventasMes / $facturasMesCnt, 2) : 0.0,
             'saldos_pendientes' => (float) $saldosPendientes,
             'productores_pend' => $productoresPendientes,
             'facturas_vencidas' => $facturasVencidas,
@@ -80,6 +82,7 @@ class VentaService
             'usuario:id,name,paterno,materno',
             'detalles.producto:id,codigo_producto,nombre_producto,categoria,unidad_medida',
             'movimientos.almacen:id,nombre_almacen',
+            'movimientos.producto:id,nombre_producto,unidad_medida',
         ]);
     }
 

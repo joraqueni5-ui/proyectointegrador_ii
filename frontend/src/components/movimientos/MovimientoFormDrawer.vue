@@ -150,6 +150,7 @@
 </template>
 
 <script setup>
+import { aNumero } from '@/utils/numeros';
 import { computed, reactive, ref, watch } from 'vue';
 import FormDrawer from '@/components/ui/FormDrawer.vue';
 import FormSection from '@/components/ui/FormSection.vue';
@@ -231,17 +232,6 @@ const opcionesProducto = computed(() =>
       return opcionProducto(p, { almacen: almacen.value.nombre_almacen, stock: Number(inv?.stock_actual ?? 0) });
     }),
 );
-
-// Número escrito con coma o punto decimal («12,5» o «12.5»).
-function aNumero(texto) {
-  const t = String(texto ?? '').trim().replace(/\s/g, '');
-
-  if (!t) return null;
-
-  const normal = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t;
-
-  return /^-?\d+(\.\d+)?$/.test(normal) ? Number(normal) : NaN;
-}
 
 const cantidadNum = computed(() => aNumero(form.cantidad));
 

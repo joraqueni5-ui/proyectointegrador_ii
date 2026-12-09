@@ -1,520 +1,327 @@
 <template>
-  <section class="cotizaciones-page fade-in">
-    <!-- CONTEXTBAR -->
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size:14px"></i>
-        <span>›</span>
-        <span>Comercial</span>
-        <span>›</span>
-        <span class="cur">Cotizaciones</span>
-      </div>
+  <div class="pagina ct">
+    <PageHeader titulo="Cotizaciones" :migas="[{ texto: 'Comercial' }, { texto: 'Cotizaciones' }]" :resumen="`No descuentan stock. Vencen a los ${resumen.dias_validez} días y se convierten en venta una sola vez.`">
+      <BaseButton icono="ti-file-plus" @click="router.push({ name: 'nueva-venta', query: { tipo: 'cotizacion' } })">Nueva cotización</BaseButton>
+    </PageHeader>
 
-      <div class="cbar-right">
-        <button
-          class="btn btn-p"
-          type="button"
-          @click="openCreate"
-        >
-          <i class="ti ti-file-plus"></i>
-          Nueva cotización
-        </button>
-      </div>
+    <div class="ct__kpis">
+      <KpiCard etiqueta="Por aprobar" :valor="cargandoResumen ? '…' : numero(resumen.por_aprobar, { decimales: 0 })" contexto="Esperan aprobación" icono="ti-hourglass" :alerta="resumen.por_aprobar > 0" />
+      <KpiCard etiqueta="Por vencer" :valor="cargandoResumen ? '…' : numero(resumen.por_vencer, { decimales: 0 })" :contexto="resumen.vencidas ? `En 7 días · ${numero(resumen.vencidas, { decimales: 0 })} ya vencidas` : 'En los próximos 7 días'" icono="ti-calendar-time" :alerta="resumen.por_vencer > 0" />
+      <KpiCard etiqueta="Convertidas en venta" :valor="cargandoResumen ? '…' : numero(resumen.convertidas, { decimales: 0 })" :contexto="`${numero(resumen.convertidas_mes, { decimales: 0 })} este mes`" icono="ti-receipt" />
     </div>
 
-    <!-- HEADER -->
-    <div class="pg-header cotizaciones-header">
-      <div>
-        <div class="pg-title">Cotizaciones comerciales</div>
-        <div class="pg-sub">
-          Gestiona propuestas de venta antes de confirmar salida de inventario.
-        </div>
-      </div>
+    <p v-if="error" class="ct__error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>{{ error }}
+      <BaseButton variante="fantasma" icono="ti-refresh" @click="cargar">Reintentar</BaseButton>
+    </p>
 
-      <button
-        class="btn btn-s"
-        type="button"
-        :disabled="loading"
-        @click="cargarTodo"
-      >
-        <i class="ti ti-refresh"></i>
-        {{ loading ? 'Actualizando...' : 'Actualizar' }}
-      </button>
-    </div>
+    <FilterBar v-model:busqueda="busqueda" v-model:activo="filtro" placeholder="Buscar por número o cliente…" :filtros="FILTROS" />
 
-    <!-- MENSAJES -->
-    <div v-if="pageError" class="cotizaciones-error">
-      {{ pageError }}
-    </div>
+    <DataTable
+      :columnas="COLUMNAS"
+      :filas="cotizaciones"
+      :cargando="cargando"
+      :pagina="pagina"
+      :por-pagina="POR_PAGINA"
+      :total="total"
+      :acciones="accionesDe"
+      vacio-titulo="Sin cotizaciones"
+      vacio-texto="No hay cotizaciones con esos filtros."
+      vacio-icono="ti-file-invoice"
+      @ver="verDetalle"
+      @accion="alAccion"
+      @cambiar-pagina="cambiarPagina"
+    >
+      <template #celda-nro_cotizacion="{ fila }">
+        <strong>{{ fila.nro_cotizacion || `COT-${fila.id}` }}</strong>
+        <span class="ct__sec">{{ fila.detalles?.length || 0 }} producto(s)</span>
+      </template>
+      <template #celda-cliente="{ fila }">
+        <strong class="ct__nombre">{{ fila.productor?.nombre_completo || 'Sin cliente' }}</strong>
+        <span class="ct__sec">{{ fila.productor?.telefono || 'Sin teléfono' }}</span>
+      </template>
+      <template #celda-fecha="{ fila }">
+        {{ fecha(fila.fecha_emision) }}
+        <span v-if="fila.fecha_vencimiento" class="ct__sec" :class="{ 'ct__vencida': vencida(fila) }">{{ vencida(fila) ? 'Venció' : 'Vence' }} {{ fecha(fila.fecha_vencimiento) }}</span>
+      </template>
+      <template #celda-total="{ fila }"><strong>{{ bolivianos(fila.monto_total) }}</strong></template>
+      <template #celda-estado="{ fila }">
+        <StatusBadge :texto="fila.estado" :tono="TONO[fila.estado] || 'gris'" />
+        <span v-if="fila.factura" class="ct__sec">Venta #{{ fila.factura.nro_factura }}</span>
+      </template>
+    </DataTable>
 
-    <div v-if="successMessage" class="cotizaciones-success">
-      <i class="ti ti-circle-check"></i>
-      {{ successMessage }}
-    </div>
+    <DetailDrawer v-model="drawer" :titulo="detalle ? detalle.nro_cotizacion || `COT-${detalle.id}` : 'Cotización'" subtitulo="Detalle de la cotización">
+      <template #estado><StatusBadge v-if="detalle" :texto="detalle.estado" :tono="TONO[detalle.estado] || 'gris'" /></template>
+      <p v-if="cargandoDetalle" class="ct__sec">Cargando detalle…</p>
+      <DocumentoComercialPanel v-else :doc="detalle" tipo="cotizacion" />
+      <template #acciones>
+        <BaseButton v-for="a in (detalle ? accionesDe(detalle) : [])" :key="a.id" :variante="a.peligro ? 'peligro' : a.id === 'convertir' || a.id === 'aprobar' ? 'primario' : 'secundario'" :icono="a.icono" @click="alAccion({ id: a.id, fila: detalle })">{{ a.etiqueta }}</BaseButton>
+      </template>
+    </DetailDrawer>
 
-    <!-- KPIS -->
-    <CotizacionesKpis
-      v-if="!loading"
-      :total="cotizaciones.length"
-      :pendientes="conteo.pendientes"
-      :aprobadas="conteo.aprobadas"
-      :convertidas="conteo.convertidas"
-      :rechazadas="conteo.rechazadas"
-    />
-
-    <!-- PANEL PRINCIPAL -->
-    <div class="cotizaciones-card">
-      <CotizacionesFiltros
-        v-model:busqueda="busqueda"
-        v-model:estado="filtroEstado"
-        :loading="loading"
-        @buscar="buscarCotizaciones"
-        @limpiar="limpiarFiltros"
-        @actualizar="cargarTodo"
+    <ConfirmDialog
+      v-model="confirmar"
+      :titulo="textos.titulo"
+      :texto-confirmar="textos.boton"
+      :peligro="accion === 'anular' || accion === 'rechazar'"
+      :cargando="trabajando"
+      @confirmar="ejecutar"
+    >
+      <p class="ct__confirm">{{ textos.mensaje }}</p>
+      <ul v-if="accion === 'convertir' && objetivo?.detalles?.length" class="ct__lista">
+        <li v-for="d in objetivo.detalles" :key="d.id">{{ numero(d.cantidad, { decimales: 3 }) }} {{ d.producto?.unidad_medida || '' }} de {{ d.producto?.nombre_producto || 'producto' }}<template v-if="d.almacen"> de {{ d.almacen.nombre_almacen }}</template></li>
+      </ul>
+      <BaseInput
+        v-if="accion === 'rechazar'"
+        v-model="motivo"
+        etiqueta="Motivo del rechazo"
+        obligatorio
+        multilinea
+        :filas="3"
+        :maxlength="500"
+        placeholder="Ejemplo: el cliente pidió otro producto"
+        :error="errorMotivo"
+        :mostrar-errores="intentoMotivo"
       />
-
-      <div v-if="loading" class="cotizaciones-loading">
-        <div class="spinner"></div>
-        <span>Cargando cotizaciones...</span>
-      </div>
-
-      <CotizacionesTabla
-        v-else
-        :cotizaciones="cotizaciones"
-        :saving="saving"
-        @ver="verDetalle"
-        @aprobar="aprobarCotizacion"
-        @rechazar="openRechazarModal"
-        @convertir="convertirVenta"
-        @anular="anularCotizacion"
-      />
-
-      <PaginacionTabla
-        :pagination="pagination"
-        etiqueta="cotizaciones registradas"
-        :disabled="loading"
-        @change-page="cambiarPagina"
-      />
-    </div>
-  </section>
-
-  <!-- MODALES FUERA DEL LAYOUT PARA QUE NO LOS TAPE EL SIDEBAR -->
-  <Teleport to="body">
-    <!-- MODAL NUEVA COTIZACIÓN -->
-    <CotizacionFormModal
-      v-if="showFormModal"
-      :productores="productores"
-      :productos="productos"
-      :almacenes="almacenes"
-      :saving="saving"
-      :error="formError"
-      @close="closeCreate"
-      @save="handleSave"
-    />
-
-    <!-- MODAL DETALLE -->
-    <CotizacionDetalleModal
-      v-if="showDetalleModal"
-      :cotizacion="detalleActual"
-      @close="closeDetalle"
-    />
-
-    <!-- MODAL RECHAZAR -->
-    <CotizacionRechazarModal
-      v-if="showRechazarModal"
-      :cotizacion="cotizacionToRechazar"
-      :saving="saving"
-      :error="rechazarError"
-      @close="closeRechazarModal"
-      @confirm="rechazarCotizacion"
-    />
-
-    <!-- MODAL CONFIRMAR ACCIONES -->
-    <CotizacionConfirmModal
-      v-if="showConfirmModal"
-      :cotizacion="cotizacionToConfirm"
-      :action="confirmAction"
-      :saving="saving"
-      :error="confirmError"
-      @close="closeConfirmModal"
-      @confirm="handleConfirmAction"
-    />
-  </Teleport>
+      <p v-if="errorAccion" class="ct__error-dialogo" role="alert">{{ errorAccion }}</p>
+    </ConfirmDialog>
+  </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref, provide } from 'vue';
-import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
-
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
+import BaseInput from '@/components/ui/BaseInput.vue';
+import KpiCard from '@/components/ui/KpiCard.vue';
+import FilterBar from '@/components/ui/FilterBar.vue';
+import DataTable from '@/components/ui/DataTable.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
+import DetailDrawer from '@/components/ui/DetailDrawer.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import DocumentoComercialPanel from '@/components/comercial/DocumentoComercialPanel.vue';
 import cotizacionService from '@/services/modules/cotizacionService';
-import productoService from '@/services/modules/productoService';
-import productorService from '@/services/modules/productorService';
-import almacenService from '@/services/modules/almacenService';
 import { obtenerMensajeError } from '@/services/errorService';
+import { useToast } from '@/composables/useToast';
+import { normalizeList } from '@/utils/datos';
+import { bolivianos, fecha, numero } from '@/utils/formato';
+import { hoyIso } from '@/utils/fechas';
+import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
-import CotizacionesKpis from '@/components/cotizaciones/CotizacionesKpis.vue';
-import CotizacionesFiltros from '@/components/cotizaciones/CotizacionesFiltros.vue';
-import CotizacionesTabla from '@/components/cotizaciones/CotizacionesTabla.vue';
-import CotizacionFormModal from '@/components/cotizaciones/CotizacionFormModal.vue';
-import CotizacionDetalleModal from '@/components/cotizaciones/CotizacionDetalleModal.vue';
-import CotizacionRechazarModal from '@/components/cotizaciones/CotizacionRechazarModal.vue';
-import CotizacionConfirmModal from '@/components/cotizaciones/CotizacionConfirmModal.vue';
+const POR_PAGINA = 15;
+const COLUMNAS = [
+  { clave: 'nro_cotizacion', titulo: 'Cotización', ancho: '150px' },
+  { clave: 'cliente', titulo: 'Cliente' },
+  { clave: 'fecha', titulo: 'Fecha', ancho: '140px' },
+  { clave: 'total', titulo: 'Total', ancho: '130px', align: 'der' },
+  { clave: 'estado', titulo: 'Estado', ancho: '140px' },
+];
+const FILTROS = [
+  { valor: '', etiqueta: 'Todas' },
+  { valor: 'Pendiente', etiqueta: 'Por aprobar' },
+  { valor: 'Aprobada', etiqueta: 'Aprobadas' },
+  { valor: 'Convertida', etiqueta: 'Convertidas' },
+  { valor: 'Rechazada', etiqueta: 'Rechazadas' },
+  { valor: 'Anulada', etiqueta: 'Anuladas' },
+];
+const TONO = { Pendiente: 'ambar', Aprobada: 'azul', Convertida: 'verde', Rechazada: 'naranja', Anulada: 'rojo' };
 
-import '@/styles/cotizaciones.css';
-import { normalizeList, paginacionDe } from '@/utils/datos';
-import PaginacionTabla from '@/components/ui/PaginacionTabla.vue';
-
-const loading = ref(true);
-provide(CATALOGOS_CARGANDO, loading);
-const saving = ref(false);
-
-const pageError = ref('');
-const formError = ref('');
-const rechazarError = ref('');
-const confirmError = ref('');
-const successMessage = ref('');
+const router = useRouter();
+const toast = useToast();
+const puedeVender = tienePermiso(usuarioGuardado(), 'gestionar_ventas');
+const hoy = hoyIso();
 
 const cotizaciones = ref([]);
+const total = ref(0);
 const pagina = ref(1);
-const pagination = ref(null);
-const productos = ref([]);
-const productores = ref([]);
-const almacenes = ref([]);
-
+const cargando = ref(true);
+const error = ref('');
 const busqueda = ref('');
-const filtroEstado = ref('');
+const filtro = ref('');
 
-const showFormModal = ref(false);
-const showDetalleModal = ref(false);
-const showRechazarModal = ref(false);
-const showConfirmModal = ref(false);
+const resumen = ref({ por_aprobar: 0, por_vencer: 0, vencidas: 0, convertidas: 0, convertidas_mes: 0, dias_validez: 15 });
+const cargandoResumen = ref(true);
 
-const detalleActual = ref(null);
-const cotizacionToRechazar = ref(null);
-const cotizacionToConfirm = ref(null);
-const confirmAction = ref('');
+const drawer = ref(false);
+const detalle = ref(null);
+const cargandoDetalle = ref(false);
 
-const conteo = computed(() => ({
-  pendientes: cotizaciones.value.filter((c) => c.estado === 'Pendiente').length,
-  aprobadas: cotizaciones.value.filter((c) => c.estado === 'Aprobada').length,
-  convertidas: cotizaciones.value.filter((c) => c.estado === 'Convertida').length,
-  rechazadas: cotizaciones.value.filter((c) => c.estado === 'Rechazada').length,
-}));
+const confirmar = ref(false);
+const accion = ref('');
+const objetivo = ref(null);
+const trabajando = ref(false);
+const errorAccion = ref('');
+const motivo = ref('');
+const intentoMotivo = ref(false);
+const errorMotivo = computed(() => (!motivo.value.trim() ? 'Escribe el motivo del rechazo.' : motivo.value.trim().length > 500 ? 'Máximo 500 caracteres.' : ''));
 
-onMounted(cargarTodo);
+const vencida = (c) => ['Pendiente', 'Aprobada'].includes(c.estado) && c.fecha_vencimiento && String(c.fecha_vencimiento).slice(0, 10) < hoy;
 
-async function cargarTodo() {
-  loading.value = true;
-  pageError.value = '';
+// Mismas transiciones que el backend: Pendiente → Aprobada/Rechazada; Aprobada → Convertida (una sola vez).
+function accionesDe(c) {
+  const lista = [];
+
+  if (c.estado === 'Pendiente') {
+    lista.push({ id: 'aprobar', etiqueta: 'Aprobar', icono: 'ti-thumb-up' });
+    lista.push({ id: 'rechazar', etiqueta: 'Rechazar', icono: 'ti-circle-x' });
+  }
+
+  if (c.estado === 'Aprobada') lista.push({ id: 'convertir', etiqueta: 'Convertir en venta', icono: 'ti-receipt' });
+  if (['Pendiente', 'Aprobada', 'Rechazada'].includes(c.estado)) lista.push({ id: 'anular', etiqueta: 'Anular', icono: 'ti-ban', peligro: true });
+
+  return lista;
+}
+
+const textos = computed(() => {
+  const n = objetivo.value?.nro_cotizacion || `COT-${objetivo.value?.id ?? ''}`;
+
+  return {
+    aprobar: { titulo: `¿Aprobar ${n}?`, mensaje: 'Queda lista para convertirse en venta. Aprobar no descuenta stock.', boton: 'Sí, aprobar' },
+    rechazar: { titulo: `¿Rechazar ${n}?`, mensaje: 'La cotización no podrá aprobarse ni convertirse en venta.', boton: 'Sí, rechazar' },
+    convertir: { titulo: `¿Convertir ${n} en venta?`, mensaje: 'Se registra la venta con fecha de hoy y se descuenta del stock. Una cotización se convierte una sola vez:', boton: 'Sí, convertir en venta' },
+    anular: { titulo: `¿Anular ${n}?`, mensaje: 'La cotización queda anulada (no se borra) y ya no podrá continuar.', boton: 'Sí, anular' },
+  }[accion.value] || { titulo: 'Confirmar', mensaje: '', boton: 'Sí, continuar' };
+});
+
+async function cargarResumen() {
+  cargandoResumen.value = true;
 
   try {
-    await Promise.all([
-      fetchCotizaciones(),
-      fetchProductos(),
-      fetchProductores(),
-      fetchAlmacenes(),
-    ]);
+    const { data } = await cotizacionService.resumen();
+
+    resumen.value = { ...resumen.value, ...data };
+  } catch {
+    // El resumen es informativo: si falla, la lista sigue disponible.
   } finally {
-    loading.value = false;
+    cargandoResumen.value = false;
   }
 }
 
-async function buscarCotizaciones() {
-  pagina.value = 1;
-  loading.value = true;
-  pageError.value = '';
+async function cargar() {
+  cargando.value = true;
+  error.value = '';
 
   try {
-    await fetchCotizaciones();
-  } finally {
-    loading.value = false;
-  }
-}
+    const params = { page: pagina.value, per_page: POR_PAGINA };
+    const texto = busqueda.value.trim();
 
-async function fetchCotizaciones() {
-  pageError.value = '';
-
-  try {
-    const params = {
-      page: pagina.value,
-      per_page: 20,
-    };
-
-    if (busqueda.value) {
-      params.busqueda = busqueda.value;
-    }
-
-    if (filtroEstado.value) {
-      params.estado = filtroEstado.value;
-    }
+    if (texto) params.busqueda = texto.slice(0, 80);
+    if (filtro.value) params.estado = filtro.value;
 
     const { data } = await cotizacionService.listar(params);
 
     cotizaciones.value = normalizeList(data);
-    pagination.value = paginacionDe(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar las cotizaciones.'
-    );
+    total.value = Number(data?.total ?? data?.meta?.total ?? cotizaciones.value.length);
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudieron cargar las cotizaciones.');
     cotizaciones.value = [];
-  }
-}
-
-async function fetchProductos() {
-  try {
-    const { data } = await productoService.listar({
-      todos: true,
-      activo: true,
-    });
-
-    productos.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar los productos.'
-    );
-    productos.value = [];
-  }
-}
-
-async function fetchProductores() {
-  try {
-    const { data } = await productorService.listar({
-      todos: true,
-      activo: true,
-    });
-
-    productores.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar los productores.'
-    );
-    productores.value = [];
-  }
-}
-
-async function fetchAlmacenes() {
-  try {
-    const { data } = await almacenService.listar({
-      todos: true,
-      estado: 'Activo',
-    });
-
-    almacenes.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar los almacenes.'
-    );
-    almacenes.value = [];
-  }
-}
-
-async function cambiarPagina(nuevaPagina) {
-  pagina.value = nuevaPagina;
-  loading.value = true;
-
-  try {
-    await fetchCotizaciones();
+    total.value = 0;
   } finally {
-    loading.value = false;
+    cargando.value = false;
   }
 }
 
-function limpiarFiltros() {
-  busqueda.value = '';
-  filtroEstado.value = '';
-  buscarCotizaciones();
+function cambiarPagina(p) {
+  pagina.value = p;
+  cargar();
 }
 
-function openCreate() {
-  pageError.value = '';
-  successMessage.value = '';
-  showFormModal.value = true;
-}
+let espera = null;
 
-function closeCreate() {
-  formError.value = '';
-  showFormModal.value = false;
-}
+watch(busqueda, () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => {
+    pagina.value = 1;
+    cargar();
+  }, 350);
+});
 
-async function handleSave(payload) {
-  saving.value = true;
-  formError.value = '';
-  successMessage.value = '';
+watch(filtro, () => {
+  pagina.value = 1;
+  cargar();
+});
+
+async function verDetalle(fila) {
+  drawer.value = true;
+  detalle.value = fila;
+  cargandoDetalle.value = true;
 
   try {
-    await cotizacionService.crear(payload);
-    await fetchCotizaciones();
-    closeCreate();
+    const { data } = await cotizacionService.obtener(fila.id);
 
-    mostrarExito('La cotización fue registrada correctamente.');
-  } catch (err) {
-    console.error(err);
-    formError.value = obtenerMensajeError(
-      err,
-      'Error al registrar la cotización.'
-    );
+    detalle.value = data;
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo cargar el detalle de la cotización.'));
+    drawer.value = false;
   } finally {
-    saving.value = false;
+    cargandoDetalle.value = false;
   }
 }
 
-async function verDetalle(cotizacion) {
-  if (!cotizacion?.id) {
-    return;
+function alAccion({ id, fila }) {
+  accion.value = id;
+  objetivo.value = fila;
+  errorAccion.value = '';
+  motivo.value = '';
+  intentoMotivo.value = false;
+  confirmar.value = true;
+}
+
+async function ejecutar() {
+  if (!objetivo.value || trabajando.value) return;
+
+  if (accion.value === 'rechazar') {
+    intentoMotivo.value = true;
+
+    if (errorMotivo.value) return;
   }
 
-  pageError.value = '';
+  trabajando.value = true;
+  errorAccion.value = '';
+
+  const id = objetivo.value.id;
+  const n = objetivo.value.nro_cotizacion || `COT-${id}`;
 
   try {
-    const { data } = await cotizacionService.obtener(cotizacion.id);
-    detalleActual.value = data;
-    showDetalleModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudo cargar el detalle de la cotización.'
-    );
-  }
-}
+    if (accion.value === 'aprobar') await cotizacionService.aprobar(id);
+    if (accion.value === 'rechazar') await cotizacionService.rechazar(id, motivo.value.trim());
+    if (accion.value === 'anular') await cotizacionService.anular(id);
 
-function closeDetalle() {
-  showDetalleModal.value = false;
-  detalleActual.value = null;
-}
+    if (accion.value === 'convertir') {
+      const { data } = await cotizacionService.convertirVenta(id);
+      const idVenta = data?.convertida_factura_id ?? data?.factura?.id;
 
-function aprobarCotizacion(cotizacion) {
-  openConfirmModal('aprobar', cotizacion);
-}
-
-function anularCotizacion(cotizacion) {
-  openConfirmModal('anular', cotizacion);
-}
-
-function convertirVenta(cotizacion) {
-  openConfirmModal('convertir', cotizacion);
-}
-
-function openConfirmModal(action, cotizacion) {
-  confirmAction.value = action;
-  cotizacionToConfirm.value = cotizacion;
-  confirmError.value = '';
-  pageError.value = '';
-  successMessage.value = '';
-  showConfirmModal.value = true;
-}
-
-function closeConfirmModal() {
-  showConfirmModal.value = false;
-  confirmAction.value = '';
-  cotizacionToConfirm.value = null;
-  confirmError.value = '';
-}
-
-async function handleConfirmAction() {
-  if (!cotizacionToConfirm.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-  confirmError.value = '';
-  pageError.value = '';
-  successMessage.value = '';
-
-  try {
-    const id = cotizacionToConfirm.value.id;
-    const nro = cotizacionToConfirm.value.nro_cotizacion || `#${id}`;
-
-    if (confirmAction.value === 'aprobar') {
-      await cotizacionService.aprobar(id);
-      mostrarExito(`La cotización ${nro} fue aprobada correctamente.`);
+      toast.exito(`${n} se convirtió en venta.`, idVenta && puedeVender ? { texto: 'Ver comprobante', to: { name: 'ventas', query: { comprobante: idVenta } } } : null);
+    } else {
+      toast.exito({ aprobar: `${n} aprobada.`, rechazar: `${n} rechazada.`, anular: `${n} anulada.` }[accion.value]);
     }
 
-    if (confirmAction.value === 'anular') {
-      await cotizacionService.anular(id);
-      mostrarExito(`La cotización ${nro} fue anulada correctamente.`);
-    }
+    confirmar.value = false;
 
-    if (confirmAction.value === 'convertir') {
-      await cotizacionService.convertirVenta(id);
-      mostrarExito(`La cotización ${nro} fue convertida en venta correctamente.`);
-    }
+    if (drawer.value && detalle.value?.id === id) verDetalle({ id });
 
-    await fetchCotizaciones();
-    closeConfirmModal();
-  } catch (err) {
-    console.error(err);
-    confirmError.value = obtenerMensajeError(
-      err,
-      'No se pudo completar la acción.'
-    );
+    await Promise.all([cargar(), cargarResumen()]);
+  } catch (e) {
+    errorAccion.value = obtenerMensajeError(e, 'No se pudo completar la acción.');
   } finally {
-    saving.value = false;
+    trabajando.value = false;
   }
 }
 
-function openRechazarModal(cotizacion) {
-  cotizacionToRechazar.value = cotizacion;
-  rechazarError.value = '';
-  pageError.value = '';
-  successMessage.value = '';
-  showRechazarModal.value = true;
-}
-
-function closeRechazarModal() {
-  showRechazarModal.value = false;
-  cotizacionToRechazar.value = null;
-  rechazarError.value = '';
-}
-
-async function rechazarCotizacion(motivo) {
-  if (!cotizacionToRechazar.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-  rechazarError.value = '';
-  pageError.value = '';
-  successMessage.value = '';
-
-  try {
-    const nro =
-      cotizacionToRechazar.value.nro_cotizacion ||
-      `#${cotizacionToRechazar.value.id}`;
-
-    await cotizacionService.rechazar(
-      cotizacionToRechazar.value.id,
-      motivo
-    );
-
-    await fetchCotizaciones();
-    closeRechazarModal();
-
-    mostrarExito(`La cotización ${nro} fue rechazada correctamente.`);
-  } catch (err) {
-    console.error(err);
-    rechazarError.value = obtenerMensajeError(
-      err,
-      'Error al rechazar la cotización.'
-    );
-  } finally {
-    saving.value = false;
-  }
-}
-
-function mostrarExito(mensaje) {
-  successMessage.value = mensaje;
-
-  setTimeout(() => {
-    successMessage.value = '';
-  }, 4500);
-}
+onMounted(() => Promise.all([cargar(), cargarResumen()]));
 </script>
+
+<style scoped>
+.ct { display: grid; gap: 16px; }
+.ct__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ct__sec { display: block; font-size: 12px; color: #4a6070; }
+.ct__vencida { color: #b91c1c; font-weight: 700; }
+.ct__nombre { display: block; overflow-wrap: anywhere; }
+.ct__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; }
+.ct__confirm { margin: 0 0 8px; }
+.ct__lista { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; font-weight: 600; color: #111827; }
+.ct__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
+@media (max-width: 900px) { .ct__kpis { grid-template-columns: 1fr; } }
+</style>

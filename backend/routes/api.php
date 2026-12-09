@@ -237,6 +237,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
             ->only(['index', 'store']);
     });
 
+    Route::get('ventas/sugerencias', [\App\Http\Controllers\Comercial\SugerenciaComercialController::class, 'index']);
     Route::get('ventas/dashboard', [VentaController::class, 'dashboard']);
     Route::get('ventas/tendencia', [VentaController::class, 'tendencia']);
     Route::patch('ventas/{factura}/estado', [VentaController::class, 'cambiarEstado']);
@@ -244,6 +245,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
         ->only(['index', 'show', 'store'])
         ->parameters(['ventas' => 'factura']);
 
+    Route::get('cotizaciones/resumen', [CotizacionController::class, 'resumen']);
     Route::patch('cotizaciones/{cotizacion}/aprobar', [CotizacionController::class, 'aprobar']);
     Route::patch('cotizaciones/{cotizacion}/rechazar', [CotizacionController::class, 'rechazar']);
     Route::patch('cotizaciones/{cotizacion}/anular', [CotizacionController::class, 'anular']);

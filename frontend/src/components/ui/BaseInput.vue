@@ -17,6 +17,7 @@
         :required="obligatorio"
         :aria-invalid="mostrarError ? 'true' : undefined"
         :aria-describedby="descripcionId"
+        :aria-label="etiqueta ? undefined : ariaLabel || undefined"
         @input="alEscribir"
         @blur="alSalir"
       ></textarea>
@@ -37,6 +38,7 @@
         :required="obligatorio"
         :aria-invalid="mostrarError ? 'true' : undefined"
         :aria-describedby="descripcionId"
+        :aria-label="etiqueta ? undefined : ariaLabel || undefined"
         @input="alEscribir"
         @blur="alSalir"
       />
@@ -73,6 +75,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   multilinea: { type: Boolean, default: false },
   filas: { type: Number, default: 3 },
+  ariaLabel: { type: String, default: '' }, // nombre accesible cuando no hay etiqueta visible
 });
 
 const emit = defineEmits(['update:modelValue', 'blur']);

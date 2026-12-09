@@ -102,6 +102,12 @@ const routes = [
         meta: { permiso: 'gestionar_ventas' },
       },
       {
+        path: 'ventas/nueva',
+        component: () => import('../views/dashboard/comercial/NuevaVentaView.vue'),
+        name: 'nueva-venta',
+        meta: { permiso: ['gestionar_ventas', 'gestionar_cotizaciones'] },
+      },
+      {
         path: 'cotizaciones',
         component: () => import('../views/dashboard/comercial/CotizacionesView.vue'),
         name: 'cotizaciones',

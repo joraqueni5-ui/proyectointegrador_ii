@@ -1,6 +1,10 @@
 import api from '../api';
 
 const cotizacionService = {
+  resumen() {
+    return api.get('/cotizaciones/resumen');
+  },
+
   listar(params = {}) {
     return api.get('/cotizaciones', { params });
   },

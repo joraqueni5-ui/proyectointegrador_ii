@@ -1,6 +1,10 @@
 import api from '../api';
 
 const ventaService = {
+  sugerencias(idProductor) {
+    return api.get('/ventas/sugerencias', { params: { id_productor: idProductor } });
+  },
+
   dashboard() {
     return api.get('/ventas/dashboard');
   },

@@ -1,499 +1,313 @@
 <template>
-  <section class="ventas-page fade-in">
-    <!-- CONTEXTBAR -->
-    <div class="cbar">
-      <div class="bread">
-        <i class="ti ti-home" style="font-size:14px"></i>
-        <span>›</span>
-        <span>Comercial</span>
-        <span>›</span>
-        <span class="cur">Ventas</span>
-      </div>
+  <div class="pagina vt">
+    <PageHeader titulo="Ventas" :migas="[{ texto: 'Comercial' }, { texto: 'Ventas' }]" resumen="Cada venta descuenta stock del almacén; al anularla, el stock vuelve.">
+      <BaseButton icono="ti-shopping-cart-plus" @click="router.push({ name: 'nueva-venta' })">Nueva venta</BaseButton>
+    </PageHeader>
 
-      <div class="cbar-right">
-        <button
-          class="btn btn-p"
-          type="button"
-          @click="openVentaModal"
-        >
-          <i class="ti ti-shopping-cart-plus"></i>
-          Nueva venta
-        </button>
-      </div>
+    <div class="vt__kpis">
+      <KpiCard etiqueta="Ventas del mes" :valor="cargandoKpis ? '…' : bolivianos(kpis.ventas_mes)" contexto="Sin contar anuladas" icono="ti-cash" />
+      <KpiCard etiqueta="Número de ventas" :valor="cargandoKpis ? '…' : numero(kpis.facturas_emitidas, { decimales: 0 })" contexto="Emitidas este mes" icono="ti-receipt" />
+      <KpiCard etiqueta="Ticket promedio" :valor="cargandoKpis ? '…' : bolivianos(kpis.ticket_promedio)" contexto="Total del mes ÷ número de ventas" icono="ti-chart-bar" />
     </div>
 
-    <!-- HEADER -->
-    <div class="pg-header ventas-header">
-      <div>
-        <div class="pg-title">Ventas comerciales</div>
-        <div class="pg-sub">
-          Registra ventas, controla pagos y descuenta inventario automáticamente.
-        </div>
-      </div>
+    <p v-if="error" class="vt__error" role="alert">
+      <i class="ti ti-alert-circle" aria-hidden="true"></i>{{ error }}
+      <BaseButton variante="fantasma" icono="ti-refresh" @click="cargarVentas">Reintentar</BaseButton>
+    </p>
 
-      <button
-        class="btn btn-s"
-        type="button"
-        :disabled="loading"
-        @click="cargarTodo"
-      >
-        <i class="ti ti-refresh"></i>
-        {{ loading ? 'Actualizando...' : 'Actualizar' }}
-      </button>
-    </div>
+    <FilterBar v-model:busqueda="busqueda" v-model:activo="filtro" placeholder="Buscar por número de factura o cliente…" :filtros="FILTROS" />
 
-    <!-- MENSAJES -->
-    <div v-if="pageError" class="ventas-error">
-      {{ pageError }}
-    </div>
+    <DataTable
+      :columnas="COLUMNAS"
+      :filas="ventas"
+      :cargando="cargando"
+      :pagina="pagina"
+      :por-pagina="POR_PAGINA"
+      :total="total"
+      :acciones="accionesDe"
+      :resaltar-id="resaltar"
+      vacio-titulo="Sin ventas"
+      vacio-texto="No hay ventas con esos filtros."
+      vacio-icono="ti-receipt-off"
+      @ver="verDetalle"
+      @accion="alAccion"
+      @cambiar-pagina="cambiarPagina"
+    >
+      <template #celda-nro_factura="{ fila }">
+        <strong>#{{ fila.nro_factura }}</strong>
+        <span class="vt__sec">{{ fila.detalles?.length || 0 }} producto(s)</span>
+      </template>
+      <template #celda-cliente="{ fila }">
+        <strong class="vt__nombre">{{ fila.productor?.nombre_completo || 'Sin cliente' }}</strong>
+        <span class="vt__sec">{{ fila.productor?.telefono || 'Sin teléfono' }}</span>
+      </template>
+      <template #celda-fecha="{ fila }">
+        {{ fecha(fila.fecha_emision) }}
+        <span v-if="fila.fecha_vencimiento && fila.estado !== 'Pagada' && fila.estado !== 'Anulada'" class="vt__sec">Vence {{ fecha(fila.fecha_vencimiento) }}</span>
+      </template>
+      <template #celda-metodo="{ fila }">{{ METODO[fila.metodo_pago] || fila.metodo_pago }}</template>
+      <template #celda-total="{ fila }"><strong>{{ bolivianos(fila.monto_total) }}</strong></template>
+      <template #celda-estado="{ fila }"><StatusBadge :texto="fila.estado" :tono="TONO[fila.estado] || 'gris'" /></template>
+    </DataTable>
 
-    <div v-if="successMessage" class="ventas-success">
-      <i class="ti ti-circle-check"></i>
-      {{ successMessage }}
-    </div>
+    <DetailDrawer v-model="drawer" :titulo="detalle ? `Venta #${detalle.nro_factura}` : 'Venta'" subtitulo="Detalle de la venta">
+      <template #estado><StatusBadge v-if="detalle" :texto="detalle.estado" :tono="TONO[detalle.estado] || 'gris'" /></template>
+      <p v-if="cargandoDetalle" class="vt__sec">Cargando detalle…</p>
+      <DocumentoComercialPanel v-else :doc="detalle" tipo="venta" />
+      <template #acciones>
+        <BaseButton v-if="detalle && detalle.estado !== 'Anulada'" variante="peligro" icono="ti-ban" @click="pedirAnulacion(detalle)">Anular venta</BaseButton>
+        <BaseButton v-if="detalle" variante="secundario" icono="ti-printer" @click="abrirComprobante(detalle)">Comprobante</BaseButton>
+      </template>
+    </DetailDrawer>
 
-    <!-- KPIS -->
-    <VentasKpis
-      v-if="!loading"
-      :kpis="kpis"
-    />
+    <ConfirmDialog
+      v-model="confirmarAnulacion"
+      :titulo="aAnular ? `¿Anular la venta #${aAnular.nro_factura}?` : 'Anular venta'"
+      texto-confirmar="Sí, anular la venta"
+      texto-cargando="Anulando…"
+      :cargando="anulando"
+      @confirmar="anular"
+    >
+      <p class="vt__confirm">La venta queda como <strong>Anulada</strong> (no se borra) y el stock vuelve al almacén:</p>
+      <ul class="vt__devuelve">
+        <li v-for="d in devoluciones" :key="d.clave">{{ d.texto }}</li>
+        <li v-if="!devoluciones.length">No se encontraron salidas de stock de esta venta.</li>
+      </ul>
+      <p v-if="errorAnulacion" class="vt__error-dialogo" role="alert">{{ errorAnulacion }}</p>
+    </ConfirmDialog>
 
-    <!-- PANEL PRINCIPAL -->
-    <div class="ventas-card">
-      <VentasFiltros
-        v-model:busqueda="busqueda"
-        v-model:estado="filtroEstado"
-        :loading="loading"
-        @buscar="buscarVentas"
-        @limpiar="limpiarFiltros"
-        @actualizar="cargarTodo"
-      />
-
-      <div v-if="loading" class="ventas-loading">
-        <div class="spinner"></div>
-        <span>Cargando ventas...</span>
-      </div>
-
-      <VentasTabla
-        v-else
-        :ventas="ventas"
-        :saving="saving"
-        @ver="verDetalle"
-        @imprimir="imprimirComprobante"
-        @anular="openAnularModal"
-      />
-
-      <PaginacionTabla
-        :pagination="pagination"
-        etiqueta="ventas registradas"
-        :disabled="loading"
-        @change-page="cambiarPagina"
-      />
-    </div>
-  </section>
-
-  <!-- MODALES FUERA DEL LAYOUT PARA QUE NO LOS TAPE EL SIDEBAR -->
-  <Teleport to="body">
-    <!-- MODAL NUEVA VENTA -->
-    <VentaFormModal
-      v-if="showVentaModal"
-      :productores="productores"
-      :productos="productos"
-      :almacenes="almacenes"
-      :saving="saving"
-      :error="formError"
-      @close="closeVentaModal"
-      @save="handleSaveVenta"
-    />
-
-    <!-- MODAL DETALLE -->
-    <VentaDetalleModal
-      v-if="showDetalleModal"
-      :venta="ventaDetalle"
-      @close="closeDetalle"
-      @imprimir="imprimirComprobante"
-    />
-
-    <!-- MODAL ANULAR -->
-    <VentaAnularModal
-      v-if="showAnularModal"
-      :venta="ventaToAnular"
-      :saving="saving"
-      :error="anularError"
-      @close="closeAnularModal"
-      @confirm="handleAnular"
-    />
-
-    <!-- MODAL COMPROBANTE -->
-    <VentaComprobanteModal
-      v-if="showComprobanteModal"
-      :venta="ventaComprobante"
-      @close="closeComprobante"
-    />
-  </Teleport>
+    <VentaComprobanteModal v-if="comprobante" :venta="comprobante" @close="comprobante = null" />
+  </div>
 </template>
 
 <script setup>
-import { onMounted, ref, provide } from 'vue';
-import { CATALOGOS_CARGANDO } from '@/utils/catalogos';
-
-import ventaService from '@/services/modules/ventaService';
-import productoService from '@/services/modules/productoService';
-import productorService from '@/services/modules/productorService';
-import almacenService from '@/services/modules/almacenService';
-import { obtenerMensajeError } from '@/services/errorService';
-
-import VentasKpis from '@/components/ventas/VentasKpis.vue';
-import VentasFiltros from '@/components/ventas/VentasFiltros.vue';
-import VentasTabla from '@/components/ventas/VentasTabla.vue';
-import VentaFormModal from '@/components/ventas/VentaFormModal.vue';
-import VentaDetalleModal from '@/components/ventas/VentaDetalleModal.vue';
-import VentaAnularModal from '@/components/ventas/VentaAnularModal.vue';
+import { computed, onMounted, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import BaseButton from '@/components/ui/BaseButton.vue';
+import KpiCard from '@/components/ui/KpiCard.vue';
+import FilterBar from '@/components/ui/FilterBar.vue';
+import DataTable from '@/components/ui/DataTable.vue';
+import StatusBadge from '@/components/ui/StatusBadge.vue';
+import DetailDrawer from '@/components/ui/DetailDrawer.vue';
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import DocumentoComercialPanel from '@/components/comercial/DocumentoComercialPanel.vue';
 import VentaComprobanteModal from '@/components/ventas/VentaComprobanteModal.vue';
-
+import ventaService from '@/services/modules/ventaService';
+import { obtenerMensajeError } from '@/services/errorService';
+import { useToast } from '@/composables/useToast';
+import { normalizeList } from '@/utils/datos';
+import { bolivianos, fecha, numero } from '@/utils/formato';
 import '@/styles/ventas.css';
-import { normalizeList, paginacionDe } from '@/utils/datos';
-import PaginacionTabla from '@/components/ui/PaginacionTabla.vue';
 
-const loading = ref(true);
-provide(CATALOGOS_CARGANDO, loading);
-const saving = ref(false);
+const POR_PAGINA = 15;
+const COLUMNAS = [
+  { clave: 'nro_factura', titulo: 'Factura', ancho: '130px' },
+  { clave: 'cliente', titulo: 'Cliente' },
+  { clave: 'fecha', titulo: 'Fecha', ancho: '130px' },
+  { clave: 'metodo', titulo: 'Pago', ancho: '120px' },
+  { clave: 'total', titulo: 'Total', ancho: '130px', align: 'der' },
+  { clave: 'estado', titulo: 'Estado', ancho: '120px' },
+];
+const FILTROS = [
+  { valor: '', etiqueta: 'Todas' },
+  { valor: 'Pagada', etiqueta: 'Pagadas' },
+  { valor: 'Pendiente', etiqueta: 'Pendientes' },
+  { valor: 'Parcial', etiqueta: 'Parciales' },
+  { valor: 'Anulada', etiqueta: 'Anuladas' },
+];
+const TONO = { Pagada: 'verde', Pendiente: 'ambar', Parcial: 'azul', Anulada: 'rojo' };
+const METODO = { Credito: 'Crédito' };
 
-const pageError = ref('');
-const formError = ref('');
-const anularError = ref('');
-const successMessage = ref('');
+const route = useRoute();
+const router = useRouter();
+const toast = useToast();
 
 const ventas = ref([]);
+const total = ref(0);
 const pagina = ref(1);
-const pagination = ref(null);
-const productos = ref([]);
-const productores = ref([]);
-const almacenes = ref([]);
-
-const kpis = ref({
-  ventas_mes: 0,
-  facturas_emitidas: 0,
-  saldos_pendientes: 0,
-  productores_pend: 0,
-  facturas_vencidas: 0,
-});
-
+const cargando = ref(true);
+const error = ref('');
 const busqueda = ref('');
-const filtroEstado = ref('');
+const filtro = ref('');
+const resaltar = ref(null);
 
-const showVentaModal = ref(false);
-const showDetalleModal = ref(false);
-const showAnularModal = ref(false);
+const kpis = ref({ ventas_mes: 0, facturas_emitidas: 0, ticket_promedio: 0 });
+const cargandoKpis = ref(true);
 
-const showComprobanteModal = ref(false);
-const ventaComprobante = ref(null);
+const drawer = ref(false);
+const detalle = ref(null);
+const cargandoDetalle = ref(false);
+const comprobante = ref(null);
 
-const ventaDetalle = ref(null);
-const ventaToAnular = ref(null);
+const confirmarAnulacion = ref(false);
+const aAnular = ref(null);
+const anulando = ref(false);
+const errorAnulacion = ref('');
 
-onMounted(cargarTodo);
+// Lo que vuelve a cada almacén al anular: las salidas registradas por la venta.
+const devoluciones = computed(() =>
+  (aAnular.value?.movimientos || [])
+    .filter((m) => m.tipo === 'Salida')
+    .map((m) => ({
+      clave: m.id,
+      texto: `${numero(m.cantidad, { decimales: 3 })} ${m.producto?.unidad_medida || ''} de ${m.producto?.nombre_producto || 'producto'} a ${m.almacen?.nombre_almacen || 'su almacén'}`.replace(/\s+/g, ' '),
+    })),
+);
 
-async function cargarTodo() {
-  loading.value = true;
-  pageError.value = '';
+const accionesDe = (fila) => [
+  { id: 'comprobante', etiqueta: 'Ver comprobante', icono: 'ti-printer' },
+  ...(fila.estado !== 'Anulada' ? [{ id: 'anular', etiqueta: 'Anular venta', icono: 'ti-ban', peligro: true }] : []),
+];
 
-  try {
-    await Promise.all([
-      fetchDashboard(),
-      fetchVentas(),
-      fetchProductos(),
-      fetchProductores(),
-      fetchAlmacenes(),
-    ]);
-  } finally {
-    loading.value = false;
-  }
-}
+async function cargarKpis() {
+  cargandoKpis.value = true;
 
-async function buscarVentas() {
-  pagina.value = 1;
-  loading.value = true;
-  pageError.value = '';
-
-  try {
-    await fetchVentas();
-  } finally {
-    loading.value = false;
-  }
-}
-
-async function fetchDashboard() {
   try {
     const { data } = await ventaService.dashboard();
 
-    kpis.value = {
-      ventas_mes: data?.ventas_mes ?? 0,
-      facturas_emitidas: data?.facturas_emitidas ?? 0,
-      saldos_pendientes: data?.saldos_pendientes ?? 0,
-      productores_pend: data?.productores_pend ?? 0,
-      facturas_vencidas: data?.facturas_vencidas ?? 0,
-    };
-  } catch (err) {
-    console.error(err);
+    kpis.value = { ventas_mes: data?.ventas_mes ?? 0, facturas_emitidas: data?.facturas_emitidas ?? 0, ticket_promedio: data?.ticket_promedio ?? 0 };
+  } catch {
+    // Los indicadores son un resumen: si fallan, la lista sigue disponible.
+  } finally {
+    cargandoKpis.value = false;
   }
 }
 
-async function fetchVentas() {
-  pageError.value = '';
+async function cargarVentas() {
+  cargando.value = true;
+  error.value = '';
 
   try {
-    const params = {
-      page: pagina.value,
-      per_page: 20,
-    };
+    const params = { page: pagina.value, per_page: POR_PAGINA };
+    const texto = busqueda.value.trim();
 
-    if (busqueda.value) {
-      params.busqueda = busqueda.value;
-    }
-
-    if (filtroEstado.value) {
-      params.estado = filtroEstado.value;
-    }
+    if (texto) params.busqueda = texto.slice(0, 80);
+    if (filtro.value) params.estado = filtro.value;
 
     const { data } = await ventaService.listar(params);
 
     ventas.value = normalizeList(data);
-    pagination.value = paginacionDe(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar las ventas.'
-    );
+    total.value = Number(data?.total ?? data?.meta?.total ?? ventas.value.length);
+  } catch (e) {
+    error.value = obtenerMensajeError(e, 'No se pudieron cargar las ventas.');
     ventas.value = [];
-  }
-}
-
-async function fetchProductos() {
-  try {
-    const { data } = await productoService.listar({
-      todos: true,
-      activo: true,
-    });
-
-    productos.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar los productos.'
-    );
-    productos.value = [];
-  }
-}
-
-async function fetchProductores() {
-  try {
-    const { data } = await productorService.listar({
-      todos: true,
-      activo: true,
-    });
-
-    productores.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar los productores.'
-    );
-    productores.value = [];
-  }
-}
-
-async function fetchAlmacenes() {
-  try {
-    const { data } = await almacenService.listar({
-      todos: true,
-      estado: 'Activo',
-    });
-
-    almacenes.value = normalizeList(data);
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudieron cargar los almacenes.'
-    );
-    almacenes.value = [];
-  }
-}
-
-async function cambiarPagina(nuevaPagina) {
-  pagina.value = nuevaPagina;
-  loading.value = true;
-
-  try {
-    await fetchVentas();
+    total.value = 0;
   } finally {
-    loading.value = false;
+    cargando.value = false;
   }
 }
 
-function limpiarFiltros() {
-  busqueda.value = '';
-  filtroEstado.value = '';
-  buscarVentas();
+function cambiarPagina(p) {
+  pagina.value = p;
+  cargarVentas();
 }
 
-function openVentaModal() {
-  pageError.value = '';
-  successMessage.value = '';
-  showVentaModal.value = true;
+let espera = null;
+
+watch(busqueda, () => {
+  clearTimeout(espera);
+  espera = setTimeout(() => {
+    pagina.value = 1;
+    cargarVentas();
+  }, 350);
+});
+
+watch(filtro, () => {
+  pagina.value = 1;
+  cargarVentas();
+});
+
+async function obtener(id) {
+  const { data } = await ventaService.obtener(id);
+
+  return data;
 }
 
-function closeVentaModal() {
-  formError.value = '';
-  showVentaModal.value = false;
-}
-
-async function handleSaveVenta(payload) {
-  saving.value = true;
-  formError.value = '';
-  successMessage.value = '';
+async function verDetalle(fila) {
+  drawer.value = true;
+  detalle.value = fila;
+  cargandoDetalle.value = true;
 
   try {
-    await ventaService.crear(payload);
-
-    await Promise.all([
-      fetchDashboard(),
-      fetchVentas(),
-      fetchProductos(),
-    ]);
-
-    closeVentaModal();
-
-    mostrarExito('La venta fue registrada correctamente. El stock fue descontado del inventario.');
-  } catch (err) {
-    console.error(err);
-    formError.value = obtenerMensajeError(
-      err,
-      'Error al registrar la venta.'
-    );
+    detalle.value = await obtener(fila.id);
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo cargar el detalle de la venta.'));
+    drawer.value = false;
   } finally {
-    saving.value = false;
+    cargandoDetalle.value = false;
   }
 }
 
-async function verDetalle(venta) {
-  if (!venta?.id) {
-    return;
+async function abrirComprobante(fila) {
+  try {
+    comprobante.value = fila.movimientos ? fila : await obtener(fila.id);
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo cargar el comprobante.'));
   }
+}
 
-  pageError.value = '';
+async function pedirAnulacion(fila) {
+  errorAnulacion.value = '';
 
   try {
-    const { data } = await ventaService.obtener(venta.id);
-    ventaDetalle.value = data;
-    showDetalleModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudo cargar el detalle de la venta.'
-    );
+    aAnular.value = fila.movimientos ? fila : await obtener(fila.id);
+    confirmarAnulacion.value = true;
+  } catch (e) {
+    toast.error(obtenerMensajeError(e, 'No se pudo cargar la venta.'));
   }
 }
 
-function closeDetalle() {
-  showDetalleModal.value = false;
-  ventaDetalle.value = null;
+function alAccion({ id, fila }) {
+  if (id === 'comprobante') abrirComprobante(fila);
+  if (id === 'anular') pedirAnulacion(fila);
 }
 
-function openAnularModal(venta) {
-  ventaToAnular.value = venta;
-  anularError.value = '';
-  pageError.value = '';
-  successMessage.value = '';
-  showAnularModal.value = true;
-}
+async function anular() {
+  if (!aAnular.value || anulando.value) return;
 
-function closeAnularModal() {
-  showAnularModal.value = false;
-  ventaToAnular.value = null;
-  anularError.value = '';
-}
-
-async function handleAnular() {
-  if (!ventaToAnular.value?.id) {
-    return;
-  }
-
-  saving.value = true;
-  anularError.value = '';
-  pageError.value = '';
-  successMessage.value = '';
+  anulando.value = true;
+  errorAnulacion.value = '';
 
   try {
-    const nro =
-      ventaToAnular.value.nro_factura ||
-      ventaToAnular.value.id;
+    const { data } = await ventaService.cambiarEstado(aAnular.value.id, 'Anulada');
 
-    await ventaService.cambiarEstado(
-      ventaToAnular.value.id,
-      'Anulada'
-    );
+    toast.exito(`Venta #${aAnular.value.nro_factura} anulada. El stock volvió al almacén.`);
+    confirmarAnulacion.value = false;
 
-    await Promise.all([
-      fetchDashboard(),
-      fetchVentas(),
-      fetchProductos(),
-    ]);
+    if (drawer.value && detalle.value?.id === aAnular.value.id) detalle.value = data;
 
-    closeAnularModal();
-
-    mostrarExito(`La venta #${nro} fue anulada correctamente.`);
-  } catch (err) {
-    console.error(err);
-    anularError.value = obtenerMensajeError(
-      err,
-      'Error al anular la venta.'
-    );
+    aAnular.value = null;
+    await Promise.all([cargarVentas(), cargarKpis()]);
+  } catch (e) {
+    errorAnulacion.value = obtenerMensajeError(e, 'No se pudo anular la venta.');
   } finally {
-    saving.value = false;
+    anulando.value = false;
   }
 }
 
-/* ==============================
-   COMPROBANTE
-============================== */
+onMounted(async () => {
+  await Promise.all([cargarVentas(), cargarKpis()]);
 
-async function imprimirComprobante(venta) {
-  if (!venta?.id) {
-    return;
+  // Al volver de «Nueva venta» se abre el comprobante de la venta recién registrada.
+  const id = Number(route.query.comprobante);
+
+  if (id) {
+    resaltar.value = id;
+    router.replace({ name: 'ventas' });
+    abrirComprobante({ id });
   }
-
-  pageError.value = '';
-
-  try {
-    const { data } = await ventaService.obtener(venta.id);
-
-    ventaComprobante.value = data;
-    showComprobanteModal.value = true;
-  } catch (err) {
-    console.error(err);
-    pageError.value = obtenerMensajeError(
-      err,
-      'No se pudo cargar el comprobante de venta.'
-    );
-  }
-}
-
-function closeComprobante() {
-  showComprobanteModal.value = false;
-  ventaComprobante.value = null;
-}
-
-function mostrarExito(mensaje) {
-  successMessage.value = mensaje;
-
-  setTimeout(() => {
-    successMessage.value = '';
-  }, 4500);
-}
+});
 </script>
+
+<style scoped>
+.vt { display: grid; gap: 16px; }
+.vt__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.vt__sec { display: block; font-size: 12px; color: #4a6070; }
+.vt__nombre { display: block; overflow-wrap: anywhere; }
+.vt__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; }
+.vt__confirm { margin: 0 0 6px; }
+.vt__devuelve { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: #111827; font-weight: 600; }
+.vt__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
+@media (max-width: 900px) { .vt__kpis { grid-template-columns: 1fr; } }
+</style>

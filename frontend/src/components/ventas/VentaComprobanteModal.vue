@@ -170,6 +170,8 @@
 </template>
 
 <script setup>
+import { fecha, fechaHora } from '@/utils/formato';
+import { ahoraIsoLaPaz } from '@/utils/fechas';
 import { nextTick, ref } from 'vue';
 
 defineProps({
@@ -182,7 +184,7 @@ defineProps({
 const emit = defineEmits(['close']);
 
 const comprobanteRef = ref(null);
-const fechaActual = new Date().toLocaleString('es-BO');
+const fechaActual = fechaHora(ahoraIsoLaPaz());
 
 async function imprimir() {
   await nextTick();
@@ -499,16 +501,9 @@ function numero(valor) {
   });
 }
 
-function formatDate(fecha) {
-  if (!fecha) {
-    return '—';
-  }
-
-  return new Date(fecha).toLocaleDateString('es-BO', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+// Fechas «YYYY-MM-DD» sin pasar por new Date() (evita mostrar el día anterior por la zona horaria).
+function formatDate(valor) {
+  return valor ? fecha(valor) : '—';
 }
 
 function nombreUsuario(usuario) {

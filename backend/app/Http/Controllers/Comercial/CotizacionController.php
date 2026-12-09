@@ -17,6 +17,26 @@ class CotizacionController extends Controller
         private readonly CotizacionService $service
     ) {}
 
+    /** B9 (solo lectura): por aprobar, por vencer (7 días), vencidas y convertidas (total y del mes). */
+    public function resumen(Request $request)
+    {
+        $this->checkPermiso($request, 'gestionar_cotizaciones');
+
+        $hoy = \App\Support\Fecha::hoy();
+        $en7 = \App\Support\Fecha::ahora()->addDays(7)->toDateString();
+        $abiertas = fn () => \App\Models\Cotizacion::whereIn('estado', ['Pendiente', 'Aprobada']);
+
+        return response()->json([
+            'por_aprobar' => \App\Models\Cotizacion::where('estado', 'Pendiente')->count(),
+            'por_vencer' => $abiertas()->whereNotNull('fecha_vencimiento')->whereBetween('fecha_vencimiento', [$hoy, $en7])->count(),
+            'vencidas' => $abiertas()->whereNotNull('fecha_vencimiento')->where('fecha_vencimiento', '<', $hoy)->count(),
+            'convertidas' => \App\Models\Cotizacion::where('estado', 'Convertida')->count(),
+            'convertidas_mes' => \App\Models\Cotizacion::where('estado', 'Convertida')
+                ->where('convertida_at', '>=', \App\Support\Fecha::ahora()->startOfMonth())->count(),
+            'dias_validez' => (int) config('comercial.dias_validez_cotizacion', 15),
+        ]);
+    }
+
     public function index(Request $request)
     {
         $this->checkPermiso($request, 'gestionar_cotizaciones');
