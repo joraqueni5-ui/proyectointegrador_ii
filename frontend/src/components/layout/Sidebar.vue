@@ -144,7 +144,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { menuVisible, rutaActiva } from '@/config/menu';
-import { tienePermiso } from '@/utils/permisos';
+import { obtenerRolNombre, tienePermiso } from '@/utils/permisos';
 import '@/styles/sidebar.css';
 
 const props = defineProps({
@@ -174,7 +174,7 @@ function activoHijo(hijo) {
 }
 
 function activo(item) {
-  return item.hijos ? item.hijos.some(activoHijo) : rutaActiva(route.path, item.to, item.exacto);
+  return item.hijos ? item.hijos.some(activoHijo) : rutaActiva(route.path, item.ruta || item.to, item.exacto);
 }
 
 // ---------- pantalla angosta
@@ -244,8 +244,28 @@ function salir() {
 watch(() => route.fullPath, cerrar);
 
 // ---------- barra inferior
-const itemsBarra = computed(() => (items.value.length <= 5 ? items.value : items.value.slice(0, 4)));
-const itemsMas = computed(() => (items.value.length <= 5 ? [] : items.value.slice(4)));
+// Técnico en el celular (B12): Hoy, Diagnosticar y Mapa a la mano; el resto del menú en «Más».
+const esTecnico = computed(() => obtenerRolNombre(usuario.value) === 'Técnico');
+const barraTecnico = computed(() => {
+  const puede = (p) => tienePermiso(usuario.value, p);
+
+  return [
+    { id: 'hoy', etiqueta: 'Hoy', icono: 'ti-sun', to: '/dashboard', exacto: true },
+    puede('crear_diagnosticos') && { id: 'diagnosticar', etiqueta: 'Diagnosticar', icono: 'ti-camera', to: '/dashboard/diagnosticos/nuevo', exacto: true },
+    puede('gestionar_parcelas') && { id: 'mapa', etiqueta: 'Mapa', icono: 'ti-map-2', to: '/dashboard/parcelas?mapa=1', ruta: '/dashboard/parcelas' },
+  ].filter(Boolean);
+});
+
+const itemsBarra = computed(() => {
+  if (esTecnico.value) return barraTecnico.value;
+
+  return items.value.length <= 5 ? items.value : items.value.slice(0, 4);
+});
+const itemsMas = computed(() => {
+  if (esTecnico.value) return items.value.filter((i) => i.id !== 'inicio');
+
+  return items.value.length <= 5 ? [] : items.value.slice(4);
+});
 
 function abrirHoja(id) {
   abierto.value = abierto.value === id ? null : id;

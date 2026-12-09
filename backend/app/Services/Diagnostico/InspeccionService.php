@@ -13,7 +13,7 @@ class InspeccionService
         'usuario:id,name,paterno',
         'programadoPor:id,name,paterno',
         'validadoPor:id,name,paterno',
-        'parcela:id,codigo_parcela,nombre_referencial,id_productor',
+        'parcela:id,codigo_parcela,nombre_referencial,id_productor,latitud,longitud',
         'parcela.productor:id,id_comunidad,nombre_completo,nombres,apellido_paterno,apellido_materno,carnet_identidad',
         'parcela.productor.comunidad:id,nombre_comunidad',
         'cultivo:id,variedad_papa,id_parcela,fecha_siembra,estado',

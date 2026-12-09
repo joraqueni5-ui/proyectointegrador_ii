@@ -1,5 +1,8 @@
 <template>
-  <div class="pagina it">
+  <div v-if="esMovil" class="pagina it-movil">
+    <HoyMovil :visitas="deHoy" :cargando="cargando" :error="error" @recargar="cargar" />
+  </div>
+  <div v-else class="pagina it">
     <header class="it__cabeza">
       <div>
         <h1>{{ saludo }}, {{ nombre }}</h1>
@@ -89,12 +92,13 @@
 
 <script setup>
 import { saludoLaPaz } from '@/utils/fechas';
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import ParaHoy from '@/components/inicio/ParaHoy.vue';
+import HoyMovil from '@/components/inicio/HoyMovil.vue';
 import RiesgoTizonTarjeta from '@/components/inicio/RiesgoTizonTarjeta.vue';
 import { puedeVerClima } from '@/utils/riesgoTizon';
 import inspeccionService from '@/services/modules/inspeccionService';
@@ -109,8 +113,8 @@ import { colorEnfermedad } from '@/utils/diagnostico';
 import { nombreCortoProductor } from '@/utils/opcionesSelect';
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
-// «Hoy» del técnico (B2, versión de escritorio a 2 columnas). B12 le agregará la cámara guiada y el
-// modo sin conexión para el celular.
+// «Hoy» del técnico: en escritorio, 2 columnas (B2); en el celular (< 768 px), la pantalla «Hoy»
+// con orden de ruta y cámara guiada (B12).
 const router = useRouter();
 const usuario = usuarioGuardado();
 const puedeDiagnosticar = tienePermiso(usuario, 'crear_diagnosticos');
@@ -141,7 +145,16 @@ const resumen = computed(() => {
   return n ? `${n} ${n === 1 ? 'visita' : 'visitas'} para hoy` : 'sin visitas para hoy';
 });
 
-onMounted(async () => {
+const consulta = window.matchMedia('(max-width: 767px)');
+const esMovil = ref(consulta.matches);
+const alCambiarAncho = (e) => (esMovil.value = e.matches);
+
+consulta.addEventListener('change', alCambiarAncho);
+onBeforeUnmount(() => consulta.removeEventListener('change', alCambiarAncho));
+
+async function cargar() {
+  error.value = '';
+
   try {
     const [semana, atraso, diag, inicio] = await Promise.all([
       inspeccionService.listar({ id_usuario: usuario.id, fecha_desde: hoy, fecha_hasta: sumarDias(hoy, 7), per_page: 50 }),
@@ -159,7 +172,9 @@ onMounted(async () => {
   } finally {
     cargando.value = false;
   }
-});
+}
+
+onMounted(cargar);
 </script>
 
 <style scoped>

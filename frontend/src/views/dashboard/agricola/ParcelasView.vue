@@ -148,7 +148,8 @@ function cambiarCapa(valor) {
 const filtro = ref('todas');
 const seleccionadaId = ref(null);
 const resaltada = ref(null);
-const mapaAbierto = ref(false);
+// ?mapa=1 (barra inferior del técnico en el celular, B12) abre directo el mapa.
+const mapaAbierto = ref(route.query.mapa === '1');
 const contenedorLista = ref(null);
 const mapa = ref(null);
 

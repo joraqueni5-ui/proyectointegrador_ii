@@ -798,6 +798,44 @@ Para crear la base de pruebas una sola vez: `createdb proinpa_test` (PostgreSQL)
 
 ---
 
+# Celular del técnico (B12)
+
+En un celular (menos de 768 px) el técnico ve la pantalla **«Hoy»** en lugar del inicio de escritorio:
+
+- Cabecera verde con la fecha, el saludo y el estado de la conexión («En línea» / «Sin señal»), y 3 cajas: visitas de hoy, hechas y el mayor riesgo de tizón del día (B6, referencial).
+- **En orden de ruta**: primero las visitas con hora; las que no tienen hora van después, cada una la más cercana a la anterior. Las hechas se ven atenuadas con «✓ hora».
+  La que toca va resaltada, con su alerta activa si la tiene, «A X km» (GPS del teléfono frente a la parcela, en línea recta) y un botón grande «Empezar visita» o «Tomar foto de la hoja».
+- Barra inferior propia: **Hoy · Diagnosticar · Mapa · Más**.
+
+La **cámara guiada** (`/camara/:inspeccion`) muestra un marco de 270 × 330 con el exterior oscurecido y mide, varias veces por segundo y solo en el navegador:
+
+| Control | Cómo se mide | Aviso |
+|---|---|---|
+| Nitidez | varianza del Laplaciano del marco reducido a 240 px (umbral 40, calibrado con 120 fotos de validación) | «Enfocada» / «Borrosa: quédate quieto» |
+| Luz | brillo medio entre 60 y 200 (el servicio CNN rechaza fuera de 35–220) | «Buena luz» / «Poca luz» / «Mucha luz» |
+| Cercanía | fracción de píxeles de hoja (verde o pardo de lesión) ≥ 35 % | «Hoja en el marco» / «Acércate un poco» |
+
+La foto se recorta al marco y pasa a «Nuevo diagnóstico», donde la analiza la CNN como siempre; la decisión sigue siendo del servicio y del agrónomo.
+La cámara en vivo necesita **https** (o `localhost`). Sin https quedan «Cámara del teléfono» y «Galería», y la calidad se mide igual sobre la foto elegida.
+Lo mismo pasa con el GPS: sin https no se muestra la distancia.
+
+## Trabajo sin conexión (recomendación, no implementado)
+
+Hoy, sin señal, la pantalla «Hoy» lo avisa y deja ver lo que ya cargó, pero las fotos y los cambios de estado necesitan conexión. Diseño propuesto para una siguiente versión:
+
+1. **Guardar en el teléfono**: una base IndexedDB `proinpa-offline` con dos almacenes:
+   - `visitas`: copia de las visitas del día, para abrir «Hoy» sin señal.
+   - `envios`: cola con `{ id_local, tipo: 'estado' | 'diagnostico', id_inspeccion, datos, foto (Blob), creado_en, intentos, ultimo_error }`.
+2. **Encolar en lugar de fallar**: si `navigator.onLine` es falso o la petición da error de red, «Empezar/Terminar visita» y «Usar esta foto» guardan el envío en la cola. La píldora muestra «Sin señal · N por enviar».
+3. **Reenvío**: al volver la señal (evento `online`, o Background Sync en un Service Worker donde exista), se envían en orden de creación. Cada envío lleva un identificador local para no duplicarse si se reintenta.
+   - Un 2xx lo borra de la cola.
+   - Un 422 o 409 (por ejemplo, la visita ya tiene una foto pendiente) lo deja marcado para que el técnico lo revise.
+   - Un error de red se reintenta con espera creciente.
+4. **Servidor**: aceptar una cabecera `Idempotency-Key` en `POST /diagnosticos` y `PATCH /inspecciones/{id}/estado`. El análisis de la CNN se hace al llegar la foto, así que el resultado se ve recién con señal.
+5. **Límites**: fotos ya recortadas (≈ 300 KB), máximo ~50 en cola, y un aviso si el almacenamiento del navegador se llena.
+
+---
+
 # Estado Actual del Proyecto
 
 El sistema se encuentra funcional en entorno de desarrollo local.

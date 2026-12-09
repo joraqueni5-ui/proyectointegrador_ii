@@ -148,6 +148,7 @@ import { fechaRelativa } from '@/utils/formato';
 import { nombreTecnico } from '@/utils/diagnostico';
 import { subtituloDiagnostico, tituloDiagnostico } from '@/utils/diagnosticoTextos';
 import { motivoRechazo, revisarFoto } from '@/utils/fotoDiagnostico';
+import { tomarFotoPendiente } from '@/utils/fotoPendiente';
 import { nombreCortoProductor } from '@/utils/opcionesSelect';
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
@@ -195,6 +196,16 @@ async function cargar() {
     const pedida = inspecciones.value.find((i) => String(i.id) === String(route.query.inspeccion));
 
     if (pedida) elegida.value = pedida;
+
+    // Foto que viene de la cámara guiada (B12): se salta al paso 2 con la foto ya puesta.
+    const deCamara = route.query.foto === 'camara' ? tomarFotoPendiente(route.query.inspeccion) : null;
+
+    if (pedida && deCamara) {
+      paso.value = 2;
+      await usarArchivo(deCamara);
+    } else if (deCamara) {
+      errorPagina.value = 'La visita de la foto ya no está lista para diagnosticar (puede tener otra foto esperando validación). Elige otra visita.';
+    }
 
     const datos = cnn.data;
     const disponible = datos?.status === 'ready' && datos?.model_loaded === true;

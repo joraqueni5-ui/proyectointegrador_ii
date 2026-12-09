@@ -225,6 +225,14 @@ const routes = [
     ],
   },
 
+  // ── Cámara guiada del técnico (B12): pantalla completa, sin menú ─────────
+  {
+    path: '/camara/:inspeccion(\\d+)',
+    component: () => import('../views/movil/CamaraGuiadaView.vue'),
+    name: 'camara-guiada',
+    meta: { requiresAuth: true, permiso: 'crear_diagnosticos' },
+  },
+
   // ── Ruta no encontrada ───────────────────────────────────────────────────
   {
     path: '/:pathMatch(.*)*',
