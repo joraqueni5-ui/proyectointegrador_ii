@@ -47,7 +47,7 @@
       vacio-titulo="Sin usuarios"
       vacio-texto="No hay usuarios con esos filtros."
       vacio-icono="ti-users"
-      @ver="(u) => abrirFormulario(u)"
+      @ver="abrirDetalle"
       @accion="alAccion"
       @cambiar-pagina="cambiarPagina"
     >
@@ -70,6 +70,20 @@
       </template>
       <template #celda-estado="{ fila }"><StatusBadge :texto="fila.activo ? 'Activo' : 'Inactivo'" :tono="fila.activo ? 'verde' : 'rojo'" /></template>
     </DataTable>
+
+    <DetailDrawer v-model="detalleAbierto" :titulo="detalle ? nombre(detalle) : 'Usuario'" :subtitulo="detalle?.email || ''">
+      <template #estado>
+        <StatusBadge v-if="detalle" :texto="detalle.activo ? 'Activo' : 'Inactivo'" :tono="detalle.activo ? 'verde' : 'rojo'" />
+        <StatusBadge v-if="detalle" :texto="detalle.rol?.nombre || 'Sin rol'" tono="gris" />
+      </template>
+      <template #encabezado>
+        <BaseButton v-if="detalle && !intocable(detalle)" variante="secundario" icono="ti-pencil" @click="editarDesdeDetalle">Editar</BaseButton>
+      </template>
+      <template v-if="detalle">
+        <DetailBlock v-for="b in bloquesDetalle" :key="b.titulo" :titulo="b.titulo" :datos="b.datos" />
+        <p v-if="intocable(detalle)" class="us__confirm">Solo un Superadmin puede editar usuarios con rol Superadmin.</p>
+      </template>
+    </DetailDrawer>
 
     <UsuarioFormDrawer v-model="formulario" :usuario="editando" :roles="roles" @guardado="alGuardar" />
 
@@ -97,6 +111,8 @@ import FilterBar from '@/components/ui/FilterBar.vue';
 import DataTable from '@/components/ui/DataTable.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
+import DetailDrawer from '@/components/ui/DetailDrawer.vue';
+import DetailBlock from '@/components/ui/DetailBlock.vue';
 import UsuarioFormDrawer from '@/components/usuarios/UsuarioFormDrawer.vue';
 import usuarioService from '@/services/modules/usuarioService';
 import { obtenerMensajeError } from '@/services/errorService';
@@ -141,6 +157,9 @@ const cargandoResumen = ref(true);
 
 const formulario = ref(false);
 const editando = ref(null);
+
+const detalleAbierto = ref(false);
+const detalle = ref(null);
 
 const confirmar = ref(false);
 const objetivo = ref(null);
@@ -228,6 +247,52 @@ watch([filtro, filtroRol], () => {
   pagina.value = 1;
   cargar();
 });
+
+const SEXO = { M: 'Masculino', F: 'Femenino' };
+
+const bloquesDetalle = computed(() => {
+  const u = detalle.value;
+
+  if (!u) return [];
+
+  return [
+    {
+      titulo: 'Datos personales',
+      datos: [
+        { etiqueta: 'Carnet de identidad', valor: [u.ci, u.ci_extension].filter(Boolean).join(' ') },
+        { etiqueta: 'Sexo', valor: SEXO[u.sexo] || u.sexo },
+        { etiqueta: 'Celular', valor: u.celular },
+        { etiqueta: 'Correo', valor: u.email },
+      ],
+    },
+    {
+      titulo: 'Trabajo',
+      datos: [
+        { etiqueta: 'Rol', valor: u.rol?.nombre },
+        { etiqueta: 'Cargo', valor: u.cargo },
+        { etiqueta: 'Área o unidad', valor: u.area },
+        { etiqueta: 'Oficina regional', valor: u.oficina_regional },
+      ],
+    },
+    {
+      titulo: 'Acceso',
+      datos: [
+        { etiqueta: 'Estado', valor: u.activo ? 'Activo' : 'Inactivo' },
+        { etiqueta: 'Inicio con rostro', valor: u.tiene_rostro ? 'Registrado' : 'Sin registrar' },
+      ],
+    },
+  ];
+});
+
+function abrirDetalle(u) {
+  detalle.value = u;
+  detalleAbierto.value = true;
+}
+
+function editarDesdeDetalle() {
+  detalleAbierto.value = false;
+  abrirFormulario(detalle.value);
+}
 
 function abrirFormulario(u) {
   if (u && intocable(u)) {

@@ -20,6 +20,7 @@
               </div>
               <p v-if="subtitulo" class="ui-dd__subtitulo">{{ subtitulo }}</p>
             </div>
+            <div v-if="$slots.encabezado" class="ui-dd__extra"><slot name="encabezado" /></div>
             <button type="button" class="ui-dd__cerrar" aria-label="Cerrar panel" @click="cerrar">
               <i class="ti ti-x" aria-hidden="true"></i>
             </button>
@@ -127,6 +128,18 @@ function atraparTab(evento) {
   gap: 12px;
   padding: 22px 24px 16px;
   border-bottom: 1px solid #dce6ed;
+}
+
+.ui-dd__identidad {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-dd__extra {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
 }
 
 .ui-dd__titulo {
