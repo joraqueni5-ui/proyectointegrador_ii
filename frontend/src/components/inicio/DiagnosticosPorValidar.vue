@@ -91,6 +91,7 @@ function textoDuda(d) {
 }
 
 .dpv__enlace {
+  white-space: nowrap;
   color: #1a5c3e;
   font-size: 14px;
   font-weight: 700;

@@ -62,6 +62,7 @@ const capaActual = ref(props.capaInicial);
 const disponible = ref(typeof navigator === 'undefined' ? true : navigator.onLine);
 
 let mapa = null;
+let observador = null;
 let capaTiles = null;
 let erroresSeguidos = 0;
 
@@ -109,11 +110,15 @@ onMounted(() => {
   window.addEventListener('online', alVolverRed);
   window.addEventListener('offline', alPerderRed);
   emit('listo', mapa, L);
+  // La tarjeta que contiene el mapa puede cambiar de alto o mostrarse más tarde.
+  observador = new ResizeObserver(() => mapa?.invalidateSize());
+  observador.observe(contenedor.value);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener('online', alVolverRed);
   window.removeEventListener('offline', alPerderRed);
+  observador?.disconnect();
   mapa?.remove();
   mapa = null;
 });

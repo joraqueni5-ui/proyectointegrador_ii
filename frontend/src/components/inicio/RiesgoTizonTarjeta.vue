@@ -36,6 +36,11 @@
       </ol>
       <p class="rt__leyenda">Horas con humedad ≥ {{ u.humedad }} % · <i class="rt__punto" :style="{ background: COLOR_RIESGO.Medio }"></i>medio <i class="rt__punto" :style="{ background: COLOR_RIESGO.Alto }"></i>alto</p>
 
+      <p v-if="peor" class="rt__peor">
+        <strong>Día más expuesto: {{ peor.dia }}.</strong>
+        {{ lineaPeor }}
+      </p>
+
       <p class="rt__texto">{{ recomendacion(dias, comunidadesConsideradas) }}</p>
 
       <footer class="rt__pie">
@@ -47,14 +52,36 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import { useRiesgoTizon } from '@/composables/useRiesgoTizon';
+import { numero } from '@/utils/formato';
+import { usuarioGuardado } from '@/utils/permisos';
 import { COLOR_RIESGO, diaCorto, recomendacion, resumenRiesgo } from '@/utils/riesgoTizon';
 
 // Tarjeta oscura del Inicio (B6). Datos de GET /clima/riesgo-tizon/resumen.
 const { resumen, cargando, cargar } = useRiesgoTizon();
-const comunidad = ref(null);
+// La última comunidad elegida se recuerda en este navegador, por usuario.
+const CLAVE = `riesgo_comunidad:${usuarioGuardado()?.id ?? ''}`;
+
+function leerComunidad() {
+  try {
+    return Number(localStorage.getItem(CLAVE)) || null;
+  } catch {
+    return null;
+  }
+}
+
+const comunidad = ref(leerComunidad());
+
+watch(comunidad, (id) => {
+  try {
+    if (id) localStorage.setItem(CLAVE, String(id));
+    else localStorage.removeItem(CLAVE);
+  } catch {
+    /* sin almacenamiento: se elige de nuevo la próxima vez */
+  }
+});
 
 onMounted(cargar);
 
@@ -63,6 +90,27 @@ const elegida = computed(() => resumen.value?.comunidades?.find((c) => c.id === 
 const dias = computed(() => (elegida.value ? elegida.value.dias : resumen.value?.dias || []));
 const comunidadesConsideradas = computed(() => (elegida.value ? [elegida.value] : resumen.value?.comunidades || []));
 const hayRiesgo = computed(() => dias.value.some((d) => d.nivel === 'Alto' || d.nivel === 'Medio'));
+
+// El día más riesgoso: primero el nivel y, a igual nivel, las horas húmedas.
+const ORDEN = { Alto: 3, Medio: 2, Bajo: 1 };
+const horasDe = (d) => d.horas_humedad ?? d.horas_humedad_max ?? null;
+const peor = computed(() =>
+  dias.value
+    .filter((d) => d.nivel)
+    .reduce((a, d) => (!a || ORDEN[d.nivel] > ORDEN[a.nivel] || (ORDEN[d.nivel] === ORDEN[a.nivel] && horasDe(d) > horasDe(a)) ? d : a), null)
+);
+
+// El servicio de clima entrega las horas húmedas del día, no la humedad máxima.
+const lineaPeor = computed(() => {
+  const d = peor.value;
+  const tmin = d.temperatura_minima ?? d.temperatura_minima_max;
+  const partes = [];
+
+  if (horasDe(d) !== null) partes.push(`${horasDe(d)} h con humedad ≥ ${u.value.humedad} %`);
+  if (tmin !== null && tmin !== undefined) partes.push(`mínima${elegida.value ? '' : ' más alta'} ${numero(tmin, { decimales: 1 })} °C`);
+
+  return partes.join(' · ');
+});
 
 function tituloDia(d) {
   const tmin = d.temperatura_minima ?? d.temperatura_minima_max;
@@ -78,8 +126,8 @@ function tituloDia(d) {
 <style scoped>
 .rt {
   display: grid;
-  gap: 12px;
-  padding: 18px;
+  gap: 9px;
+  padding: 16px 18px;
   background: #0d3d2b;
   color: #fff;
   border-radius: 20px;
@@ -152,9 +200,17 @@ function tituloDia(d) {
   font-weight: 700;
 }
 
+.rt__peor {
+  margin: 0;
+  font-size: 12px;
+  color: #e2f5ec;
+}
+
 .rt__barra {
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   width: 100%;
-  height: 40px;
+  height: 32px;
   border-radius: 8px;
 }
 

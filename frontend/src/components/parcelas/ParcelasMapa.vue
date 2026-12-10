@@ -1,5 +1,5 @@
 <template>
-  <div class="pm">
+  <div class="pm" :class="{ 'pm--inicio': inicio }">
     <MapaBase ref="base" @listo="alListo" />
 
     <ul class="pm__leyenda" :class="{ 'pm__leyenda--der': inicio }" aria-label="Leyenda del mapa">
@@ -7,6 +7,7 @@
         <i :style="{ background: e.color }"></i>{{ e.etiqueta }} <b>{{ e.total }}</b>
       </li>
       <li v-if="sinUbicacion" class="pm__sin"><i></i>Sin ubicación <b>{{ sinUbicacion }}</b></li>
+      <li class="pm__total">Parcelas activas <b>{{ totalActivas }}</b></li>
     </ul>
 
     <aside v-if="seleccionada" class="pm__tarjeta" :class="{ 'pm__tarjeta--inicio': inicio }" aria-live="polite">
@@ -20,7 +21,7 @@
           <span class="pm__prod">{{ inicio ? lineaInicio : productor }}</span>
         </div>
         <PriorityBadge v-if="seleccionada.estado_sanitario === 'alerta' && seleccionada.alerta_puntaje !== null" :puntaje="seleccionada.alerta_puntaje" />
-        <StatusBadge v-else :tono="sanidad.tono" :texto="sanidad.clave === 'sana' ? 'Sana' : sanidad.clave === 'sin_visita' ? 'Sin visita +30 días' : sanidad.clave === 'descanso' ? 'En descanso' : 'Con alerta'" />
+        <StatusBadge v-else :tono="sanidad.tono" :texto="TEXTO_CORTO[sanidad.clave]" />
       </header>
 
       <dl v-if="!inicio" class="pm__datos">
@@ -45,7 +46,9 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import PriorityBadge from '@/components/ui/PriorityBadge.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import { altitud, hectareas } from '@/utils/formato';
-import { ESTADOS_SANIDAD, diaDeCultivo, radioParcela, sanidadDe } from '@/utils/sanidad';
+import { claveSanidad, conteoSanidad, diaDeCultivo, radioParcela, sanidadDe } from '@/utils/sanidad';
+import 'leaflet.markercluster';
+import 'leaflet.markercluster/dist/MarkerCluster.css';
 
 // Mapa de sanidad: un círculo por parcela (radio según superficie, color según estado sanitario).
 // Seleccionar en el mapa o en la lista es lo mismo: `seleccionadaId` manda y el mapa se centra.
@@ -93,6 +96,18 @@ function grupoRiesgo(p) {
   return COLORES_RIESGO[props.riesgoPorComunidad?.[comunidad]] || COLORES_RIESGO.sin;
 }
 
+const TEXTO_CORTO = { alerta: 'Con alerta', sana: 'Sana', sin_visita: 'Sin visita +30 días', descanso: 'En descanso', enfermedad: 'Enfermedad', sin_diagnostico: 'Sin diagnóstico' };
+
+// Para el color de un grupo: cuanto más arriba en la lista, peor.
+const GRAVEDAD = {
+  sanidad: ['alerta', 'enfermedad', 'sin_visita', 'sin_diagnostico', 'sana', 'descanso'],
+  visitas: ['vieja', 'mes', 'reciente', 'descanso'],
+  riesgo: ['Alto', 'Medio', 'Bajo', 'sin'],
+};
+
+const claveDe = (p) => (props.capa === 'visitas' ? grupoVisita(p).clave : props.capa === 'riesgo' ? grupoRiesgo(p).clave : claveSanidad(p));
+const totalActivas = computed(() => props.parcelas.filter((p) => p.estado === 'Activa').length);
+
 const colorDe = (p) => (props.capa === 'visitas' ? grupoVisita(p).color : props.capa === 'riesgo' ? grupoRiesgo(p).color : sanidadDe(p).color);
 const falloFoto = ref(false);
 
@@ -109,7 +124,8 @@ const leyenda = computed(() =>
     ? Object.values(COLORES_RIESGO).map((e) => ({ ...e, total: props.parcelas.filter((p) => grupoRiesgo(p).clave === e.clave).length }))
     : props.capa === 'visitas'
     ? Object.values(COLORES_VISITA).map((e) => ({ ...e, total: props.parcelas.filter((p) => grupoVisita(p).clave === e.clave).length }))
-    : Object.values(ESTADOS_SANIDAD).map((e) => ({ ...e, total: props.parcelas.filter((p) => p.estado_sanitario === e.clave).length }))
+    : // En el Inicio no se muestran las inactivas: el descanso queda fuera del total de activas.
+      conteoSanidad(props.parcelas).map((e) => (props.inicio && e.clave === 'descanso' ? { ...e, etiqueta: 'En descanso (no cuenta como activa)' } : e))
 );
 
 // Tarjeta del Inicio: «productor · comunidad · superficie».
@@ -143,8 +159,53 @@ const cultivo = computed(() => {
 function alListo(m, leaflet) {
   mapa = m;
   L = leaflet;
-  capa = L.layerGroup().addTo(mapa);
-  dibujar(true);
+  // Agrupa solo los círculos que se encimarían al alejar el mapa.
+  capa = L.markerClusterGroup({
+    maxClusterRadius: 24,
+    disableClusteringAtZoom: 15,
+    showCoverageOnHover: false,
+    animate: false,
+    iconCreateFunction: iconoGrupo,
+  }).addTo(mapa);
+  mapa.on('resize', ajustarUnaVez);
+  dibujar();
+}
+
+function iconoGrupo(grupo) {
+  const hijos = grupo.getAllChildMarkers();
+  const orden = GRAVEDAD[props.capa] || GRAVEDAD.sanidad;
+  const peor = hijos.reduce((a, b) => (orden.indexOf(b.options.clave) < orden.indexOf(a.options.clave) ? b : a));
+
+  return L.divIcon({
+    className: 'pm-grupo',
+    html: `<span style="background:${peor.options.fillColor}" title="${hijos.length} parcelas">${hijos.length}</span>`,
+    iconSize: [34, 34],
+  });
+}
+
+// El primer ajuste del zoom a las parcelas: cuando ya hay datos y el mapa es visible.
+let ajustado = false;
+
+function ajustarUnaVez() {
+  if (!ajustado) ajustar();
+}
+
+// Unas coordenadas mal registradas (fuera de Bolivia) no deben alejar el mapa a todo el continente:
+// el punto se dibuja igual, pero no cuenta para el zoom inicial.
+const enBolivia = ([lat, lon]) => lat >= -23 && lat <= -9 && lon >= -70 && lon <= -57;
+
+function ajustar() {
+  const todos = props.parcelas.filter(conUbicacion).map((p) => [Number(p.latitud), Number(p.longitud)]);
+  const puntos = todos.some(enBolivia) ? todos.filter(enBolivia) : todos;
+
+  if (!mapa || !puntos.length || !mapa.getSize().x) return;
+
+  ajustado = true;
+
+  const elegida = circulos.get(props.seleccionadaId);
+
+  if (elegida) mapa.setView(elegida.getLatLng(), 15);
+  else mapa.fitBounds(L.latLngBounds(puntos), { padding: [32, 32], maxZoom: 14 });
 }
 
 function estilo(p, elegida) {
@@ -157,31 +218,28 @@ function estilo(p, elegida) {
   };
 }
 
-function dibujar(ajustar = false) {
+function dibujar() {
   if (!mapa || !L) return;
 
   capa.clearLayers();
   circulos.clear();
 
-  const puntos = [];
-
   for (const p of props.parcelas) {
     if (!conUbicacion(p)) continue;
 
     const punto = [Number(p.latitud), Number(p.longitud)];
-    const c = L.circleMarker(punto, estilo(p, p.id === props.seleccionadaId)).addTo(capa);
+    const c = L.circleMarker(punto, { ...estilo(p, p.id === props.seleccionadaId), clave: claveDe(p) }).addTo(capa);
 
     c.on('click', () => emit('seleccionar', p));
     c.bindTooltip(`${p.nombre_visible} · ${hectareas(p.superficie_ha)}`, { direction: 'top', offset: [0, -4] });
     circulos.set(p.id, c);
-    puntos.push(punto);
   }
 
-  if (ajustar && puntos.length) mapa.fitBounds(L.latLngBounds(puntos), { padding: [48, 48], maxZoom: 13 });
+  ajustarUnaVez();
 }
 
-watch(() => props.parcelas, () => dibujar(false), { deep: false });
-watch(() => [props.capa, props.riesgoPorComunidad], () => dibujar(false));
+watch(() => props.parcelas, dibujar, { deep: false });
+watch(() => [props.capa, props.riesgoPorComunidad], dibujar);
 watch(() => props.seleccionadaId, () => (falloFoto.value = false));
 
 watch(
@@ -198,13 +256,19 @@ watch(
       const c = circulos.get(nuevo);
 
       c.setStyle(estilo(p, true));
-      c.bringToFront();
+      // Con el mapa oculto (celular) no se puede mover: se centrará al mostrarse.
+      if (!mapa.getSize().x) {
+        ajustado = false;
+
+        return;
+      }
+
       mapa.flyTo(c.getLatLng(), Math.max(mapa.getZoom(), 15), { duration: 0.6 });
     }
   }
 );
 
-defineExpose({ invalidar: () => base.value?.invalidar(), ajustar: () => dibujar(true) });
+defineExpose({ invalidar: () => base.value?.invalidar(), ajustar });
 
 onBeforeUnmount(() => {
   circulos.clear();
@@ -256,6 +320,25 @@ onBeforeUnmount(() => {
 .pm__leyenda b {
   margin-left: auto;
   padding-left: 10px;
+}
+
+.pm__total {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 4px;
+}
+
+.pm :deep(.pm-grupo span) {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(15, 23, 42, 0.7);
 }
 
 .pm__sin i {
@@ -353,6 +436,28 @@ onBeforeUnmount(() => {
 .pm__leyenda--der {
   left: auto;
   right: 12px;
+}
+
+/* En el celular la leyenda del Inicio va debajo del mapa para no taparlo */
+@media (max-width: 639px) {
+  .pm--inicio {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: auto;
+  }
+
+  .pm--inicio :deep(.mapa-base) {
+    flex: none;
+    height: 300px;
+    border-radius: 14px;
+  }
+
+  .pm--inicio .pm__leyenda {
+    position: static;
+    box-shadow: none;
+    padding: 4px;
+  }
 }
 
 .pm__tarjeta--inicio {

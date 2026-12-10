@@ -3,7 +3,7 @@
 
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
-export const COLOR_RIESGO = { Alto: '#f07a2a', Medio: '#fde68a', Bajo: 'rgba(255, 255, 255, 0.22)' };
+export const COLOR_RIESGO = { Alto: '#f07a2a', Medio: '#fde68a', Bajo: 'transparent' };
 // En fondos claros (mapas y fichas) el «Bajo» va en verde.
 export const COLOR_RIESGO_CLARO = { Alto: '#f07a2a', Medio: '#d97706', Bajo: '#2e7d5a', sin: '#8ba3b5' };
 

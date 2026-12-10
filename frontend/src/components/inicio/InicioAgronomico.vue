@@ -12,6 +12,10 @@
 
     <p v-if="error" class="aviso-error" role="alert">{{ error }}</p>
 
+    <div v-if="kpis.length" class="ia__kpis" :style="{ '--n': kpis.length }">
+      <KpiCard v-for="k in kpis" :key="k.clave" v-bind="k.props" :class="{ 'ia__cargando': cargando }" />
+    </div>
+
     <div class="ia__fila1" :class="{ 'sin-mapa': !puedeVerMapa }">
       <section v-if="puedeVerMapa" class="ia__mapa" aria-labelledby="ia-mapa">
         <header>
@@ -21,7 +25,7 @@
           </div>
         </header>
         <div class="ia__mapa-caja">
-          <ParcelasMapa :parcelas="parcelas" :seleccionada-id="seleccionada" :capa="capa" :riesgo-por-comunidad="riesgoPorComunidad" inicio @seleccionar="(p) => (seleccionada = p.id)" @ver-ficha="(p) => router.push({ path: '/dashboard/parcelas', query: { parcela: p.id } })" />
+          <ParcelasMapa :parcelas="parcelasMapa" :seleccionada-id="seleccionada" :capa="capa" :riesgo-por-comunidad="riesgoPorComunidad" inicio @seleccionar="(p) => (seleccionada = p.id)" @ver-ficha="(p) => router.push({ path: '/dashboard/parcelas', query: { parcela: p.id } })" />
         </div>
       </section>
 
@@ -31,11 +35,12 @@
       </div>
     </div>
 
-    <div v-if="kpis.length" class="ia__kpis" :style="{ '--n': kpis.length }">
-      <KpiCard v-for="k in kpis" :key="k.clave" v-bind="k.props" :class="{ 'ia__cargando': cargando }" />
-    </div>
-
     <DiagnosticosPorValidar v-if="puedeVerDiagnosticos" :diagnosticos="pendientes" :total="totalPendientes" :cargando="cargandoDiag" :puede-validar="puedeValidar" />
+
+    <div v-if="puedeVerAlertas || puedeVerActividad" class="ia__fila3" :class="{ 'una-sola': !(puedeVerAlertas && puedeVerActividad) }">
+      <AlertasPorComunidad v-if="puedeVerAlertas" :alertas="tablero" :cargando="cargandoTablero" />
+      <ActividadReciente v-if="puedeVerActividad" :diagnosticos="actividad.diagnosticos" :ventas="actividad.ventas" :visitas="actividad.visitas" :cargando="cargandoActividad" />
+    </div>
   </div>
 </template>
 
@@ -48,11 +53,17 @@ import ParcelasMapa from '@/components/parcelas/ParcelasMapa.vue';
 import ParaHoy from '@/components/inicio/ParaHoy.vue';
 import DiagnosticosPorValidar from '@/components/inicio/DiagnosticosPorValidar.vue';
 import RiesgoTizonTarjeta from '@/components/inicio/RiesgoTizonTarjeta.vue';
+import AlertasPorComunidad from '@/components/inicio/AlertasPorComunidad.vue';
+import ActividadReciente from '@/components/inicio/ActividadReciente.vue';
 import { puedeVerClima } from '@/utils/riesgoTizon';
 import { useRiesgoTizon } from '@/composables/useRiesgoTizon';
 import dashboardService from '@/services/modules/dashboardService';
 import parcelaService from '@/services/modules/parcelaService';
 import diagnosticoService from '@/services/modules/diagnosticoService';
+import alertaService from '@/services/modules/alertaService';
+import ventaService from '@/services/modules/ventaService';
+import inspeccionService from '@/services/modules/inspeccionService';
+import { claveSanidad } from '@/utils/sanidad';
 import { obtenerMensajeError } from '@/services/errorService';
 import { normalizeList } from '@/utils/datos';
 import { bolivianos, numero, porcentaje } from '@/utils/formato';
@@ -77,6 +88,10 @@ const CAPAS = [
 const puedeVerMapa = ['gestionar_parcelas', 'ver_inspecciones', 'ver_diagnosticos', 'ver_alertas', 'ver_reportes'].some(puede);
 const puedeVerDiagnosticos = puede('ver_diagnosticos');
 const puedeValidar = puede('validar_diagnosticos');
+const puedeVerAlertas = puede('ver_alertas');
+const puedeVerVentas = puede('gestionar_ventas');
+const puedeVerVisitas = puede('ver_inspecciones');
+const puedeVerActividad = puedeVerDiagnosticos || puedeVerVentas || puedeVerVisitas;
 
 const { resumen: riesgo, cargar: cargarRiesgo } = useRiesgoTizon();
 const riesgoPorComunidad = computed(() => Object.fromEntries((riesgo.value?.comunidades || []).map((c) => [c.id, c.maximo_3_dias])));
@@ -87,6 +102,13 @@ const datos = ref(null);
 const cargando = ref(true);
 const error = ref('');
 const parcelas = ref([]);
+const parcelasListas = ref(false);
+const parcelasMapa = computed(() => parcelas.value.filter((p) => p.estado !== 'Inactiva'));
+const tablero = ref([]);
+const cargandoTablero = ref(puedeVerAlertas);
+const emitidas = ref(null); // fechas de emisión de todas las alertas (null si no entran en una página)
+const actividad = ref({ diagnosticos: [], ventas: [], visitas: [] });
+const cargandoActividad = ref(puedeVerActividad);
 const seleccionada = ref(null);
 const pendientes = ref([]);
 const totalPendientes = ref(0);
@@ -113,12 +135,21 @@ onMounted(() => {
   cargarRiesgo();
 
   if (puedeVerMapa) {
-    parcelaService.listar({ todos: 1, resumen: 1 }).then(({ data }) => (parcelas.value = normalizeList(data))).catch(() => {});
+    parcelaService
+      .listar({ todos: 1, resumen: 1 })
+      .then(({ data }) => {
+        parcelas.value = normalizeList(data);
+        parcelasListas.value = true;
+      })
+      .catch(() => {});
   }
+
+  if (puedeVerAlertas) cargarAlertas();
+  if (puedeVerActividad) cargarActividad();
 
   if (puedeVerDiagnosticos) {
     diagnosticoService
-      .listar({ estado_validacion: 'Pendiente', per_page: 8 })
+      .listar({ estado_validacion: 'Pendiente', per_page: 4 })
       .then(({ data }) => {
         pendientes.value = data.data || [];
         totalPendientes.value = data.total || 0;
@@ -127,6 +158,33 @@ onMounted(() => {
       .finally(() => (cargandoDiag.value = false));
   }
 });
+
+function cargarAlertas() {
+  alertaService
+    .tablero()
+    .then(({ data }) => (tablero.value = normalizeList(data)))
+    .catch(() => {})
+    .finally(() => (cargandoTablero.value = false));
+
+  alertaService
+    .listar({ per_page: 100 })
+    .then(({ data }) => {
+      if (Number(data.last_page) <= 1) emitidas.value = normalizeList(data).map((a) => String(a.fecha_emision).slice(0, 10));
+    })
+    .catch(() => {});
+}
+
+async function cargarActividad() {
+  const pedir = (permitido, llamada) => (permitido ? llamada().then(({ data }) => normalizeList(data)).catch(() => []) : Promise.resolve([]));
+  const [diagnosticos, ventas, visitas] = await Promise.all([
+    pedir(puedeVerDiagnosticos, () => diagnosticoService.listar({ per_page: 100 })),
+    pedir(puedeVerVentas, () => ventaService.listar({ per_page: 6 })),
+    pedir(puedeVerVisitas, () => inspeccionService.listar({ per_page: 100 })),
+  ]);
+
+  actividad.value = { diagnosticos, ventas, visitas };
+  cargandoActividad.value = false;
+}
 
 watch(periodo, cargarInicio);
 
@@ -138,12 +196,16 @@ const kpis = computed(() => {
   const lista = [];
 
   if (k.sanas) {
+    // Misma clasificación que la leyenda del mapa: sana = último diagnóstico validado sin enfermedad.
+    const activas = parcelas.value.filter((p) => p.estado === 'Activa');
+    const sanas = activas.filter((p) => claveSanidad(p) === 'sana').length;
+
     lista.push({
       clave: 'sanas',
       props: {
         etiqueta: 'Parcelas sanas',
-        valor: porcentaje(k.sanas.pct, 0),
-        contexto: `${k.sanas.sanas} de ${k.sanas.en_uso} en uso · hoy (sin historial semanal)`,
+        valor: parcelasListas.value && activas.length ? porcentaje((sanas / activas.length) * 100, 0) : '—',
+        contexto: parcelasListas.value ? `${sanas} de ${activas.length} activas con diagnóstico validado sano` : 'Calculando…',
         icono: 'ti-leaf',
       },
     });
@@ -153,7 +215,7 @@ const kpis = computed(() => {
     lista.push({
       clave: 'visitas',
       props: {
-        etiqueta: 'Visitas',
+        etiqueta: { semana: 'Visitas de la semana', mes: 'Visitas del mes', campana: 'Visitas de la campaña' }[periodo.value],
         valor: `${k.visitas.hechas} / ${k.visitas.programadas}`,
         contexto: `hechas / programadas ${etiquetaPeriodo.value}`,
         serie: k.visitas.serie.map((s) => s.hechas),
@@ -175,7 +237,25 @@ const kpis = computed(() => {
     });
   }
 
-  if (k.ventas) {
+  const alertas = datos.value?.para_hoy?.alertas;
+
+  if (alertas) {
+    // Alertas emitidas en cada una de las últimas 8 semanas.
+    const semanas = datos.value.semanas || [];
+    const serie = emitidas.value ? semanas.map((s, n) => emitidas.value.filter((f) => f >= s && (n === semanas.length - 1 || f < semanas[n + 1])).length) : [];
+
+    lista.push({
+      clave: 'alertas',
+      props: {
+        etiqueta: 'Alertas activas',
+        valor: numero(alertas.total, { decimales: 0 }),
+        contexto: serie.length ? 'hoy · gráfico: emitidas por semana' : 'hoy',
+        serie,
+        alerta: alertas.total > 0,
+        icono: 'ti-bell',
+      },
+    });
+  } else if (k.ventas) {
     lista.push({
       clave: 'ventas',
       props: {
@@ -263,13 +343,26 @@ const kpis = computed(() => {
   align-content: start;
 }
 
+.ia__fila3 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.ia__fila3.una-sola {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .ia__fila1.sin-mapa {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .ia__mapa {
-  display: grid;
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
   gap: 12px;
   padding: 16px;
   background: #fff;
@@ -291,16 +384,23 @@ const kpis = computed(() => {
 }
 
 .ia__mapa-caja {
-  height: 440px;
+  flex: 1;
+  min-height: 440px;
+  position: relative;
   border-radius: 16px;
   overflow: hidden;
+}
+
+.ia__mapa-caja > * {
+  position: absolute;
+  inset: 0;
 }
 
 .ia__kpis {
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: 14px;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
 }
 
 .ia__cargando {
@@ -315,6 +415,15 @@ const kpis = computed(() => {
   .ia__kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .ia__mapa-caja {
+    flex: none;
+    height: 440px;
+  }
+
+  .ia__fila3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 639px) {
@@ -323,7 +432,12 @@ const kpis = computed(() => {
   }
 
   .ia__mapa-caja {
-    height: 340px;
+    min-height: 0;
+    height: auto;
+  }
+
+  .ia__mapa-caja > * {
+    position: relative;
   }
 
   .ia__kpis {

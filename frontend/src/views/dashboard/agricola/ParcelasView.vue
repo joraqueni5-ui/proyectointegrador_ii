@@ -103,6 +103,7 @@ import { useRoute, useRouter } from 'vue-router';
 import BaseButton from '@/components/ui/BaseButton.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import ParcelaCard from '@/components/parcelas/ParcelaCard.vue';
+import { claveSanidad } from '@/utils/sanidad';
 import ParcelasMapa from '@/components/parcelas/ParcelasMapa.vue';
 import { useRiesgoTizon } from '@/composables/useRiesgoTizon';
 import { puedeVerClima } from '@/utils/riesgoTizon';
@@ -192,12 +193,14 @@ watch(() => route.query.buscar, (q) => (busqueda.value = String(q || '')));
 const sinTildes = (t) => String(t ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const pildoras = computed(() => {
-  const cuenta = (k) => parcelas.value.filter((p) => p.estado_sanitario === k).length;
+  const cuenta = (k) => parcelas.value.filter((p) => claveSanidad(p) === k).length;
 
   return [
     { valor: 'todas', etiqueta: 'Todas', conteo: parcelas.value.length },
     { valor: 'alerta', etiqueta: 'Con alerta', conteo: cuenta('alerta') },
+    { valor: 'sana', etiqueta: 'Sanas', conteo: cuenta('sana') },
     { valor: 'sin_visita', etiqueta: 'Sin visita +30 días', conteo: cuenta('sin_visita') },
+    { valor: 'sin_diagnostico', etiqueta: 'Sin diagnóstico validado', conteo: cuenta('sin_diagnostico') },
     { valor: 'descanso', etiqueta: 'En descanso', conteo: cuenta('descanso') },
   ];
 });
@@ -206,7 +209,7 @@ const visibles = computed(() => {
   const q = sinTildes(busqueda.value).trim();
 
   return parcelas.value.filter((p) => {
-    if (filtro.value !== 'todas' && p.estado_sanitario !== filtro.value) return false;
+    if (filtro.value !== 'todas' && claveSanidad(p) !== filtro.value) return false;
 
     if (!q) return true;
 
