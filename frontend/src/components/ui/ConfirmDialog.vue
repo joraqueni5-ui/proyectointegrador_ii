@@ -109,15 +109,15 @@ function atraparTab(evento) {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--f-rgb-15-23-42-0_55);
 }
 
 .ui-conf {
   width: min(440px, 100%);
   padding: 24px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.3);
+  box-shadow: var(--s-4);
   display: grid;
   gap: 12px;
 }
@@ -126,13 +126,13 @@ function atraparTab(evento) {
   margin: 0;
   font-size: 19px;
   font-weight: 800;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-conf__texto {
   font-size: 14px;
   line-height: 1.5;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-conf__acciones {

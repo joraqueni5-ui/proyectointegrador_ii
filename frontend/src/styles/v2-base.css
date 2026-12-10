@@ -1,7 +1,7 @@
 /* Versión 2: reglas generales del área del dashboard (el login y el OTP no se ven afectados). */
 
 .app-layout {
-  background: var(--fondo-app);
+  background: var(--f-fondo-app);
   font-variant-numeric: tabular-nums;
 }
 
@@ -9,8 +9,8 @@
 .codigo {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
-  background: var(--fuente-codigo-bg);
-  color: var(--texto);
+  background: var(--f-fuente-codigo-bg);
+  color: var(--t-texto);
   padding: 2px 8px;
   border-radius: 6px;
   white-space: nowrap;
@@ -20,12 +20,12 @@
   font-size: clamp(26px, 3vw, 30px);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--texto);
+  color: var(--t-texto);
   margin: 0;
 }
 
 .texto-secundario {
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
   font-size: 13px;
 }
 
@@ -53,8 +53,8 @@
 .aviso-error {
   margin: 0;
   padding: 12px 16px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 14px;
   font-size: 14px;
   font-weight: 600;

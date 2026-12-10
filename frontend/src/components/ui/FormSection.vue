@@ -25,7 +25,7 @@ defineProps({
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-fs__cuerpo {

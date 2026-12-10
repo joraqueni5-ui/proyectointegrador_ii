@@ -130,9 +130,9 @@ function valorSecundario(columna, fila) {
 
 <style scoped>
 .ui-dt {
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--s-5);
   overflow: hidden;
 }
 
@@ -148,20 +148,20 @@ function valorSecundario(columna, fila) {
 
 .ui-dt__tabla th {
   padding: 12px 14px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
   white-space: nowrap;
 }
 
 .ui-dt__tabla td {
   padding: 14px;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--b-eef2f6);
   font-size: 14px;
-  color: #111827;
+  color: var(--t-111827);
   vertical-align: middle;
 }
 
@@ -186,7 +186,7 @@ function valorSecundario(columna, fila) {
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-dt__acciones {
@@ -201,19 +201,19 @@ function valorSecundario(columna, fila) {
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   cursor: pointer;
   border-radius: 10px;
 }
 
 .ui-dt__ver:hover {
-  background: #edfaf4;
+  background: var(--f-edfaf4);
   text-decoration: underline;
 }
 
 .ui-dt__ver:focus-visible,
 .ui-dt__pag:focus-visible {
-  outline: 3px solid #3da87a;
+  outline: 3px solid var(--b-3da87a);
   outline-offset: 2px;
 }
 
@@ -237,7 +237,7 @@ function valorSecundario(columna, fila) {
 @keyframes ui-dt-resalta {
   0%,
   70% {
-    background: #a8e6c6;
+    background: var(--f-a8e6c6);
   }
 
   100% {
@@ -250,7 +250,7 @@ function valorSecundario(columna, fila) {
   height: 14px;
   width: 80%;
   border-radius: 8px;
-  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background: linear-gradient(90deg, var(--f-eef2f6) 25%, var(--f-f8fafc) 50%, var(--f-eef2f6) 75%);
   background-size: 200% 100%;
   animation: ui-dt-brillo 1.2s linear infinite;
 }
@@ -273,9 +273,9 @@ function valorSecundario(columna, fila) {
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px 16px;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--b-eef2f6);
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-dt__paginas {
@@ -287,20 +287,20 @@ function valorSecundario(columna, fila) {
 .ui-dt__pag {
   min-height: 44px;
   padding: 0 16px;
-  background: #fff;
-  border: 2px solid #cbd5e1;
+  background: var(--f-fff);
+  border: 2px solid var(--b-cbd5e1);
   border-radius: 12px;
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
   cursor: pointer;
 }
 
 .ui-dt__pag:disabled {
-  background: #dce6ed;
+  background: var(--f-dce6ed);
   border-color: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   cursor: not-allowed;
 }
 
@@ -322,8 +322,8 @@ function valorSecundario(columna, fila) {
 
   .ui-dt__tarjeta {
     padding: 14px;
-    background: #fff;
-    border: 1px solid #dce6ed;
+    background: var(--f-fff);
+    border: 1px solid var(--b-dce6ed);
     border-radius: 16px;
   }
 
@@ -347,7 +347,7 @@ function valorSecundario(columna, fila) {
   }
 
   .ui-dt__datos dt {
-    color: #4a6070;
+    color: var(--t-4a6070);
   }
 
   .ui-dt__datos dd {
@@ -359,7 +359,7 @@ function valorSecundario(columna, fila) {
   .ui-dt__ver--tarjeta {
     width: 100%;
     margin-top: 8px;
-    border: 2px solid #dce6ed;
+    border: 2px solid var(--b-dce6ed);
   }
 }
 </style>

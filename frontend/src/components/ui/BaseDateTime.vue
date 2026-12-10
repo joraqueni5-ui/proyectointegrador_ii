@@ -71,11 +71,11 @@ function cambiarHora(v) {
   padding: 0;
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-fh__req {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-fh__campos {

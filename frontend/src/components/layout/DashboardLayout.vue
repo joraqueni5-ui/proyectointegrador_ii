@@ -168,7 +168,7 @@ async function logout() {
   place-items: center;
   align-content: center;
   gap: 12px;
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
   font-weight: 800;
 }
 
@@ -176,8 +176,8 @@ async function logout() {
   width: 42px;
   height: 42px;
   border-radius: 999px;
-  border: 4px solid var(--borde);
-  border-top-color: var(--verde-700);
+  border: 4px solid var(--b-borde);
+  border-top-color: var(--b-verde-700);
   animation: layoutSpin 0.8s linear infinite;
 }
 

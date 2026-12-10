@@ -145,11 +145,11 @@ function abrirCalendario() {
 .ui-fecha__etiqueta {
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-fecha__req {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-fecha__caja {
@@ -157,22 +157,22 @@ function abrirCalendario() {
   display: flex;
   align-items: center;
   min-height: 48px;
-  background: #fff;
-  border: 2px solid #cbd5e1;
+  background: var(--f-fff);
+  border: 2px solid var(--b-cbd5e1);
   border-radius: 12px;
 }
 
 .ui-fecha__caja:focus-within {
-  border-color: #3da87a;
+  border-color: var(--b-3da87a);
   box-shadow: 0 0 0 4px rgba(61, 168, 122, 0.14);
 }
 
 .tiene-error .ui-fecha__caja {
-  border-color: #dc2626;
+  border-color: var(--b-dc2626);
 }
 
 .is-deshabilitado .ui-fecha__caja {
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
 }
 
 /* Estas reglas pisan los estilos de "input" de cada módulo */
@@ -191,7 +191,7 @@ function abrirCalendario() {
   box-shadow: none;
   font-family: inherit;
   font-size: 15px;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-fecha__boton {
@@ -201,21 +201,21 @@ function abrirCalendario() {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   font-size: 19px;
   cursor: pointer;
 }
 
 .ui-fecha__boton:hover:not(:disabled) {
-  background: #edfaf4;
+  background: var(--f-edfaf4);
 }
 
 .ui-fecha__boton:focus-visible {
-  outline: 3px solid #3da87a;
+  outline: 3px solid var(--b-3da87a);
 }
 
 .ui-fecha__boton:disabled {
-  color: #8ba3b5;
+  color: var(--t-8ba3b5);
   cursor: not-allowed;
 }
 
@@ -245,7 +245,7 @@ function abrirCalendario() {
 
 .ui-fecha--filtro .ui-fecha__etiqueta {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-fecha--filtro .ui-fecha__boton {
@@ -257,12 +257,12 @@ function abrirCalendario() {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-fecha__ayuda {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

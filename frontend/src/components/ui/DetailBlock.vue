@@ -24,7 +24,7 @@ defineProps({
   display: grid;
   gap: 12px;
   padding: 16px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 16px;
 }
 
@@ -34,7 +34,7 @@ defineProps({
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-db__datos {
@@ -54,14 +54,14 @@ defineProps({
 
 .ui-db__dato dt {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-db__dato dd {
   margin: 2px 0 0;
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
   overflow-wrap: anywhere;
 }
 

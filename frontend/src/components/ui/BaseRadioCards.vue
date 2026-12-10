@@ -72,11 +72,11 @@ function elegir(valor) {
   margin-bottom: 8px;
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-rc__req {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-rc__rejilla {
@@ -92,20 +92,20 @@ function elegir(valor) {
   gap: 10px;
   min-height: 64px;
   padding: 12px 14px;
-  background: #fff;
-  border: 2px solid #cbd5e1;
+  background: var(--f-fff);
+  border: 2px solid var(--b-cbd5e1);
   border-radius: 14px;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .ui-rc__tarjeta:hover {
-  border-color: #8ba3b5;
+  border-color: var(--b-8ba3b5);
 }
 
 .ui-rc__tarjeta.is-elegida {
-  border-color: #1a5c3e;
-  background: #edfaf4;
+  border-color: var(--b-1a5c3e);
+  background: var(--f-edfaf4);
 }
 
 .ui-rc__tarjeta:focus-within {
@@ -127,7 +127,7 @@ function elegir(valor) {
 
 .ui-rc__icono {
   font-size: 22px;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
 }
 
 .ui-rc__texto {
@@ -137,12 +137,12 @@ function elegir(valor) {
 
 .ui-rc__texto strong {
   font-size: 14px;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-rc__texto small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
   line-height: 1.35;
 }
 
@@ -150,11 +150,11 @@ function elegir(valor) {
   margin: 8px 0 0;
   font-size: 13px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .tiene-error .ui-rc__tarjeta {
-  border-color: #dc2626;
+  border-color: var(--b-dc2626);
 }
 
 @media (max-width: 560px) {

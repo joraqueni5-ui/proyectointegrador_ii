@@ -67,48 +67,48 @@ function bloquearSiCarga(evento) {
 }
 
 .ui-btn--primario {
-  background: #1a5c3e;
-  color: #fff;
+  background: var(--f-1a5c3e);
+  color: var(--t-fff);
 }
 
 .ui-btn--primario:hover {
-  background: #0d3d2b;
+  background: var(--f-0d3d2b);
 }
 
 .ui-btn--secundario {
-  background: #fff;
-  color: #111827;
-  border-color: #cbd5e1;
+  background: var(--f-fff);
+  color: var(--t-111827);
+  border-color: var(--b-cbd5e1);
 }
 
 .ui-btn--secundario:hover {
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
 }
 
 .ui-btn--peligro {
-  background: #b91c1c;
-  color: #fff;
+  background: var(--f-b91c1c);
+  color: var(--t-fff);
 }
 
 .ui-btn--peligro:hover {
-  background: #991b1b;
+  background: var(--f-991b1b);
 }
 
 .ui-btn--fantasma {
   background: transparent;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   padding: 0 12px;
 }
 
 .ui-btn--fantasma:hover {
-  background: #edfaf4;
+  background: var(--f-edfaf4);
 }
 
 /* Deshabilitado: gris, nunca verde */
 .ui-btn:disabled {
-  background: #dce6ed;
+  background: var(--f-dce6ed);
   border-color: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   cursor: not-allowed;
 }
 

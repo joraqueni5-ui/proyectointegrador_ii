@@ -39,10 +39,10 @@ const { cerrar } = useToast();
   gap: 10px;
   min-width: 260px;
   padding: 12px 14px;
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-0d3d2b);
+  color: var(--t-fff);
   border-radius: 14px;
-  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.3);
+  box-shadow: var(--s-8);
   font-size: 14px;
   font-weight: 600;
   animation: ui-aviso-entra 0.2s ease both;
@@ -50,23 +50,23 @@ const { cerrar } = useToast();
 
 .ui-aviso > i:first-child {
   font-size: 20px;
-  color: #a8e6c6;
+  color: var(--t-a8e6c6);
 }
 
 .ui-aviso--error {
-  background: #7f1d1d;
+  background: var(--f-7f1d1d);
 }
 
 .ui-aviso--error > i:first-child {
-  color: #fecaca;
+  color: var(--t-fecaca);
 }
 
 .ui-aviso--info {
-  background: #1e3a8a;
+  background: var(--f-1e3a8a);
 }
 
 .ui-aviso--info > i:first-child {
-  color: #bfdbfe;
+  color: var(--t-bfdbfe);
 }
 
 .ui-aviso__mensaje {
@@ -74,7 +74,7 @@ const { cerrar } = useToast();
 }
 
 .ui-aviso__enlace {
-  color: #a8e6c6;
+  color: var(--t-a8e6c6);
   font-weight: 800;
   text-decoration: underline;
 }

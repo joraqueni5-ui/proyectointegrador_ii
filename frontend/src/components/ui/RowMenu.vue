@@ -69,17 +69,17 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   border-radius: 12px;
   background: transparent;
   font-size: 20px;
-  color: #4a6070;
+  color: var(--t-4a6070);
   cursor: pointer;
 }
 
 .ui-rm__boton:hover {
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
 }
 
 .ui-rm__boton:focus-visible,
 .ui-rm__opcion:focus-visible {
-  outline: 3px solid #3da87a;
+  outline: 3px solid var(--b-3da87a);
   outline-offset: 2px;
 }
 
@@ -90,9 +90,9 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   z-index: 30;
   min-width: 190px;
   padding: 6px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 14px;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.2);
+  box-shadow: var(--s-7);
 }
 
 .ui-rm__opcion {
@@ -108,21 +108,21 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
-  color: #111827;
+  color: var(--t-111827);
   text-align: left;
   cursor: pointer;
 }
 
 .ui-rm__opcion:hover:not(:disabled) {
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
 }
 
 .ui-rm__opcion.es-peligro {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-rm__opcion:disabled {
-  color: #4a6070;
+  color: var(--t-4a6070);
   opacity: 0.6;
   cursor: not-allowed;
 }

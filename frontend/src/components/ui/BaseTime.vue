@@ -125,33 +125,33 @@ function usar(hora) {
 .ui-hora__etiqueta {
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-hora__req {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-hora__caja {
   display: flex;
   align-items: center;
   min-height: 48px;
-  background: #fff;
-  border: 2px solid #cbd5e1;
+  background: var(--f-fff);
+  border: 2px solid var(--b-cbd5e1);
   border-radius: 12px;
 }
 
 .ui-hora__caja:focus-within {
-  border-color: #3da87a;
+  border-color: var(--b-3da87a);
   box-shadow: 0 0 0 4px rgba(61, 168, 122, 0.14);
 }
 
 .tiene-error .ui-hora__caja {
-  border-color: #dc2626;
+  border-color: var(--b-dc2626);
 }
 
 .is-deshabilitado .ui-hora__caja {
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
 }
 
 .ui-hora .ui-hora__caja .ui-hora__control {
@@ -169,12 +169,12 @@ function usar(hora) {
   box-shadow: none;
   font-family: inherit;
   font-size: 15px;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-hora__icono {
   padding: 0 14px 0 6px;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-size: 19px;
 }
 
@@ -188,32 +188,32 @@ function usar(hora) {
   flex: 1 1 auto;
   min-height: 34px;
   padding: 0 12px;
-  border: 2px solid #dce6ed;
+  border: 2px solid var(--b-dce6ed);
   border-radius: 999px;
-  background: #fff;
+  background: var(--f-fff);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
   cursor: pointer;
 }
 
 .ui-hora__atajos button.is-activa {
-  background: #0d3d2b;
-  border-color: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  border-color: var(--b-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .ui-hora__error {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-hora__ayuda {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

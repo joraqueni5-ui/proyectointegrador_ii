@@ -41,22 +41,22 @@ defineProps({
   gap: 6px;
   margin-bottom: 6px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-ph__migas a {
-  color: #4a6070;
+  color: var(--t-4a6070);
   text-decoration: none;
 }
 
 .ui-ph__migas a:hover {
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   text-decoration: underline;
 }
 
 .ui-ph__migas span[aria-current] {
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-ph__titulo {
@@ -64,13 +64,13 @@ defineProps({
   font-size: clamp(26px, 3vw, 30px);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-ph__resumen {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 @media (max-width: 767px) {

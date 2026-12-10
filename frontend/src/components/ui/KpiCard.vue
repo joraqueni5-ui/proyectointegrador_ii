@@ -41,13 +41,13 @@ defineProps({
   display: grid;
   gap: 8px;
   padding: 18px 20px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--s-5);
 }
 
 .ui-kpi--alerta {
-  background: #fff3e8;
+  background: var(--f-fff3e8);
 }
 
 .ui-kpi__cabeza {
@@ -60,16 +60,16 @@ defineProps({
 .ui-kpi__etiqueta {
   font-size: 13px;
   font-weight: 600;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-kpi--alerta .ui-kpi__etiqueta {
-  color: #9a3412;
+  color: var(--t-9a3412);
 }
 
 .ui-kpi__icono {
   font-size: 20px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-kpi__medio {
@@ -84,11 +84,11 @@ defineProps({
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-kpi--alerta .ui-kpi__valor {
-  color: #9a3412;
+  color: var(--t-9a3412);
 }
 
 .ui-kpi__pie {
@@ -97,7 +97,7 @@ defineProps({
   flex-wrap: wrap;
   gap: 4px 8px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-kpi__variacion {
@@ -105,10 +105,10 @@ defineProps({
 }
 
 .ui-kpi__variacion.es-buena {
-  color: #166534;
+  color: var(--t-166534);
 }
 
 .ui-kpi__variacion.es-mala {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 </style>

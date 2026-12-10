@@ -116,18 +116,18 @@ function alSalir(evento) {
 .ui-campo__etiqueta {
   font-size: 14px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-campo__req {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-campo__caja {
   display: flex;
   align-items: stretch;
-  background: #fff;
-  border: 2px solid #cbd5e1;
+  background: var(--f-fff);
+  border: 2px solid var(--b-cbd5e1);
   border-radius: 12px;
   overflow: hidden;
   min-height: 48px;
@@ -135,12 +135,12 @@ function alSalir(evento) {
 }
 
 .ui-campo__caja:focus-within {
-  border-color: #3da87a;
+  border-color: var(--b-3da87a);
   box-shadow: 0 0 0 4px rgba(61, 168, 122, 0.14);
 }
 
 .tiene-error .ui-campo__caja {
-  border-color: #dc2626;
+  border-color: var(--b-dc2626);
 }
 
 .tiene-error .ui-campo__caja:focus-within {
@@ -156,7 +156,7 @@ function alSalir(evento) {
   padding: 0 14px;
   font-family: inherit;
   font-size: 15px;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 textarea.ui-campo__control {
@@ -165,16 +165,16 @@ textarea.ui-campo__control {
 }
 
 .ui-campo__control::placeholder {
-  color: #64748b;
+  color: var(--t-64748b);
 }
 
 .ui-campo__unidad {
   display: grid;
   place-items: center;
   padding: 0 14px;
-  background: #f4f7f9;
-  border-left: 1px solid #dce6ed;
-  color: #4a6070;
+  background: var(--f-f4f7f9);
+  border-left: 1px solid var(--b-dce6ed);
+  color: var(--t-4a6070);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
@@ -184,16 +184,16 @@ textarea.ui-campo__control {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .ui-campo__ayuda {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .is-deshabilitado .ui-campo__caja {
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
 }
 </style>

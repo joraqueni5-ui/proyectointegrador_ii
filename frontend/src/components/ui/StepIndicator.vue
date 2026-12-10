@@ -40,13 +40,13 @@ defineProps({
   gap: 8px;
   min-width: 0;
   padding-top: 10px;
-  border-top: 4px solid #dce6ed;
-  color: #4a6070;
+  border-top: 4px solid var(--b-dce6ed);
+  color: var(--t-4a6070);
 }
 
 .ui-paso.is-actual,
 .ui-paso.is-hecho {
-  border-top-color: #1a5c3e;
+  border-top-color: var(--b-1a5c3e);
 }
 
 .ui-paso__num {
@@ -56,20 +56,20 @@ defineProps({
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: #dce6ed;
-  color: #4a6070;
+  background: var(--f-dce6ed);
+  color: var(--t-4a6070);
   font-size: 13px;
   font-weight: 800;
 }
 
 .is-actual .ui-paso__num {
-  background: #1a5c3e;
-  color: #fff;
+  background: var(--f-1a5c3e);
+  color: var(--t-fff);
 }
 
 .is-hecho .ui-paso__num {
-  background: #a8e6c6;
-  color: #0d3d2b;
+  background: var(--f-a8e6c6);
+  color: var(--t-fijo-0d3d2b);
 }
 
 .ui-paso__texto {
@@ -81,7 +81,7 @@ defineProps({
 }
 
 .is-actual .ui-paso__texto {
-  color: #111827;
+  color: var(--t-111827);
 }
 
 @media (max-width: 560px) {

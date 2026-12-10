@@ -66,7 +66,7 @@ defineEmits(['change-page']);
 }
 
 .paginacion-tabla-info span {
-  color: var(--gris-500, #6b7280);
+  color: var(--t-gris-500);
   font-size: 12px;
 }
 </style>

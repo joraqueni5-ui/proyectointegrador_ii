@@ -27,21 +27,21 @@ defineProps({
 
 .ui-vacio__icono {
   font-size: 48px;
-  color: #8ba3b5;
+  color: var(--t-8ba3b5);
 }
 
 .ui-vacio__titulo {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-vacio__texto {
   margin: 0;
   max-width: 420px;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-vacio__accion {

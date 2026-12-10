@@ -206,19 +206,19 @@ onBeforeUnmount(() => {
   gap: 10px;
   height: 46px;
   padding: 0 12px;
-  background: var(--gris-100);
+  background: var(--f-gris-100);
   border: 2px solid transparent;
   border-radius: 12px;
 }
 
 .buscador-caja:focus-within {
-  background: #fff;
+  background: var(--f-fff);
   border-color: var(--verde-foco);
   box-shadow: var(--glow-verde);
 }
 
 .buscador-lupa {
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
   font-size: 18px;
 }
 
@@ -234,15 +234,15 @@ onBeforeUnmount(() => {
   outline: 0;
   background: transparent;
   font-size: 14px;
-  color: var(--texto);
+  color: var(--t-texto);
 }
 
 .buscador-atajo {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
-  color: var(--texto-secundario);
-  background: #fff;
-  border: 1px solid var(--borde-fuerte);
+  color: var(--t-texto-secundario);
+  background: var(--f-fff);
+  border: 1px solid var(--b-borde-fuerte);
   border-radius: 6px;
   padding: 2px 6px;
 }
@@ -263,9 +263,9 @@ onBeforeUnmount(() => {
   right: 0;
   max-height: 70vh;
   overflow-y: auto;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 16px;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.18);
+  box-shadow: var(--s-1);
   padding: 8px;
   z-index: 100;
 }
@@ -273,12 +273,12 @@ onBeforeUnmount(() => {
 .buscador-nota {
   margin: 0;
   padding: 14px 12px;
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
   font-size: 13px;
 }
 
 .buscador-error {
-  color: var(--rojo-700);
+  color: var(--t-rojo-700);
   font-weight: 600;
 }
 
@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
 }
 
 .buscador-item {
@@ -308,12 +308,12 @@ onBeforeUnmount(() => {
 
 .buscador-item i {
   font-size: 18px;
-  color: var(--verde-700);
+  color: var(--t-verde-700);
 }
 
 .buscador-item.is-activo,
 .buscador-item:hover {
-  background: var(--verde-100);
+  background: var(--f-verde-100);
 }
 
 .buscador-item-texto {
@@ -323,7 +323,7 @@ onBeforeUnmount(() => {
 
 .buscador-item-texto strong {
   font-size: 14px;
-  color: var(--texto);
+  color: var(--t-texto);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -331,7 +331,7 @@ onBeforeUnmount(() => {
 
 .buscador-item-texto small {
   font-size: 12px;
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -359,9 +359,9 @@ onBeforeUnmount(() => {
     height: 44px;
     border: 0;
     border-radius: 12px;
-    background: var(--gris-100);
+    background: var(--f-gris-100);
     font-size: 20px;
-    color: var(--texto);
+    color: var(--t-texto);
   }
 
   .buscador-caja {
@@ -375,8 +375,8 @@ onBeforeUnmount(() => {
     left: 12px;
     right: 12px;
     z-index: 120;
-    background: #fff;
-    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.2);
+    background: var(--f-fff);
+    box-shadow: var(--s-2);
   }
 
   .buscador.is-expandido .buscador-cerrar {

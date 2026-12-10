@@ -106,8 +106,8 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
 .barra-superior {
   flex: none;
   height: var(--barra-superior-h);
-  background: #fff;
-  border-bottom: 1px solid var(--borde);
+  background: var(--f-fff);
+  border-bottom: 1px solid var(--b-borde);
   display: flex;
   align-items: center;
   gap: 16px;
@@ -130,10 +130,10 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   padding: 0 12px;
   height: 44px;
   border-radius: 12px;
-  background: var(--gris-100);
+  background: var(--f-gris-100);
   font-size: 13px;
   font-weight: 700;
-  color: var(--texto);
+  color: var(--t-texto);
 }
 
 .barra-boton {
@@ -141,16 +141,16 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: var(--gris-100);
+  background: var(--f-gris-100);
   display: grid;
   place-items: center;
   font-size: 20px;
-  color: var(--texto);
+  color: var(--t-texto);
   text-decoration: none;
 }
 
 .barra-boton:hover {
-  background: var(--gris-200);
+  background: var(--f-gris-200);
 }
 
 .barra-punto {
@@ -161,7 +161,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   height: 10px;
   border-radius: 999px;
   background: var(--naranja-600);
-  border: 2px solid var(--gris-100);
+  border: 2px solid var(--b-gris-100);
 }
 
 .usuario {
@@ -182,7 +182,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
 }
 
 .usuario-boton:hover {
-  background: var(--gris-100);
+  background: var(--f-gris-100);
 }
 
 .usuario-avatar {
@@ -212,16 +212,16 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
 
 .usuario-datos strong {
   font-size: 13px;
-  color: var(--texto);
+  color: var(--t-texto);
 }
 
 .usuario-datos small {
   font-size: 12px;
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
 }
 
 .usuario-flecha {
-  color: var(--texto-secundario);
+  color: var(--t-texto-secundario);
 }
 
 .usuario-tema {
@@ -237,9 +237,9 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   right: 0;
   top: calc(100% + 8px);
   width: 280px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 14px;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.18);
+  box-shadow: var(--s-1);
   padding: 6px;
   z-index: 100;
 }
@@ -254,7 +254,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--texto);
+  color: var(--t-texto);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -263,11 +263,11 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
 }
 
 .usuario-opcion:hover {
-  background: var(--gris-100);
+  background: var(--f-gris-100);
 }
 
 .usuario-salir {
-  color: var(--rojo-700);
+  color: var(--t-rojo-700);
 }
 
 @media (max-width: 767px) {

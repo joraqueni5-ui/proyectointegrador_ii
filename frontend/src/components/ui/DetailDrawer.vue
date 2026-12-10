@@ -111,15 +111,15 @@ function atraparTab(evento) {
   z-index: var(--z-overlay);
   display: flex;
   justify-content: flex-end;
-  background: rgba(15, 23, 42, 0.5);
+  background: var(--f-rgb-15-23-42-0_5);
 }
 
 .ui-dd {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #fff;
-  box-shadow: -18px 0 50px rgba(15, 23, 42, 0.25);
+  background: var(--f-fff);
+  box-shadow: var(--s-6);
 }
 
 .ui-dd__cabeza {
@@ -127,7 +127,7 @@ function atraparTab(evento) {
   justify-content: space-between;
   gap: 12px;
   padding: 22px 24px 16px;
-  border-bottom: 1px solid #dce6ed;
+  border-bottom: 1px solid var(--b-dce6ed);
 }
 
 .ui-dd__identidad {
@@ -147,7 +147,7 @@ function atraparTab(evento) {
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ui-dd__meta {
@@ -160,7 +160,7 @@ function atraparTab(evento) {
 .ui-dd__subtitulo {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ui-dd__cerrar {
@@ -169,7 +169,7 @@ function atraparTab(evento) {
   height: 44px;
   border: 0;
   border-radius: 12px;
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
   font-size: 20px;
   cursor: pointer;
 }
@@ -192,7 +192,7 @@ function atraparTab(evento) {
   flex-wrap: wrap;
   gap: 10px;
   padding: 14px 24px;
-  border-top: 1px solid #dce6ed;
+  border-top: 1px solid var(--b-dce6ed);
 }
 
 .ui-detalle-enter-active,
@@ -207,7 +207,7 @@ function atraparTab(evento) {
 
 .ui-detalle-enter-from,
 .ui-detalle-leave-to {
-  background: rgba(15, 23, 42, 0);
+  background: var(--f-rgb-15-23-42-0);
 }
 
 .ui-detalle-enter-from .ui-dd,
