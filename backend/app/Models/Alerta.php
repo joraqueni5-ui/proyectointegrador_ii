@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Support\Fecha;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
 class Alerta extends Model
 {
@@ -65,11 +67,42 @@ class Alerta extends Model
         'progreso_seguimiento' => 'integer',
     ];
 
+    protected $appends = ['dias_atraso'];
+
+    // Días de atraso de la próxima revisión; 0 si está al día o la alerta ya se cerró.
+    public function getDiasAtrasoAttribute(): int
+    {
+        if (! $this->proxima_revision || in_array($this->estado_seguimiento, ['Resuelta', 'Descartada'], true)) {
+            return 0;
+        }
+
+        $revision = $this->proxima_revision->toDateString();
+        $hoy = Fecha::hoy();
+
+        return $revision < $hoy ? (int) Carbon::parse($revision)->diffInDays(Carbon::parse($hoy)) : 0;
+    }
+
     /*
     |--------------------------------------------------------------------------
     | RELACIONES
     |--------------------------------------------------------------------------
     */
+
+    public function seguimientos()
+    {
+        return $this->hasMany(Seguimiento::class, 'id_alerta');
+    }
+
+    public function aplicaciones()
+    {
+        return $this->hasMany(Aplicacion::class, 'id_alerta');
+    }
+
+    public function ultimaRevision()
+    {
+        return $this->hasOne(Seguimiento::class, 'id_alerta')
+            ->ofMany(['fecha' => 'max', 'id' => 'max'], fn ($q) => $q->where('tipo', 'Revision'));
+    }
 
     public function diagnostico()
     {

@@ -236,10 +236,12 @@ class DashboardInicioService
             ->orderByDesc('puntaje_prioridad')
             ->orderByDesc('fecha_emision')
             ->limit(5)
-            ->get(['id', 'id_diagnostico', 'titulo', 'nivel_riesgo', 'puntaje_prioridad', 'fecha_emision', 'estado_seguimiento']);
+            ->get(['id', 'id_diagnostico', 'titulo', 'nivel_riesgo', 'puntaje_prioridad', 'fecha_emision', 'estado_seguimiento', 'proxima_revision']);
 
         return [
             'total' => (clone $activas)->count(),
+            'atrasadas' => (clone $activas)->whereNotIn('estado_seguimiento', ['Resuelta', 'Descartada'])
+                ->where('proxima_revision', '<', \App\Support\Fecha::hoy())->count(),
             'items' => $top->map(fn ($a) => [
                 'id' => $a->id,
                 'titulo' => $a->titulo,
@@ -247,6 +249,7 @@ class DashboardInicioService
                 'puntaje' => $a->puntaje_prioridad,
                 'fecha' => substr((string) $a->fecha_emision, 0, 10),
                 'seguimiento' => $a->estado_seguimiento,
+                'dias_atraso' => $a->dias_atraso,
                 'parcela' => $a->diagnostico?->inspeccion?->parcela?->nombre_visible,
                 'codigo_parcela' => $a->diagnostico?->inspeccion?->parcela?->codigo_parcela,
             ])->values()->all(),

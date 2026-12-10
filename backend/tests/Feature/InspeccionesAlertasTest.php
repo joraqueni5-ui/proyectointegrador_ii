@@ -98,51 +98,16 @@ class InspeccionesAlertasTest extends TestCase
         ]);
     }
 
-    private function plan(array $cambios = []): array
-    {
-        return $cambios + [
-            'id_responsable' => $this->usuarios['Técnico']->id, 'plan_manejo' => 'Aplicar fungicida cada 7 días y retirar hojas afectadas.',
-            'proxima_revision' => now()->addDays(3)->toDateString(),
-        ];
-    }
-
     public function test_el_seguimiento_de_una_alerta_sigue_el_orden_del_flujo(): void
     {
         $id = $this->crearAlerta();
 
-        $this->patchJson("/api/alertas/{$id}/resolver", ['resultado_seguimiento' => 'Controlado', 'observacion_cierre' => 'Cierre sin pasar por el flujo.'])->assertStatus(422);
-        $this->patchJson("/api/alertas/{$id}/iniciar-tratamiento", [])->assertStatus(422);
-        $this->patchJson("/api/alertas/{$id}/planificar", $this->plan())->assertStatus(422);
+        // Sin evidencia no se resuelve y sin revisión no se registra nada.
+        $this->patchJson("/api/alertas/{$id}/resolver")->assertStatus(422)->assertJsonValidationErrors('requisitos');
+        $this->postJson("/api/alertas/{$id}/revisiones", ['pct_plantas_afectadas' => 5, 'nivel_severidad' => 'Leve'])->assertStatus(422);
 
         $this->patchJson("/api/alertas/{$id}/atender", [])->assertOk();
         $this->assertSame('En_revision', DB::table('alertas')->where('id', $id)->value('estado_seguimiento'));
-    }
-
-    public function test_flujo_completo_con_sus_validaciones(): void
-    {
-        $id = $this->crearAlerta();
-        $this->patchJson("/api/alertas/{$id}/atender", [])->assertOk();
-
-        $this->patchJson("/api/alertas/{$id}/planificar", $this->plan(['plan_manejo' => 'corto']))->assertStatus(422)->assertJsonValidationErrors('plan_manejo');
-        $this->patchJson("/api/alertas/{$id}/planificar", $this->plan(['proxima_revision' => now()->subDay()->toDateString()]))->assertStatus(422)->assertJsonValidationErrors('proxima_revision');
-        $this->patchJson("/api/alertas/{$id}/planificar", $this->plan(['id_responsable' => 99999]))->assertStatus(422)->assertJsonValidationErrors('id_responsable');
-        $this->patchJson("/api/alertas/{$id}/planificar", $this->plan())->assertOk();
-
-        $this->patchJson("/api/alertas/{$id}/iniciar-tratamiento", ['accion_tomada' => 'Primera aplicación'])->assertOk();
-
-        $seg = ['accion_tomada' => 'Segunda aplicación', 'resultado_seguimiento' => 'Mejorando', 'progreso_seguimiento' => 60, 'proxima_revision' => now()->addDays(4)->toDateString()];
-        $this->patchJson("/api/alertas/{$id}/seguimiento", ['progreso_seguimiento' => 150] + $seg)->assertStatus(422)->assertJsonValidationErrors('progreso_seguimiento');
-        $this->patchJson("/api/alertas/{$id}/seguimiento", $seg)->assertOk();
-
-        $this->patchJson("/api/alertas/{$id}/resolver", ['resultado_seguimiento' => 'Controlado'])->assertStatus(422)->assertJsonValidationErrors('observacion_cierre');
-        $this->patchJson("/api/alertas/{$id}/resolver", ['resultado_seguimiento' => 'Controlado', 'observacion_cierre' => 'corta'])->assertStatus(422)->assertJsonValidationErrors('observacion_cierre');
-        $this->patchJson("/api/alertas/{$id}/resolver", ['resultado_seguimiento' => 'Controlado', 'observacion_cierre' => 'Plaga controlada, sin plantas nuevas afectadas.'])->assertOk();
-
-        $this->assertSame('Resuelta', DB::table('alertas')->where('id', $id)->value('estado_seguimiento'));
-        $this->assertSame('Atendida', DB::table('alertas')->where('id', $id)->value('estado'));
-
-        $this->patchJson("/api/alertas/{$id}/atender", [])->assertStatus(422);
-        $this->patchJson("/api/alertas/{$id}/resolver", ['resultado_seguimiento' => 'Controlado', 'observacion_cierre' => 'Segundo cierre de la misma alerta.'])->assertStatus(422);
     }
 
     public function test_permisos_por_rol_en_inspecciones_y_alertas(): void

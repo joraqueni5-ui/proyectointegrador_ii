@@ -18,6 +18,7 @@ use App\Http\Controllers\Comercial\VentaController;
 use App\Http\Controllers\DashboardController;
 // Comercial / Inventario
 use App\Http\Controllers\Diagnostico\AlertaController;
+use App\Http\Controllers\Diagnostico\AplicacionController;
 use App\Http\Controllers\Diagnostico\DatasetValidadoController;
 use App\Http\Controllers\Diagnostico\DesempenoModeloController;
 use App\Http\Controllers\Diagnostico\DiagnosticoController;
@@ -187,11 +188,16 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     Route::get('alertas/no-leidas', [AlertaController::class, 'noLeidas']);
     Route::get('alertas/estadisticas', [AlertaController::class, 'estadisticas']);
     Route::get('alertas/tablero', [AlertaController::class, 'tablero']);
+    Route::get('alertas/tareas', [AlertaController::class, 'tareas']);
+    Route::get('alertas/responsables', [AlertaController::class, 'responsables']);
     Route::patch('alertas/{alerta}/leer', [AlertaController::class, 'marcarLeida']);
     Route::patch('alertas/{alerta}/atender', [AlertaController::class, 'atender']);
     Route::patch('alertas/{alerta}/planificar', [AlertaController::class, 'planificar']);
-    Route::patch('alertas/{alerta}/iniciar-tratamiento', [AlertaController::class, 'iniciarTratamiento']);
-    Route::patch('alertas/{alerta}/seguimiento', [AlertaController::class, 'registrarSeguimiento']);
+    Route::patch('alertas/{alerta}/escalar', [AlertaController::class, 'escalar']);
+    Route::post('alertas/{alerta}/revisiones', [AlertaController::class, 'revision']);
+    Route::get('alertas/{alerta}/ficha', [AlertaController::class, 'ficha']);
+    Route::get('aplicaciones/{aplicacion}/vinculos', [AplicacionController::class, 'vinculos']);
+    Route::post('aplicaciones/{aplicacion}/registrar', [AplicacionController::class, 'registrar']);
     Route::patch('alertas/{alerta}/resolver', [AlertaController::class, 'resolver']);
     Route::apiResource('alertas', AlertaController::class)
         ->only(['index', 'show'])

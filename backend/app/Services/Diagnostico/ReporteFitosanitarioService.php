@@ -16,7 +16,7 @@ class ReporteFitosanitarioService
         'etapaFenologica',
         'diagnosticos.enfermedad',
         'diagnosticos.validadoPor:id,name,paterno,materno',
-        'diagnosticos.alertas',
+        'diagnosticos.alertas.aplicaciones.producto:id,nombre_producto',
     ];
 
     public function generar(string $tipo, array $filtros = []): array
@@ -286,7 +286,7 @@ class ReporteFitosanitarioService
                 'riesgo' => $this->limpiar($alerta->nivel_riesgo),
                 'estado' => $this->limpiar($alerta->estado),
                 'mensaje' => $alerta->mensaje ?? '—',
-                'accion_tomada' => $alerta->accion_tomada ?? '—',
+                'accion_tomada' => $alerta->accion_tomada ?? $this->aplicado($alerta),
                 'fecha_limite' => $this->fecha($alerta->fecha_limite_accion),
             ];
         })->values();
@@ -308,6 +308,18 @@ class ReporteFitosanitarioService
             ],
             'filas' => $filas->toArray(),
         ];
+    }
+
+    private function aplicado($alerta): string
+    {
+        $hechas = $alerta->aplicaciones->whereNotNull('fecha_aplicacion');
+
+        if ($hechas->isEmpty()) {
+            return '—';
+        }
+
+        return $hechas->count().($hechas->count() === 1 ? ' aplicación: ' : ' aplicaciones: ')
+            .$hechas->map(fn ($a) => $a->producto?->nombre_producto)->unique()->implode(', ');
     }
 
     private function noRealizadas(array $filtros): array

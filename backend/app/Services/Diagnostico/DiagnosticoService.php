@@ -9,6 +9,7 @@ use App\Models\Alerta;
 use App\Models\DiagnosticoCNN;
 use App\Models\Enfermedad;
 use App\Models\Inspeccion;
+use App\Services\Alerta\SeguimientoService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -217,8 +218,18 @@ class DiagnosticoService
                 'enfermedad.productosRecomendados.inventarios',
             ]);
 
-            if (in_array($dto->estado_validacion, ['Confirmado', 'Corregido'], true)) {
-                $this->generarAlertaSiEsNecesario($diagnostico, $userId);
+            // Una foto de control no crea alertas. Si la enfermedad vuelve a una parcela con una
+            // alerta resuelta hace poco, se reabre esa en lugar de crear otra.
+            $seguimiento = app(SeguimientoService::class);
+
+            if (in_array($dto->estado_validacion, ['Confirmado', 'Corregido'], true) && ! $seguimiento->esControl($diagnostico)) {
+                $resuelta = $diagnostico->enfermedad?->codigo_enfermedad === self::CODIGO_SANA
+                    ? null
+                    : $seguimiento->reincidente($diagnostico);
+
+                $resuelta
+                    ? $seguimiento->reabrir($resuelta, $diagnostico, $userId)
+                    : $this->generarAlertaSiEsNecesario($diagnostico, $userId);
             }
 
             $inspeccion = $diagnostico->inspeccion;
@@ -291,6 +302,13 @@ class DiagnosticoService
         }
 
         $diagnostico->loadMissing('inspeccion');
+        $seguimiento = app(SeguimientoService::class);
+
+        if ($seguimiento->esControl($diagnostico)) {
+            return ['genera_alerta' => false, 'motivo' => 'Es una foto de control de una alerta: no crea otra.', 'enfermedad' => $enfermedad->nombre_comun];
+        }
+
+        $resuelta = $seguimiento->reincidente($diagnostico, $enfermedad->id);
 
         $copia = clone $diagnostico;
         $copia->forceFill([
@@ -322,7 +340,12 @@ class DiagnosticoService
         ]);
         $sugerido = $productos->firstWhere(fn ($p) => $p['stock'] > 0) ?? $productos->first();
 
+        if ($resuelta) {
+            $genera = true;
+        }
+
         return [
+            'reabre' => $resuelta ? ['id' => $resuelta->id, 'resuelta' => $resuelta->fecha_resolucion?->toDateString()] : null,
             'genera_alerta' => $genera,
             'motivo' => $genera ? null : 'Riesgo base bajo y prioridad menor a 30 puntos.',
             'enfermedad' => $enfermedad->nombre_comun,

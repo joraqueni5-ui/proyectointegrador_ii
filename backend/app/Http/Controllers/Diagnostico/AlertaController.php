@@ -3,12 +3,13 @@
 namespace App\Http\Controllers\Diagnostico;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Alerta\PlanificarRequest;
+use App\Http\Requests\Alerta\RevisionRequest;
 use App\Models\Alerta;
-use App\Services\Alerta\AlertaSeguimientoService;
+use App\Services\Alerta\SeguimientoService;
 use App\Support\Fecha;
 use App\Support\Paginacion;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AlertaController extends Controller
 {
@@ -29,7 +30,7 @@ class AlertaController extends Controller
     ];
 
     public function __construct(
-        private readonly AlertaSeguimientoService $seguimientoService
+        private readonly SeguimientoService $seguimientoService
     ) {}
 
     public function index(Request $request)
@@ -91,6 +92,7 @@ class AlertaController extends Controller
             'diagnostico.inspeccion.parcela.productor.comunidad:id,nombre_comunidad',
             'diagnostico.enfermedad:id,nombre_comun,nivel_riesgo_base',
             'responsable:id,name,paterno,materno',
+            'ultimaRevision',
         ])
             ->where(function ($q) use ($desde) {
                 $q->whereNotIn('estado_seguimiento', self::ESTADOS_CERRADOS)
@@ -162,107 +164,79 @@ class AlertaController extends Controller
     {
         $this->checkPermiso($request, 'gestionar_alertas');
 
-        $data = $request->validate([
-            'accion_tomada' => ['nullable', 'string', 'max:1500'],
-        ]);
+        $data = $request->validate(['nota' => ['nullable', 'string', 'max:1500']]);
 
-        $alerta = $this->seguimientoService->cambiarEstado(
-            $alerta,
-            'En_revision',
-            array_filter($data)
-        );
-
-        if (! $alerta->leida) {
-            $alerta->update([
-                'leida' => true,
-                'fecha_lectura' => now(),
-            ]);
-        }
+        $this->seguimientoService->iniciarRevision($alerta, $request->user(), $data['nota'] ?? null);
 
         return $this->respuesta('La alerta pasó a revisión.', $alerta);
     }
 
-    public function planificar(Request $request, Alerta $alerta)
+    public function planificar(PlanificarRequest $request, Alerta $alerta)
     {
-        $this->checkPermiso($request, 'gestionar_alertas');
+        $this->seguimientoService->planificar($alerta, $request->validated(), $request->user());
 
-        $data = $request->validate([
-            'id_responsable' => ['required', 'integer', Rule::exists('users', 'id')->where('activo', true)],
-            'plan_manejo' => ['required', 'string', 'min:10', 'max:3000'],
-            'proxima_revision' => ['required', 'date', 'after_or_equal:today'],
-        ], [
-            'id_responsable.required' => 'Debe asignar un responsable.',
-            'id_responsable.exists' => 'El responsable seleccionado no existe o está inactivo.',
-            'plan_manejo.required' => 'Debe registrar un plan de manejo.',
-            'plan_manejo.min' => 'El plan de manejo debe contener al menos 10 caracteres.',
-            'proxima_revision.required' => 'Debe programar la próxima revisión.',
-            'proxima_revision.after_or_equal' => 'La próxima revisión no puede ser una fecha anterior a hoy.',
-        ]);
-
-        $alerta = $this->seguimientoService->cambiarEstado($alerta, 'Planificada', $data);
-
-        return $this->respuesta('Plan de manejo registrado correctamente.', $alerta);
+        return $this->respuesta('Plan de tratamiento registrado.', $alerta);
     }
 
-    public function iniciarTratamiento(Request $request, Alerta $alerta)
+    public function escalar(Request $request, Alerta $alerta)
     {
-        $this->checkPermiso($request, 'gestionar_alertas');
+        $this->checkRol($request, 'escalar', 'Solo el agrónomo o un administrador pueden escalar alertas.');
 
-        $data = $request->validate([
-            'accion_tomada' => ['nullable', 'string', 'max:1500'],
-            'proxima_revision' => ['nullable', 'date', 'after_or_equal:today'],
-        ], [
-            'proxima_revision.after_or_equal' => 'La próxima revisión no puede ser una fecha anterior a hoy.',
-        ]);
+        $data = $request->validate(
+            ['motivo' => ['required', 'string', 'min:10', 'max:1000']],
+            ['motivo.required' => 'Indica por qué se escala.', 'motivo.min' => 'El motivo debe tener al menos 10 caracteres.']
+        );
 
-        $alerta = $this->seguimientoService->cambiarEstado($alerta, 'En_tratamiento', $data);
+        $this->seguimientoService->escalar($alerta, $request->user(), $data['motivo']);
 
-        return $this->respuesta('Tratamiento iniciado correctamente.', $alerta);
+        return $this->respuesta('Alerta escalada.', $alerta);
     }
 
-    public function registrarSeguimiento(Request $request, Alerta $alerta)
+    public function revision(RevisionRequest $request, Alerta $alerta)
     {
-        $this->checkPermiso($request, 'gestionar_alertas');
+        $revision = $this->seguimientoService->registrarRevision($alerta, $request->validated(), $request->file('fotografia'), $request->user());
 
-        $data = $request->validate([
-            'accion_tomada' => ['required', 'string', 'min:5', 'max:1500'],
-            'resultado_seguimiento' => ['required', 'in:Mejorando,Sin_cambios,Empeorando,Controlado'],
-            'progreso_seguimiento' => ['required', 'integer', 'between:0,99'],
-            'proxima_revision' => ['required', 'date', 'after_or_equal:today'],
-        ], [
-            'accion_tomada.required' => 'Debe registrar la acción realizada.',
-            'accion_tomada.min' => 'La acción realizada debe contener al menos 5 caracteres.',
-            'resultado_seguimiento.required' => 'Debe registrar el resultado de la revisión.',
-            'resultado_seguimiento.in' => 'El resultado del seguimiento no es válido.',
-            'progreso_seguimiento.required' => 'Debe registrar el progreso del seguimiento.',
-            'progreso_seguimiento.between' => 'El progreso debe encontrarse entre 0 y 99%.',
-            'proxima_revision.required' => 'Debe programar una nueva revisión.',
-            'proxima_revision.after_or_equal' => 'La próxima revisión no puede ser una fecha anterior a hoy.',
-        ]);
-
-        $alerta = $this->seguimientoService->cambiarEstado($alerta, 'En_seguimiento', $data);
-
-        return $this->respuesta('Seguimiento registrado correctamente.', $alerta);
+        return response()->json(['message' => 'Revisión registrada.', 'revision' => $revision->load('diagnostico.enfermedad')], 201);
     }
 
     public function resolver(Request $request, Alerta $alerta)
     {
-        $this->checkPermiso($request, 'gestionar_alertas');
+        $this->checkRol($request, 'resolver', 'Solo el agrónomo o un administrador pueden resolver alertas.');
 
         $data = $request->validate([
-            'resultado_seguimiento' => ['required', 'in:Mejorando,Sin_cambios,Empeorando,Controlado'],
-            'observacion_cierre' => ['required', 'string', 'min:10', 'max:2000'],
-            'accion_tomada' => ['nullable', 'string', 'max:1500'],
-        ], [
-            'resultado_seguimiento.required' => 'Debe registrar el resultado final.',
-            'resultado_seguimiento.in' => 'El resultado final no es válido.',
-            'observacion_cierre.required' => 'Debe registrar una observación de cierre.',
-            'observacion_cierre.min' => 'La observación de cierre debe contener al menos 10 caracteres.',
+            'justificacion' => ['nullable', 'string', 'max:1000'],
+            'observaciones' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $alerta = $this->seguimientoService->cambiarEstado($alerta, 'Resuelta', $data);
+        $this->seguimientoService->resolver($alerta, $data, $request->user());
 
-        return $this->respuesta('Alerta resuelta correctamente.', $alerta);
+        return $this->respuesta('Alerta resuelta.', $alerta);
+    }
+
+    public function ficha(Request $request, Alerta $alerta)
+    {
+        $this->checkPermiso($request, 'ver_alertas');
+
+        return response()->json($this->seguimientoService->ficha($alerta, $request->user()));
+    }
+
+    public function tareas(Request $request)
+    {
+        $this->checkPermiso($request, 'ver_alertas');
+
+        return response()->json(['data' => $this->seguimientoService->tareas($request->user())]);
+    }
+
+    public function responsables(Request $request)
+    {
+        $this->checkRol($request, 'planificar', 'Solo el agrónomo o un administrador pueden planificar tratamientos.');
+
+        return response()->json($this->seguimientoService->responsables());
+    }
+
+    private function checkRol(Request $request, string $accion, string $mensaje): void
+    {
+        abort_unless($this->seguimientoService->permisos($request->user())[$accion], 403, $mensaje);
     }
 
     /*
@@ -300,7 +274,7 @@ class AlertaController extends Controller
             'total' => $total,
             'pendientes' => array_sum($porPrioridad),
             'criticas' => $porPrioridad['Critico'],
-            'vencidas_seguimiento' => $pendientes()->whereNotNull('proxima_revision')->where('proxima_revision', '<', now())->count(),
+            'vencidas_seguimiento' => $pendientes()->whereNotNull('proxima_revision')->where('proxima_revision', '<', Fecha::hoy())->count(),
             'sin_responsable' => $pendientes()->whereNull('id_responsable')->count(),
             'en_tratamiento' => $porSeguimiento['En_tratamiento'],
             'en_seguimiento' => $porSeguimiento['En_seguimiento'],
@@ -322,7 +296,15 @@ class AlertaController extends Controller
             ->where('estado', 'Activa')
             ->count();
 
-        return response()->json(['count' => $count]);
+        // La dirección técnica ve todas las atrasadas; los demás, las suyas.
+        $usuario = $request->user();
+        $atrasadas = Alerta::whereNotIn('estado_seguimiento', self::ESTADOS_CERRADOS)
+            ->where('proxima_revision', '<', Fecha::hoy())
+            ->when(! $this->seguimientoService->permisos($usuario)['resolver'], fn ($q) => $q
+                ->where(fn ($w) => $w->where('id_responsable', $usuario->id)->orWhere('id_usuario_destino', $usuario->id)))
+            ->count();
+
+        return response()->json(['count' => $count, 'atrasadas' => $atrasadas]);
     }
 
     private function respuesta(string $mensaje, Alerta $alerta)

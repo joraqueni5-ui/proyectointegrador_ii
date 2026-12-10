@@ -15,4 +15,10 @@ return [
 
     'mes_inicio_campana' => (int) env('AGRICOLA_MES_INICIO_CAMPANA', 7),
 
+    // Seguimiento de alertas: afectación máxima para dar por controlada (%) y plazos en días.
+    'meta_afectacion' => 5,
+    'dias_revision' => 2,
+    'dias_control' => 7,
+    'dias_reincidencia' => 30,
+
 ];
