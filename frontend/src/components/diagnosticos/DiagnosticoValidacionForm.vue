@@ -300,7 +300,7 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 16px;
   padding: 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -320,7 +320,7 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
-  background: #eef3f0;
+  background: var(--f-eef3f0);
   border-radius: 12px;
 }
 
@@ -329,7 +329,7 @@ onBeforeUnmount(() => {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -337,12 +337,12 @@ onBeforeUnmount(() => {
 }
 
 .dvf__modos button.is-activo {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .dvf__modos button.is-rechazar.is-activo {
-  background: #b91c1c;
+  background: var(--f-b91c1c);
 }
 
 kbd {
@@ -363,7 +363,7 @@ kbd {
   padding: 0;
   border: 0;
   background: none;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -389,20 +389,20 @@ kbd {
 }
 
 .dvf__aviso.is-alerta {
-  background: #fff3e8;
-  color: #9a3412;
+  background: var(--f-fff3e8);
+  color: var(--t-9a3412);
 }
 
 .dvf__aviso.is-neutro {
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--f-f1f5f9);
+  color: var(--t-475569);
 }
 
 .dvf__error {
   margin: 0;
   padding: 12px 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -420,6 +420,6 @@ kbd {
 .dvf__atajos {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

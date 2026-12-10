@@ -293,7 +293,7 @@ async function cambiarEstado(e) {
 .ve-esqueleto {
   height: 230px;
   border-radius: 18px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
 }
 
 @media (max-width: 639px) {

@@ -72,7 +72,7 @@ const calibrado = computed(() => {
   display: grid;
   gap: 14px;
   padding: 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -103,7 +103,7 @@ const calibrado = computed(() => {
   display: block;
   margin-top: 2px;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ds__duda {
@@ -129,7 +129,7 @@ const calibrado = computed(() => {
   display: block;
   height: 8px;
   border-radius: 999px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
   overflow: hidden;
 }
 
@@ -143,7 +143,7 @@ const calibrado = computed(() => {
 .ds__linea {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ds__linea {

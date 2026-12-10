@@ -335,8 +335,8 @@ async function reiniciar() {
   margin: 0 0 16px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   font-weight: 600;
 }
 
@@ -348,7 +348,7 @@ async function reiniciar() {
 
 .nd__texto {
   margin: 0 0 16px;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-size: 14px;
 }
 
@@ -361,7 +361,7 @@ async function reiniciar() {
 .nd__esqueleto {
   height: 150px;
   border-radius: 18px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
 }
 
 .nd__insp {
@@ -370,20 +370,20 @@ async function reiniciar() {
   padding: 16px;
   border: 2px solid transparent;
   border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  background: var(--f-fff);
+  box-shadow: var(--s-5);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .nd__insp:hover {
-  border-color: #a8e6c6;
+  border-color: var(--b-a8e6c6);
 }
 
 .nd__insp.is-elegida {
-  border-color: #1a5c3e;
-  background: #edfaf4;
+  border-color: var(--b-1a5c3e);
+  background: var(--f-edfaf4);
 }
 
 .nd__insp-cabeza {
@@ -399,13 +399,13 @@ async function reiniciar() {
 
 .nd__insp-sec {
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .nd__insp-tec {
   font-size: 12px;
   font-weight: 700;
-  color: #1d4ed8;
+  color: var(--t-1d4ed8);
 }
 
 .nd__todas {
@@ -435,20 +435,20 @@ async function reiniciar() {
   display: grid;
   place-items: center;
   height: 300px;
-  border: 2px dashed #3da87a;
+  border: 2px dashed var(--b-3da87a);
   border-radius: 20px;
-  background: #edfaf4;
+  background: var(--f-edfaf4);
   overflow: hidden;
   cursor: pointer;
 }
 
 .nd__zona.is-arrastrando {
   border-style: solid;
-  background: #d1fae5;
+  background: var(--f-d1fae5);
 }
 
 .nd__zona:focus-within {
-  outline: 3px solid #2563eb;
+  outline: 3px solid var(--b-2563eb);
   outline-offset: 2px;
 }
 
@@ -456,7 +456,7 @@ async function reiniciar() {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  background: #0f172a;
+  background: var(--f-0f172a);
 }
 
 .nd__archivo {
@@ -472,7 +472,7 @@ async function reiniciar() {
   gap: 6px;
   padding: 16px;
   text-align: center;
-  color: #0d3d2b;
+  color: var(--t-0d3d2b);
 }
 
 .nd__zona-texto i {
@@ -480,12 +480,12 @@ async function reiniciar() {
 }
 
 .nd__zona-texto small {
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .nd__consejos {
   padding: 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -509,19 +509,19 @@ async function reiniciar() {
 }
 
 .nd__consejos .is-si i {
-  color: #2e7d5a;
+  color: var(--t-2e7d5a);
 }
 
 .nd__consejos .is-no i {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .nd__error {
   margin: 14px 0 0;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   font-weight: 600;
 }
 
@@ -532,7 +532,7 @@ async function reiniciar() {
   max-width: 640px;
   margin: 0 auto;
   padding: 32px 24px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 22px;
   text-align: center;
 }
@@ -543,8 +543,8 @@ async function reiniciar() {
   width: 72px;
   height: 72px;
   border-radius: 999px;
-  background: #fffbeb;
-  color: #d97706;
+  background: var(--f-fffbeb);
+  color: var(--t-d97706);
   font-size: 36px;
 }
 
@@ -557,7 +557,7 @@ async function reiniciar() {
 .nd__rechazo p {
   margin: 0;
   font-size: 15px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .nd__consejo {
@@ -565,8 +565,8 @@ async function reiniciar() {
   gap: 8px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #edfaf4;
-  color: #0d3d2b !important;
+  background: var(--f-edfaf4);
+  color: var(--t-0d3d2b) !important;
   text-align: left;
 }
 
@@ -590,7 +590,7 @@ async function reiniciar() {
   display: grid;
   gap: 10px;
   padding: 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -603,7 +603,7 @@ async function reiniciar() {
 .nd__envio small {
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 @media (max-width: 1023px) {

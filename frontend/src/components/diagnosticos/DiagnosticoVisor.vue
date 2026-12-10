@@ -118,7 +118,7 @@ const referencias = computed(() =>
 .dv__seg {
   display: inline-flex;
   padding: 4px;
-  background: #eef3f0;
+  background: var(--f-eef3f0);
   border-radius: 12px;
 }
 
@@ -128,7 +128,7 @@ const referencias = computed(() =>
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -136,8 +136,8 @@ const referencias = computed(() =>
 }
 
 .dv__seg button.is-activa {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .dv__sin-mapa {
@@ -146,13 +146,13 @@ const referencias = computed(() =>
   gap: 8px;
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dv__marco {
   position: relative;
   margin: 0;
-  background: #0f172a;
+  background: var(--f-0f172a);
   border-radius: 18px;
   overflow: hidden;
 }
@@ -169,7 +169,7 @@ const referencias = computed(() =>
   place-items: center;
   gap: 8px;
   height: 320px;
-  color: #cbd5e1;
+  color: var(--t-cbd5e1);
   font-size: 14px;
 }
 
@@ -192,8 +192,8 @@ const referencias = computed(() =>
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  background: #fff;
-  color: #4a6070;
+  background: var(--f-fff);
+  color: var(--t-4a6070);
   font-size: 13px;
 }
 
@@ -202,14 +202,14 @@ const referencias = computed(() =>
   width: 72px;
   height: 8px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #1d4ed8, #22c55e, #facc15, #dc2626);
+  background: linear-gradient(90deg, var(--f-1d4ed8), var(--f-22c55e), var(--f-facc15), var(--f-dc2626));
 }
 
 .dv__refs {
   display: grid;
   gap: 10px;
   padding: 16px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 18px;
 }
 
@@ -229,13 +229,13 @@ const referencias = computed(() =>
   display: flex;
   gap: 10px;
   padding: 10px;
-  border: 2px solid #eef2f6;
+  border: 2px solid var(--b-eef2f6);
   border-radius: 14px;
 }
 
 .dv__ref.is-sugerida {
-  border-color: #f07a2a;
-  background: #fff3e8;
+  border-color: var(--b-f07a2a);
+  background: var(--f-fff3e8);
 }
 
 .dv__ref img {
@@ -254,12 +254,12 @@ const referencias = computed(() =>
   margin: 2px 0 0;
   font-size: 12px;
   line-height: 1.35;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dv__atribucion {
   font-size: 11px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 @media (max-width: 1023px) {

@@ -112,12 +112,12 @@ const productos = computed(() =>
 <style scoped>
 .ddd__texto {
   margin: 0;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ddd__foto {
   margin: 0;
-  background: #0f172a;
+  background: var(--f-0f172a);
   border-radius: 16px;
   overflow: hidden;
 }
@@ -134,7 +134,7 @@ const productos = computed(() =>
   place-items: center;
   gap: 6px;
   height: 160px;
-  color: #cbd5e1;
+  color: var(--t-cbd5e1);
 }
 
 .ddd__foto figcaption {
@@ -143,16 +143,16 @@ const productos = computed(() =>
   justify-content: space-between;
   gap: 6px 12px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--f-fff);
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ddd__enlace {
   padding: 0;
   border: 0;
   background: none;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -164,7 +164,7 @@ const productos = computed(() =>
   display: grid;
   gap: 10px;
   padding: 16px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 16px;
 }
 
@@ -174,7 +174,7 @@ const productos = computed(() =>
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ddd__fila {
@@ -183,7 +183,7 @@ const productos = computed(() =>
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
   color: inherit;
   text-decoration: none;
@@ -196,7 +196,7 @@ const productos = computed(() =>
 
 .ddd__fila small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ddd__lista {
@@ -213,7 +213,7 @@ const productos = computed(() =>
   justify-content: space-between;
   gap: 10px;
   padding: 8px 12px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
   font-size: 14px;
 }

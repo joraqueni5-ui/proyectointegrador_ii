@@ -147,7 +147,7 @@ const alertasResto = computed(() => {
   gap: 12px;
   align-content: start;
   padding: 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -167,7 +167,7 @@ const alertasResto = computed(() => {
 .ph__conteo {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ph__lista {
@@ -190,7 +190,7 @@ const alertasResto = computed(() => {
 
 .ph__item:hover,
 .ph__item:focus-visible {
-  background: #f4f7f5;
+  background: var(--f-f4f7f5);
 }
 
 .ph__icono {
@@ -200,19 +200,19 @@ const alertasResto = computed(() => {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #edfaf4;
-  color: #1a5c3e;
+  background: var(--f-edfaf4);
+  color: var(--t-1a5c3e);
   font-size: 17px;
 }
 
 .ph__icono--alerta {
-  background: #fff3e8;
-  color: #9a3412;
+  background: var(--f-fff3e8);
+  color: var(--t-9a3412);
 }
 
 .is-hecha .ph__icono {
-  background: #2e7d5a;
-  color: #fff;
+  background: var(--f-2e7d5a);
+  color: var(--t-fff);
 }
 
 .ph__pie {
@@ -226,7 +226,7 @@ const alertasResto = computed(() => {
   padding: 4px 8px;
   border: 0;
   background: transparent;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -251,17 +251,17 @@ const alertasResto = computed(() => {
 }
 
 .is-hecha .ph__texto strong {
-  color: #4a6070;
+  color: var(--t-4a6070);
   text-decoration: line-through;
 }
 
 .ph__texto small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ph__flecha {
-  color: #8ba3b5;
+  color: var(--t-8ba3b5);
 }
 
 .ph__esqueletos {
@@ -272,6 +272,6 @@ const alertasResto = computed(() => {
 .ph__esqueletos div {
   height: 44px;
   border-radius: 12px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
 }
 </style>

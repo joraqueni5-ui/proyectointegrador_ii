@@ -208,7 +208,7 @@ function dibujar(mapa, L) {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
   border-radius: 999px;
   font-size: 13px;
   font-weight: 700;
@@ -216,7 +216,7 @@ function dibujar(mapa, L) {
 
 .pf__bloque {
   padding: 16px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 16px;
 }
 
@@ -226,7 +226,7 @@ function dibujar(mapa, L) {
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf__cultivo {
@@ -238,8 +238,8 @@ function dibujar(mapa, L) {
   margin-left: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: #edfaf4;
-  color: #166534;
+  background: var(--f-edfaf4);
+  color: var(--t-166534);
   font-size: 12px;
   font-weight: 800;
 }
@@ -255,7 +255,7 @@ function dibujar(mapa, L) {
 .pf__etapa {
   margin: 0 0 8px;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf__sr {
@@ -274,15 +274,15 @@ function dibujar(mapa, L) {
 .pf__etapas li span {
   height: 8px;
   border-radius: 999px;
-  background: #dce6ed;
+  background: var(--f-dce6ed);
 }
 
 .pf__etapas li.is-pasada span {
-  background: #a8e6c6;
+  background: var(--f-a8e6c6);
 }
 
 .pf__etapas li.is-actual span {
-  background: #1a5c3e;
+  background: var(--f-1a5c3e);
 }
 
 
@@ -308,7 +308,7 @@ function dibujar(mapa, L) {
   top: 32px;
   bottom: 0;
   width: 2px;
-  background: #dce6ed;
+  background: var(--f-dce6ed);
 }
 
 .pf__punto {
@@ -318,7 +318,7 @@ function dibujar(mapa, L) {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  color: #fff;
+  color: var(--t-fff);
   font-size: 16px;
 }
 
@@ -337,13 +337,13 @@ function dibujar(mapa, L) {
 .pf__evento-cabeza time {
   flex: none;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf__evento p {
   margin: 2px 0 6px;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf__evento-pie {
@@ -365,7 +365,7 @@ function dibujar(mapa, L) {
   height: 220px;
   border-radius: 16px;
   overflow: hidden;
-  border: 2px solid #dce6ed;
+  border: 2px solid var(--b-dce6ed);
 }
 
 .pf__sin-ubicacion {
@@ -375,8 +375,8 @@ function dibujar(mapa, L) {
   gap: 8px;
   height: 100%;
   margin: 0;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-size: 13px;
   font-weight: 700;
 }
@@ -398,7 +398,7 @@ function dibujar(mapa, L) {
 
 .pf__produccion small {
   font-weight: 600;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf__ultimo {
@@ -414,11 +414,11 @@ function dibujar(mapa, L) {
 .pf__ref {
   margin-left: 6px;
   padding: 1px 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--b-cbd5e1);
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf__riesgo {
@@ -436,7 +436,7 @@ function dibujar(mapa, L) {
   padding: 10px;
   border-left: 4px solid var(--c);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .pf__riesgo strong {
@@ -452,6 +452,6 @@ function dibujar(mapa, L) {
 
 .pf__riesgo small {
   font-size: 11px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

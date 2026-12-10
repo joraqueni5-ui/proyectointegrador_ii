@@ -140,15 +140,15 @@ defineExpose({
   min-height: 220px;
   overflow: hidden;
   border-radius: inherit;
-  background: #dfe9e3;
+  background: var(--f-dfe9e3);
 }
 
 .mapa-base__lienzo {
   position: absolute;
   inset: 0;
-  background: #dfe9e3;
-  background-image: linear-gradient(rgba(13, 61, 43, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(13, 61, 43, 0.06) 1px, transparent 1px);
+  background: var(--f-dfe9e3);
+  background-image: linear-gradient(var(--f-rgb-13-61-43-0_06) 1px, transparent 1px),
+    linear-gradient(90deg, var(--f-rgb-13-61-43-0_06) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -159,9 +159,9 @@ defineExpose({
   z-index: 500;
   display: flex;
   padding: 3px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+  box-shadow: var(--s-13);
 }
 
 .mapa-base__capas button {
@@ -173,17 +173,17 @@ defineExpose({
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
   cursor: pointer;
 }
 
 .mapa-base__capas button.is-activa {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .mapa-base__capas button:focus-visible {
-  outline: 3px solid #3da87a;
+  outline: 3px solid var(--b-3da87a);
 }
 
 .mapa-base__aviso {
@@ -197,10 +197,10 @@ defineExpose({
   gap: 8px;
   margin: 0;
   padding: 8px 14px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   border-radius: 999px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  box-shadow: var(--s-15);
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;

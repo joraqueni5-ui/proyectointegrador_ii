@@ -158,14 +158,14 @@ onBeforeUnmount(() => {
 
 .picker__pista {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .picker__mapa {
   height: 300px;
   border-radius: 16px;
   overflow: hidden;
-  border: 2px solid #dce6ed;
+  border: 2px solid var(--b-dce6ed);
 }
 
 .picker__estado,
@@ -176,16 +176,16 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 13px;
   font-weight: 700;
-  color: #166534;
+  color: var(--t-166534);
 }
 
 .picker__estado.es-error,
 .picker__gps--error {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .picker__estado--vacio {
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-weight: 600;
 }
 </style>

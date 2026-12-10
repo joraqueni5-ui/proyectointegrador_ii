@@ -464,8 +464,8 @@ async function guardar() {
 .pf-error {
   margin: 0;
   padding: 12px 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -477,7 +477,7 @@ async function guardar() {
   gap: 8px;
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf-etiqueta {
@@ -496,18 +496,18 @@ async function guardar() {
 .pf-pildoras button {
   min-height: 36px;
   padding: 0 14px;
-  border: 2px solid #dce6ed;
+  border: 2px solid var(--b-dce6ed);
   border-radius: 999px;
-  background: #fff;
+  background: var(--f-fff);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
   cursor: pointer;
 }
 
 .pf-pildoras button:hover {
-  border-color: #8ba3b5;
+  border-color: var(--b-8ba3b5);
 }
 
 .pf-pildoras--grandes button {
@@ -515,9 +515,9 @@ async function guardar() {
 }
 
 .pf-pildoras button.is-activa {
-  background: #0d3d2b;
-  border-color: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  border-color: var(--b-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .pf-codigo__auto {
@@ -526,21 +526,21 @@ async function guardar() {
   flex-wrap: wrap;
   gap: 10px;
   padding: 10px 14px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 12px;
 }
 
 .pf-codigo__etiqueta {
   font-size: 13px;
   font-weight: 700;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf-error-linea {
   margin: 6px 0 0;
   font-size: 13px;
   font-weight: 600;
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .pf-previa-titulo {
@@ -549,15 +549,15 @@ async function guardar() {
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf-previa {
   display: flex;
   gap: 10px;
   padding: 10px;
-  background: #fff;
-  border: 2px solid #0d3d2b;
+  background: var(--f-fff);
+  border: 2px solid var(--b-0d3d2b);
   border-radius: 16px;
 }
 
@@ -567,10 +567,10 @@ async function guardar() {
   width: 52px;
   height: 52px;
   border-radius: 12px;
-  background: #edfaf4;
+  background: var(--f-edfaf4);
   display: grid;
   place-items: center;
-  color: #2e7d5a;
+  color: var(--t-2e7d5a);
   font-size: 22px;
 }
 
@@ -581,8 +581,8 @@ async function guardar() {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: #d97706;
-  border: 3px solid #fff;
+  background: var(--f-d97706);
+  border: 3px solid var(--b-fff);
 }
 
 .pf-previa__texto {
@@ -601,24 +601,24 @@ async function guardar() {
 }
 
 .pf-previa__fila strong.es-vacio {
-  color: #8ba3b5;
+  color: var(--t-8ba3b5);
 }
 
 .pf-previa__fila span {
   font-weight: 700;
-  color: #4a6070;
+  color: var(--t-4a6070);
   white-space: nowrap;
 }
 
 .pf-previa__sec {
   font-size: 11px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pf-previa-etiqueta {
   margin: 0;
   padding: 10px 12px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 700;
@@ -628,6 +628,6 @@ async function guardar() {
 .pf-previa-ayuda {
   margin: 6px 0 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

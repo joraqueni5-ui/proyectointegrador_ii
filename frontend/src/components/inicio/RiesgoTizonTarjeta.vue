@@ -128,8 +128,8 @@ function tituloDia(d) {
   display: grid;
   gap: 9px;
   padding: 16px 18px;
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-0d3d2b);
+  color: var(--t-fff);
   border-radius: 20px;
 }
 
@@ -146,12 +146,12 @@ function tituloDia(d) {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #a8e6c6;
+  color: var(--t-a8e6c6);
 }
 
 .rt__ref {
   padding: 2px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--b-rgb-255-255-255-0_35);
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
@@ -174,8 +174,8 @@ function tituloDia(d) {
   flex: none;
   padding: 4px 12px;
   border-radius: 999px;
-  background: #f07a2a;
-  color: #111827;
+  background: var(--f-f07a2a);
+  color: var(--t-fijo-111827);
   font-size: 12px;
   font-weight: 800;
 }
@@ -203,12 +203,12 @@ function tituloDia(d) {
 .rt__peor {
   margin: 0;
   font-size: 12px;
-  color: #e2f5ec;
+  color: var(--t-e2f5ec);
 }
 
 .rt__barra {
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--b-rgb-255-255-255-0_35);
   width: 100%;
   height: 32px;
   border-radius: 8px;
@@ -216,7 +216,7 @@ function tituloDia(d) {
 
 .rt__horas {
   font-size: 11px;
-  color: #cbd5e1;
+  color: var(--t-cbd5e1);
   font-variant-numeric: tabular-nums;
 }
 
@@ -224,7 +224,7 @@ function tituloDia(d) {
 .rt__pie small {
   margin: 0;
   font-size: 11px;
-  color: #cbd5e1;
+  color: var(--t-cbd5e1);
 }
 
 .rt__punto {
@@ -239,7 +239,7 @@ function tituloDia(d) {
   margin: 0;
   font-size: 13px;
   line-height: 1.45;
-  color: #e2f5ec;
+  color: var(--t-e2f5ec);
 }
 
 .rt__pie {
@@ -248,7 +248,7 @@ function tituloDia(d) {
 }
 
 .rt__enlace {
-  color: #a8e6c6;
+  color: var(--t-a8e6c6);
   font-size: 13px;
   font-weight: 800;
   text-decoration: none;
@@ -259,12 +259,12 @@ function tituloDia(d) {
   gap: 8px;
   margin: 0;
   font-size: 13px;
-  color: #e2f5ec;
+  color: var(--t-e2f5ec);
 }
 
 .rt__esqueleto {
   height: 160px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--f-rgb-255-255-255-0_08);
 }
 </style>

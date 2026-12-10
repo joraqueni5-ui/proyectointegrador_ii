@@ -293,20 +293,20 @@ const kpis = computed(() => {
 .ia__cabeza p {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ia__periodo,
 .ia__capas {
   display: inline-flex;
   padding: 4px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--s-5);
 }
 
 .ia__capas {
-  background: #eef3f0;
+  background: var(--f-eef3f0);
   box-shadow: none;
 }
 
@@ -317,7 +317,7 @@ const kpis = computed(() => {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -326,8 +326,8 @@ const kpis = computed(() => {
 
 .ia__periodo button.is-activo,
 .ia__capas button.is-activo {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .ia__fila1 {
@@ -365,7 +365,7 @@ const kpis = computed(() => {
   overflow: hidden;
   gap: 12px;
   padding: 16px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 

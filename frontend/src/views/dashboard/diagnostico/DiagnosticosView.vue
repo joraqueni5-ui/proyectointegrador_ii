@@ -250,9 +250,9 @@ async function exportarDataset() {
   width: 56px;
   height: 56px;
   border-radius: 12px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
   overflow: hidden;
-  color: #8ba3b5;
+  color: var(--t-8ba3b5);
   font-size: 20px;
 }
 
@@ -274,7 +274,7 @@ async function exportarDataset() {
   gap: 6px;
   margin-top: 2px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .vd-duda {

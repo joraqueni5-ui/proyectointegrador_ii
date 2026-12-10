@@ -416,29 +416,29 @@ onMounted(cargar);
 
 <style scoped>
 .alv { display: grid; gap: 18px; }
-.alv__vistas { display: inline-flex; padding: 4px; gap: 4px; background: #fff; border: 1px solid #dbe5df; border-radius: 14px; }
+.alv__vistas { display: inline-flex; padding: 4px; gap: 4px; background: var(--f-fff); border: 1px solid var(--b-dbe5df); border-radius: 14px; }
 .alv__vistas button {
   display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; padding: 8px 14px;
-  border-radius: 10px; font: inherit; font-weight: 700; font-size: 13px; color: #4a6070; cursor: pointer;
+  border-radius: 10px; font: inherit; font-weight: 700; font-size: 13px; color: var(--t-4a6070); cursor: pointer;
 }
-.alv__vistas button.is-activa { background: #1a5c3e; color: #fff; }
-.alv__vistas button:focus-visible { outline: 3px solid #a8e6c6; }
-.alv__error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; font-weight: 600; }
+.alv__vistas button.is-activa { background: var(--f-activo-1a5c3e); color: var(--t-activo-fff); }
+.alv__vistas button:focus-visible { outline: 3px solid var(--b-a8e6c6); }
+.alv__error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--f-fef2f2); color: var(--t-b91c1c); font-weight: 600; }
 .alv__tablero { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 14px; align-items: start; }
-.alv__col { background: #f6f9f7; border: 1px solid #e3ebe6; border-radius: 20px; padding: 12px; min-width: 0; }
+.alv__col { background: var(--f-f6f9f7); border: 1px solid var(--b-e3ebe6); border-radius: 20px; padding: 12px; min-width: 0; }
 .alv__col-cab { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 10px; border-bottom: 3px solid var(--c); margin-bottom: 10px; }
-.alv__col-cab h2 { margin: 0; font-size: 14px; font-weight: 800; color: #111827; }
-.alv__conteo { min-width: 28px; text-align: center; padding: 2px 8px; border-radius: 99px; background: #fff; border: 1px solid #dbe5df; font-weight: 800; font-size: 13px; }
+.alv__col-cab h2 { margin: 0; font-size: 14px; font-weight: 800; color: var(--t-111827); }
+.alv__conteo { min-width: 28px; text-align: center; padding: 2px 8px; border-radius: 99px; background: var(--f-fff); border: 1px solid var(--b-dbe5df); font-weight: 800; font-size: 13px; }
 .alv__col-cuerpo { display: grid; gap: 10px; }
-.alv__vacio { margin: 8px 4px; font-size: 13px; color: #4a6070; }
-.alv__esqueleto { height: 150px; border-radius: 16px; background: linear-gradient(90deg, #eef3f0, #f8faf9, #eef3f0); background-size: 200% 100%; animation: alv-brillo 1.2s infinite; }
+.alv__vacio { margin: 8px 4px; font-size: 13px; color: var(--t-4a6070); }
+.alv__esqueleto { height: 150px; border-radius: 16px; background: linear-gradient(90deg, var(--f-eef3f0), var(--f-f8faf9), var(--f-eef3f0)); background-size: 200% 100%; animation: alv-brillo 1.2s infinite; }
 @keyframes alv-brillo { to { background-position: -200% 0; } }
 .alv__lista { display: grid; gap: 12px; }
-.alv__check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #111827; padding: 6px 2px; }
-.alv__nombre { display: block; font-weight: 800; color: #111827; }
-.alv__sec { display: block; font-size: 12px; color: #4a6070; }
-.alv__nueva { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: #2563eb; }
-.alv__vence { color: #b91c1c; font-weight: 700; }
+.alv__check { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--t-111827); padding: 6px 2px; }
+.alv__nombre { display: block; font-weight: 800; color: var(--t-111827); }
+.alv__sec { display: block; font-size: 12px; color: var(--t-4a6070); }
+.alv__nueva { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--t-2563eb); }
+.alv__vence { color: var(--t-b91c1c); font-weight: 700; }
 .alv__detalle :deep(.alerta-detalle-close) { display: none; }
 .alv__detalle :deep(.alerta-detalle-panel) { position: static; max-height: none; }
 @media (max-width: 1200px) {

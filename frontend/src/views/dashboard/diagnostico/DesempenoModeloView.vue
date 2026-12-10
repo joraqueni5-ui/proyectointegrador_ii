@@ -405,7 +405,7 @@ async function exportarDataset() {
   gap: 12px 16px;
   margin-bottom: 18px;
   padding: 16px 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -429,8 +429,8 @@ async function exportarDataset() {
   gap: 8px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-size: 13px;
   font-weight: 600;
 }
@@ -453,7 +453,7 @@ async function exportarDataset() {
   gap: 12px;
   align-content: start;
   padding: 18px 20px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
   min-width: 0;
 }
@@ -471,7 +471,7 @@ async function exportarDataset() {
 .dm-nota {
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dm-matriz {
@@ -487,7 +487,7 @@ async function exportarDataset() {
   padding: 8px;
   font-size: 12px;
   font-weight: 700;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dm-matriz__col {
@@ -509,7 +509,7 @@ async function exportarDataset() {
   align-content: center;
   min-height: 64px;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   font-variant-numeric: tabular-nums;
 }
 
@@ -523,7 +523,7 @@ async function exportarDataset() {
 }
 
 .dm-matriz__celda.is-cero {
-  color: #8ba3b5;
+  color: var(--t-8ba3b5);
 }
 
 .dm-leyenda {
@@ -534,7 +534,7 @@ async function exportarDataset() {
   padding: 0;
   list-style: none;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dm-leyenda li {
@@ -562,7 +562,7 @@ async function exportarDataset() {
 
 .dm-clase__nombre small {
   font-weight: 500;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dm-barra {
@@ -575,14 +575,14 @@ async function exportarDataset() {
 }
 
 .dm-barra__etq {
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-weight: 700;
 }
 
 .dm-barra__pista {
   height: 10px;
   border-radius: 999px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
   overflow: hidden;
 }
 
@@ -608,18 +608,18 @@ async function exportarDataset() {
 }
 
 .dm-ejes line {
-  stroke: #e2e8f0;
+  stroke: var(--b-e2e8f0);
   stroke-width: 1;
 }
 
 .dm-ejes text,
 .dm-mes {
-  fill: #4a6070;
+  fill: var(--t-4a6070);
   font-size: 11px;
 }
 
 .dm-guia {
-  stroke: #8ba3b5;
+  stroke: var(--b-8ba3b5);
   stroke-dasharray: 3 3;
 }
 
@@ -643,8 +643,8 @@ async function exportarDataset() {
   min-width: 180px;
   padding: 8px 10px;
   transform: translate(-50%, calc(-100% - 12px));
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-0d3d2b);
+  color: var(--t-fff);
   border-radius: 10px;
   font-size: 12px;
   pointer-events: none;
@@ -653,7 +653,7 @@ async function exportarDataset() {
 .dm-tabla summary {
   font-size: 13px;
   font-weight: 700;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   cursor: pointer;
 }
 
@@ -667,7 +667,7 @@ async function exportarDataset() {
 .dm-tabla th,
 .dm-tabla td {
   padding: 6px 8px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--b-eef2f6);
   text-align: left;
 }
 
@@ -681,14 +681,14 @@ async function exportarDataset() {
   display: grid;
   gap: 2px;
   padding: 14px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 14px;
 }
 
 .dm-conf span,
 .dm-conf small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dm-conf strong {
@@ -699,7 +699,7 @@ async function exportarDataset() {
 .dm-esqueleto {
   height: 420px;
   border-radius: 20px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
 }
 
 @media (max-width: 1279px) {

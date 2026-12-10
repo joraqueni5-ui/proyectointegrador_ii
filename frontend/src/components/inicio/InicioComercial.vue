@@ -247,13 +247,13 @@ const kpis = computed(() => {
 .ic__cabeza p {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ic__periodo {
   display: inline-flex;
   padding: 4px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
 }
 
@@ -263,7 +263,7 @@ const kpis = computed(() => {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -271,8 +271,8 @@ const kpis = computed(() => {
 }
 
 .ic__periodo button.is-activo {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .ic__kpis {
@@ -293,7 +293,7 @@ const kpis = computed(() => {
   gap: 12px;
   align-content: start;
   padding: 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
   min-width: 0;
 }
@@ -312,7 +312,7 @@ const kpis = computed(() => {
 }
 
 .ic__enlace {
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -321,7 +321,7 @@ const kpis = computed(() => {
 .ic__nota {
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ic__barras {
@@ -343,7 +343,7 @@ const kpis = computed(() => {
 .ic__barra-valor,
 .ic__barra-mes {
   font-size: 11px;
-  color: #4a6070;
+  color: var(--t-4a6070);
   white-space: nowrap;
 }
 
@@ -351,20 +351,20 @@ const kpis = computed(() => {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  border-bottom: 1px solid #dce6ed;
+  border-bottom: 1px solid var(--b-dce6ed);
 }
 
 .ic__barra-pista i {
   display: block;
   width: min(36px, 70%);
   border-radius: 4px 4px 0 0;
-  background: #2f8a5f;
+  background: var(--f-2f8a5f);
 }
 
 .ic__tabla summary {
   font-size: 13px;
   font-weight: 700;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   cursor: pointer;
 }
 
@@ -378,7 +378,7 @@ const kpis = computed(() => {
 .ic__tabla th,
 .ic__tabla td {
   padding: 6px 8px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--b-eef2f6);
   text-align: left;
 }
 
@@ -394,7 +394,7 @@ const kpis = computed(() => {
   align-items: center;
   gap: 10px;
   padding: 10px 2px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--b-eef2f6);
 }
 
 .ic__lista li:last-child {
@@ -414,7 +414,7 @@ const kpis = computed(() => {
 
 .ic__texto small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ic__cantidad {
@@ -430,18 +430,18 @@ const kpis = computed(() => {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: #eef2f6;
-  color: #4a6070;
+  background: var(--f-eef2f6);
+  color: var(--t-4a6070);
 }
 
 .ic__signo.is-entrada {
-  background: #edfaf4;
-  color: #166534;
+  background: var(--f-edfaf4);
+  color: var(--t-166534);
 }
 
 .ic__signo.is-salida {
-  background: #fff3e8;
-  color: #9a3412;
+  background: var(--f-fff3e8);
+  color: var(--t-9a3412);
 }
 
 @media (max-width: 1279px) {

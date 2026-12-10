@@ -85,14 +85,14 @@ function textoDuda(d) {
   margin-left: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: #fff3e8;
-  color: #9a3412;
+  background: var(--f-fff3e8);
+  color: var(--t-9a3412);
   font-size: 13px;
 }
 
 .dpv__enlace {
   white-space: nowrap;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -107,7 +107,7 @@ function textoDuda(d) {
 .dpv__esqueleto {
   height: 190px;
   border-radius: 18px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
 }
 
 .dpv__tarjeta {
@@ -115,20 +115,20 @@ function textoDuda(d) {
   grid-template-rows: 110px auto;
   align-content: start;
   overflow: hidden;
-  background: #fff;
+  background: var(--f-fff);
   border: 2px solid transparent;
   border-radius: 18px;
   color: inherit;
   text-decoration: none;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--s-5);
 }
 
 a.dpv__tarjeta:hover {
-  border-color: #a8e6c6;
+  border-color: var(--b-a8e6c6);
 }
 
 .dpv__tarjeta.con-duda {
-  border: 2px dashed #f07a2a;
+  border: 2px dashed var(--b-f07a2a);
 }
 
 .dpv__foto {
@@ -136,8 +136,8 @@ a.dpv__tarjeta:hover {
   place-items: center;
   height: 110px;
   overflow: hidden;
-  background: #eef2f6;
-  color: #8ba3b5;
+  background: var(--f-eef2f6);
+  color: var(--t-8ba3b5);
   font-size: 24px;
 }
 
@@ -160,11 +160,11 @@ a.dpv__tarjeta:hover {
 
 .dpv__cuerpo small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .dpv__duda {
-  color: #9a3412 !important;
+  color: var(--t-9a3412) !important;
   font-weight: 700;
 }
 

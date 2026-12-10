@@ -242,8 +242,8 @@ async function terminar(v) {
   display: grid;
   gap: 10px;
   padding: 18px 16px 20px;
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-0d3d2b);
+  color: var(--t-fff);
   border-radius: 0 0 22px 22px;
 }
 
@@ -255,7 +255,7 @@ async function terminar(v) {
 }
 
 .hm__fecha {
-  color: #a8e6c6;
+  color: var(--t-a8e6c6);
   font-size: 13px;
   font-weight: 600;
 }
@@ -266,15 +266,15 @@ async function terminar(v) {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(168, 230, 198, 0.18);
-  color: #a8e6c6;
+  background: var(--f-rgb-168-230-198-0_18);
+  color: var(--t-a8e6c6);
   font-size: 12px;
   font-weight: 700;
 }
 
 .hm__senal.is-sin {
-  background: #d97706;
-  color: #fff;
+  background: var(--f-d97706);
+  color: var(--t-fff);
 }
 
 .hm__cabeza h1 {
@@ -296,12 +296,12 @@ async function terminar(v) {
   gap: 2px;
   padding: 10px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--f-rgb-255-255-255-0_1);
 }
 
 .hm__cajas dt {
   font-size: 11px;
-  color: #d1e7dc;
+  color: var(--t-d1e7dc);
 }
 
 .hm__cajas dd {
@@ -311,16 +311,16 @@ async function terminar(v) {
 }
 
 .hm__riesgo.is-alto {
-  background: #f07a2a;
+  background: var(--f-f07a2a);
 }
 
 .hm__riesgo.is-medio {
-  background: #fde68a;
-  color: #0d3d2b;
+  background: var(--f-fde68a);
+  color: var(--t-fijo-0d3d2b);
 }
 
 .hm__riesgo.is-medio dt {
-  color: #0d3d2b;
+  color: var(--t-0d3d2b);
 }
 
 .hm__aviso {
@@ -329,8 +329,8 @@ async function terminar(v) {
   margin: 0 16px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-size: 14px;
 }
 
@@ -350,7 +350,7 @@ async function terminar(v) {
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .hm__lista {
@@ -367,7 +367,7 @@ async function terminar(v) {
   padding: 14px;
   border: 2px solid transparent;
   border-radius: 18px;
-  background: #fff;
+  background: var(--f-fff);
 }
 
 .hm__visita.is-hecha,
@@ -377,7 +377,7 @@ async function terminar(v) {
 
 .hm__visita.is-siguiente {
   gap: 6px;
-  border-color: #1a5c3e;
+  border-color: var(--b-1a5c3e);
 }
 
 .hm__visita-cabeza {
@@ -389,26 +389,26 @@ async function terminar(v) {
 .hm__hora {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #0d3d2b;
+  color: var(--t-0d3d2b);
 }
 
 .hm__curso {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--f-dbeafe);
+  color: var(--t-1e40af);
   font-size: 12px;
   font-weight: 700;
 }
 
 .hm__curso--gris {
-  background: #eef2f6;
-  color: #4a6070;
+  background: var(--f-eef2f6);
+  color: var(--t-4a6070);
 }
 
 .hm__km {
   margin-left: auto;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-size: 13px;
   font-weight: 700;
 }
@@ -418,7 +418,7 @@ async function terminar(v) {
 }
 
 .hm__sec {
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-size: 13px;
 }
 
@@ -428,16 +428,16 @@ async function terminar(v) {
   margin: 4px 0 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-size: 13px;
 }
 
 .hm__alerta.is-alto,
 .hm__alerta.is-critico,
 .hm__alerta.is-crítico {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
 }
 
 .hm__boton {
@@ -449,8 +449,8 @@ async function terminar(v) {
   margin-top: 4px;
   border: 0;
   border-radius: 14px;
-  background: #1a5c3e;
-  color: #fff;
+  background: var(--f-1a5c3e);
+  color: var(--t-fff);
   font: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -459,8 +459,8 @@ async function terminar(v) {
 
 .hm__boton--claro {
   min-height: 48px;
-  background: #edfaf4;
-  color: #0d3d2b;
+  background: var(--f-edfaf4);
+  color: var(--t-0d3d2b);
 }
 
 .hm__boton:disabled {
@@ -471,12 +471,12 @@ async function terminar(v) {
 .hm__esqueleto {
   height: 160px;
   border-radius: 18px;
-  background: #e3ebe7;
+  background: var(--f-e3ebe7);
 }
 
 .hm__nota {
   margin: 0;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-size: 12px;
 }
 </style>

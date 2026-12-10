@@ -73,7 +73,7 @@ function cerrar() {
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(15, 23, 42, 0.55);
+  background: var(--f-rgb-15-23-42-0_55);
 }
 
 .ped {
@@ -81,9 +81,9 @@ function cerrar() {
   display: grid;
   gap: 14px;
   padding: 24px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
-  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.3);
+  box-shadow: var(--s-4);
 }
 
 .ped h2 {
@@ -95,14 +95,14 @@ function cerrar() {
 .ped__texto {
   margin: 0;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ped__error {
   margin: 0;
   padding: 10px 12px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;

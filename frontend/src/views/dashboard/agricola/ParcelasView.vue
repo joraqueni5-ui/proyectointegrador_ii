@@ -399,7 +399,7 @@ watch(mapaAbierto, async (abierto) => {
 .pv {
   display: flex;
   height: calc(100vh - var(--barra-superior-h));
-  background: #fff;
+  background: var(--f-fff);
 }
 
 .pv__lista {
@@ -407,8 +407,8 @@ watch(mapaAbierto, async (abierto) => {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  background: #fff;
-  border-right: 1px solid #dce6ed;
+  background: var(--f-fff);
+  border-right: 1px solid var(--b-dce6ed);
 }
 
 .pv__cabeza {
@@ -429,7 +429,7 @@ watch(mapaAbierto, async (abierto) => {
 .pv__resumen {
   margin: 2px 0 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pv__acciones {
@@ -453,14 +453,14 @@ watch(mapaAbierto, async (abierto) => {
   gap: 10px;
   height: 46px;
   padding: 0 14px;
-  background: #f4f7f9;
+  background: var(--f-f4f7f9);
   border: 2px solid transparent;
   border-radius: 12px;
 }
 
 .pv__buscador:focus-within {
-  background: #fff;
-  border-color: #3da87a;
+  background: var(--f-fff);
+  border-color: var(--b-3da87a);
   box-shadow: 0 0 0 4px rgba(61, 168, 122, 0.14);
 }
 
@@ -507,24 +507,24 @@ watch(mapaAbierto, async (abierto) => {
   flex: none;
   min-height: 40px;
   padding: 0 14px;
-  background: #fff;
-  border: 2px solid #dce6ed;
+  background: var(--f-fff);
+  border: 2px solid var(--b-dce6ed);
   border-radius: 999px;
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  color: #111827;
+  color: var(--t-111827);
   cursor: pointer;
 }
 
 .pv__pildoras button.is-activa {
-  background: #0d3d2b;
-  border-color: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  border-color: var(--b-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .pv__pildoras button:focus-visible {
-  outline: 3px solid #3da87a;
+  outline: 3px solid var(--b-3da87a);
   outline-offset: 2px;
 }
 
@@ -533,7 +533,7 @@ watch(mapaAbierto, async (abierto) => {
   min-height: 0;
   overflow-y: auto;
   padding: 0 20px 24px;
-  background: #fff;
+  background: var(--f-fff);
 }
 
 .pv__grupo {
@@ -547,7 +547,7 @@ watch(mapaAbierto, async (abierto) => {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .resaltada {
@@ -558,7 +558,7 @@ watch(mapaAbierto, async (abierto) => {
 @keyframes pv-resalta {
   0%,
   70% {
-    background: #a8e6c6;
+    background: var(--f-a8e6c6);
   }
 
   100% {
@@ -570,7 +570,7 @@ watch(mapaAbierto, async (abierto) => {
   height: 84px;
   margin-bottom: 8px;
   border-radius: 16px;
-  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background: linear-gradient(90deg, var(--f-eef2f6) 25%, var(--f-f8fafc) 50%, var(--f-eef2f6) 75%);
   background-size: 200% 100%;
   animation: pv-brillo 1.2s linear infinite;
 }
@@ -615,7 +615,7 @@ watch(mapaAbierto, async (abierto) => {
     position: fixed;
     inset: 64px 0 var(--barra-inferior-h) 0;
     z-index: 70;
-    background: #dfe9e3;
+    background: var(--f-dfe9e3);
   }
 
   .pv.mapa-abierto .pv__cerrar-mapa {
@@ -630,12 +630,12 @@ watch(mapaAbierto, async (abierto) => {
     padding: 0 16px;
     border: 0;
     border-radius: 12px;
-    background: #0d3d2b;
-    color: #fff;
+    background: var(--f-0d3d2b);
+    color: var(--t-fff);
     font-family: inherit;
     font-size: 14px;
     font-weight: 700;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.3);
+    box-shadow: var(--s-21);
   }
 
   .pv__cabeza,
@@ -653,9 +653,9 @@ watch(mapaAbierto, async (abierto) => {
   display: inline-flex;
   padding: 4px;
   transform: translateX(-50%);
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+  box-shadow: var(--s-13);
 }
 
 .pv__capas button {
@@ -664,7 +664,7 @@ watch(mapaAbierto, async (abierto) => {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -673,7 +673,7 @@ watch(mapaAbierto, async (abierto) => {
 }
 
 .pv__capas button.is-activa {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 </style>

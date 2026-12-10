@@ -50,8 +50,8 @@ const productor = computed(() => {
   gap: 12px;
   width: 100%;
   padding: 10px;
-  background: #fff;
-  border: 2px solid #eef2f6;
+  background: var(--f-fff);
+  border: 2px solid var(--b-eef2f6);
   border-radius: 16px;
   font-family: inherit;
   text-align: left;
@@ -60,16 +60,16 @@ const productor = computed(() => {
 }
 
 .pc:hover {
-  border-color: #cbd5e1;
+  border-color: var(--b-cbd5e1);
 }
 
 .pc.is-seleccionada {
-  border-color: #0d3d2b;
-  box-shadow: 0 4px 16px rgba(13, 61, 43, 0.12);
+  border-color: var(--b-0d3d2b);
+  box-shadow: var(--s-16);
 }
 
 .pc:focus-visible {
-  outline: 3px solid #3da87a;
+  outline: 3px solid var(--b-3da87a);
   outline-offset: 2px;
 }
 
@@ -79,10 +79,10 @@ const productor = computed(() => {
   width: 64px;
   height: 64px;
   border-radius: 12px;
-  background: #edfaf4;
+  background: var(--f-edfaf4);
   display: grid;
   place-items: center;
-  color: #2e7d5a;
+  color: var(--t-2e7d5a);
   font-size: 26px;
 }
 
@@ -100,7 +100,7 @@ const productor = computed(() => {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  border: 3px solid #fff;
+  border: 3px solid var(--b-fff);
 }
 
 .pc__cuerpo {
@@ -121,7 +121,7 @@ const productor = computed(() => {
 .pc__nombre {
   font-size: 15px;
   font-weight: 800;
-  color: #111827;
+  color: var(--t-111827);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -131,7 +131,7 @@ const productor = computed(() => {
   flex: none;
   font-size: 13px;
   font-weight: 700;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pc__sec {
@@ -140,21 +140,21 @@ const productor = computed(() => {
   flex-wrap: wrap;
   gap: 6px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pc__sin-nombre {
   padding: 1px 8px;
   border-radius: 999px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-weight: 700;
 }
 
 .pc__estado {
   font-size: 12px;
   font-weight: 600;
-  color: #4a6070;
+  color: var(--t-4a6070);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

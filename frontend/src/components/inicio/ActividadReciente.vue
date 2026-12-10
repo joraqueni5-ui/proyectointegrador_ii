@@ -68,14 +68,14 @@ const acciones = computed(() => {
 </script>
 
 <style scoped>
-.ac { display: grid; gap: 12px; align-content: start; padding: 18px; background: #fff; border-radius: 20px; min-width: 0; }
+.ac { display: grid; gap: 12px; align-content: start; padding: 18px; background: var(--f-fff); border-radius: 20px; min-width: 0; }
 .ac h2 { margin: 0; font-size: 17px; font-weight: 700; }
 .ac__lista { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .ac__item { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 12px; color: inherit; text-decoration: none; }
-.ac__item:hover, .ac__item:focus-visible { background: #f4f7f5; }
-.ac__icono { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #edfaf4; color: #1a5c3e; font-size: 18px; }
+.ac__item:hover, .ac__item:focus-visible { background: var(--f-f4f7f5); }
+.ac__icono { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--f-edfaf4); color: var(--t-1a5c3e); font-size: 18px; }
 .ac__texto { display: grid; gap: 2px; min-width: 0; }
 .ac__texto strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.ac__texto small { font-size: 12px; color: #4a6070; }
-.ac__esqueleto { height: 180px; border-radius: 12px; background: #eef2f6; }
+.ac__texto small { font-size: 12px; color: var(--t-4a6070); }
+.ac__esqueleto { height: 180px; border-radius: 12px; background: var(--f-eef2f6); }
 </style>

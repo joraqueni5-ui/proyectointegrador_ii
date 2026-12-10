@@ -102,33 +102,33 @@ const textoReincidencia = computed(() => {
   flex-direction: column;
   gap: 8px;
   padding: 14px;
-  background: #fff;
-  border: 1px solid #e3ebe6;
+  background: var(--f-fff);
+  border: 1px solid var(--b-e3ebe6);
   border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(13, 61, 43, 0.05);
+  box-shadow: var(--s-12);
 }
 .at--resuelta { opacity: 0.85; }
 .at__cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.at__tiempo { font-size: 12px; color: #4a6070; }
+.at__tiempo { font-size: 12px; color: var(--t-4a6070); }
 .at__titulo {
   all: unset;
   cursor: pointer;
   font-weight: 800;
   font-size: 15px;
-  color: #111827;
+  color: var(--t-111827);
   line-height: 1.3;
 }
-.at__titulo:hover, .at__titulo:focus-visible { color: #1a5c3e; text-decoration: underline; }
-.at__lugar { margin: 0; font-size: 13px; color: #4a6070; overflow-wrap: anywhere; }
-.at__datos { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 12px; color: #4a6070; }
+.at__titulo:hover, .at__titulo:focus-visible { color: var(--t-1a5c3e); text-decoration: underline; }
+.at__lugar { margin: 0; font-size: 13px; color: var(--t-4a6070); overflow-wrap: anywhere; }
+.at__datos { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 12px; color: var(--t-4a6070); }
 .at__datos span + span::before { content: '·'; margin: 0 6px; }
-.at__prog-txt { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #0d3d2b; margin-bottom: 4px; }
-.at__exc { color: #b91c1c; }
-.at__barra { height: 6px; background: #edfaf4; border-radius: 99px; overflow: hidden; }
-.at__barra i { display: block; height: 100%; background: #1a5c3e; border-radius: 99px; }
+.at__prog-txt { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--t-0d3d2b); margin-bottom: 4px; }
+.at__exc { color: var(--t-b91c1c); }
+.at__barra { height: 6px; background: var(--f-edfaf4); border-radius: 99px; overflow: hidden; }
+.at__barra i { display: block; height: 100%; background: var(--f-1a5c3e); border-radius: 99px; }
 .at__aviso { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 10px; }
-.at__aviso--aviso { background: #fef3c7; color: #92400e; }
-.at__aviso--peligro { background: #fee2e2; color: #b91c1c; }
+.at__aviso--aviso { background: var(--f-fef3c7); color: var(--t-92400e); }
+.at__aviso--peligro { background: var(--f-fee2e2); color: var(--t-b91c1c); }
 .at__pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
-.at__cerrada { font-size: 12px; color: #4a6070; }
+.at__cerrada { font-size: 12px; color: var(--t-4a6070); }
 </style>

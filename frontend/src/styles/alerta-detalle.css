@@ -1,13 +1,13 @@
 .prioridad-inteligente {
   margin-top: 18px;
   padding: 18px;
-  border: 1px solid #dbe5df;
+  border: 1px solid var(--b-dbe5df);
   border-radius: 18px;
   background:
     linear-gradient(
       145deg,
-      #ffffff 0%,
-      #f6fbf8 100%
+      var(--f-ffffff) 0%,
+      var(--f-f6fbf8) 100%
     );
 }
 
@@ -22,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #16804d;
+  color: var(--t-16804d);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -31,7 +31,7 @@
 
 .prioridad-head h4 {
   margin: 7px 0 0;
-  color: #17202a;
+  color: var(--t-17202a);
   font-size: 16px;
   font-weight: 800;
 }
@@ -54,23 +54,23 @@
 }
 
 .prioridad-score.critico {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--f-fee2e2);
+  color: var(--t-b91c1c);
 }
 
 .prioridad-score.alto {
-  background: #ffedd5;
-  color: #c2410c;
+  background: var(--f-ffedd5);
+  color: var(--t-c2410c);
 }
 
 .prioridad-score.medio {
-  background: #fef3c7;
-  color: #a16207;
+  background: var(--f-fef3c7);
+  color: var(--t-a16207);
 }
 
 .prioridad-score.bajo {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--f-dcfce7);
+  color: var(--t-166534);
 }
 
 .prioridad-barra {
@@ -78,7 +78,7 @@
   margin-top: 17px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e9eef0;
+  background: var(--f-e9eef0);
 }
 
 .prioridad-barra-fill {
@@ -88,44 +88,44 @@
 }
 
 .prioridad-barra-fill.critico {
-  background: #dc2626;
+  background: var(--f-dc2626);
 }
 
 .prioridad-barra-fill.alto {
-  background: #f97316;
+  background: var(--f-f97316);
 }
 
 .prioridad-barra-fill.medio {
-  background: #eab308;
+  background: var(--f-eab308);
 }
 
 .prioridad-barra-fill.bajo {
-  background: #16a34a;
+  background: var(--f-16a34a);
 }
 
 .prioridad-nivel-row {
   display: flex;
   justify-content: space-between;
   margin-top: 7px;
-  color: #64748b;
+  color: var(--t-64748b);
   font-size: 11px;
   font-weight: 750;
 }
 
 .prioridad-text-critico {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .prioridad-text-alto {
-  color: #c2410c;
+  color: var(--t-c2410c);
 }
 
 .prioridad-text-medio {
-  color: #a16207;
+  color: var(--t-a16207);
 }
 
 .prioridad-text-bajo {
-  color: #166534;
+  color: var(--t-166534);
 }
 
 .prioridad-factores {
@@ -140,25 +140,25 @@
   gap: 9px;
   align-items: center;
   padding: 10px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--b-e5e7eb);
   border-radius: 12px;
-  background: white;
+  background: var(--f-white);
 }
 
 .prioridad-factor.regla {
-  border-color: #fecaca;
-  background: #fff7f7;
+  border-color: var(--b-fecaca);
+  background: var(--f-fff7f7);
 }
 
 .factor-icon {
   display: grid;
   place-items: center;
-  color: #16804d;
+  color: var(--t-16804d);
   font-size: 18px;
 }
 
 .prioridad-factor.regla .factor-icon {
-  color: #dc2626;
+  color: var(--t-dc2626);
 }
 
 .factor-info {
@@ -167,7 +167,7 @@
 
 .factor-info strong {
   display: block;
-  color: #1f2937;
+  color: var(--t-1f2937);
   font-size: 12px;
   font-weight: 800;
 }
@@ -175,21 +175,21 @@
 .factor-info span {
   display: block;
   margin-top: 2px;
-  color: #64748b;
+  color: var(--t-64748b);
   font-size: 11px;
   font-weight: 650;
 }
 
 .factor-puntos {
   min-width: 36px;
-  color: #94a3b8;
+  color: var(--t-94a3b8);
   font-size: 13px;
   font-weight: 800;
   text-align: right;
 }
 
 .factor-puntos.activo {
-  color: #16804d;
+  color: var(--t-16804d);
 }
 
 .prioridad-regla-aviso {
@@ -197,10 +197,10 @@
   gap: 10px;
   margin-top: 14px;
   padding: 12px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--b-fecaca);
   border-radius: 12px;
-  background: #fef2f2;
-  color: #991b1b;
+  background: var(--f-fef2f2);
+  color: var(--t-991b1b);
 }
 
 .prioridad-regla-aviso > i {
@@ -216,7 +216,7 @@
 
 .prioridad-regla-aviso p {
   margin: 4px 0 0;
-  color: #7f1d1d;
+  color: var(--t-7f1d1d);
   font-size: 11px;
   line-height: 1.45;
 }
@@ -226,8 +226,8 @@
   gap: 8px;
   margin-top: 13px;
   padding-top: 12px;
-  border-top: 1px dashed #d1d5db;
-  color: #64748b;
+  border-top: 1px dashed var(--b-d1d5db);
+  color: var(--t-64748b);
   font-size: 10.5px;
   line-height: 1.45;
 }
@@ -239,13 +239,13 @@
 .seguimiento-mini-card {
   margin-top: 14px;
   padding: 16px;
-  border: 1px solid #d7e7df;
+  border: 1px solid var(--b-d7e7df);
   border-radius: 14px;
   background:
     linear-gradient(
       145deg,
-      #ffffff 0%,
-      #f5fbf7 100%
+      var(--f-ffffff) 0%,
+      var(--f-f5fbf7) 100%
     );
 }
 
@@ -270,8 +270,8 @@
 
   border-radius: 11px;
 
-  background: #e8f7ee;
-  color: #177245;
+  background: var(--f-e8f7ee);
+  color: var(--t-177245);
 
   font-size: 19px;
 }
@@ -279,7 +279,7 @@
 .seguimiento-mini-title span {
   display: block;
 
-  color: #64748b;
+  color: var(--t-64748b);
 
   font-size: 10px;
   font-weight: 700;
@@ -293,7 +293,7 @@
 
   margin-top: 2px;
 
-  color: #16231c;
+  color: var(--t-16231c);
 
   font-size: 14px;
 }
@@ -308,8 +308,8 @@
 
   border-radius: 999px;
 
-  background: #eef2f7;
-  color: #475569;
+  background: var(--f-eef2f7);
+  color: var(--t-475569);
 
   font-size: 10px;
   font-weight: 800;
@@ -317,34 +317,34 @@
 
 .seguimiento-mini-badge.revision,
 .seguimiento-mini-badge.planificada {
-  background: #fff4dc;
-  color: #a95d00;
+  background: var(--f-fff4dc);
+  color: var(--t-a95d00);
 }
 
 .seguimiento-mini-badge.tratamiento {
-  background: #f1eaff;
-  color: #6d28d9;
+  background: var(--f-f1eaff);
+  color: var(--t-6d28d9);
 }
 
 .seguimiento-mini-badge.seguimiento {
-  background: #e7f9fc;
-  color: #0e7490;
+  background: var(--f-e7f9fc);
+  color: var(--t-0e7490);
 }
 
 .seguimiento-mini-badge.resuelta {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--f-dcfce7);
+  color: var(--t-15803d);
 }
 
 .seguimiento-mini-badge.escalada,
 .seguimiento-mini-badge.reincidente {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--f-fee2e2);
+  color: var(--t-b91c1c);
 }
 
 .seguimiento-mini-badge.descartada {
-  background: #eef0f3;
-  color: #6b7280;
+  background: var(--f-eef0f3);
+  color: var(--t-6b7280);
 }
 
 
@@ -361,13 +361,13 @@
 
   margin-bottom: 6px;
 
-  color: #64748b;
+  color: var(--t-64748b);
 
   font-size: 10px;
 }
 
 .seguimiento-mini-progreso-head strong {
-  color: #177245;
+  color: var(--t-177245);
 
   font-size: 12px;
 }
@@ -379,7 +379,7 @@
 
   border-radius: 999px;
 
-  background: #e3ebe6;
+  background: var(--f-e3ebe6);
 }
 
 .seguimiento-mini-bar-fill {
@@ -390,8 +390,8 @@
   background:
     linear-gradient(
       90deg,
-      #26955c,
-      #38b76f
+      var(--f-26955c),
+      var(--f-38b76f)
     );
 
   transition: width 0.3s ease;
@@ -414,15 +414,10 @@
 .seguimiento-mini-grid > div {
   padding: 10px 11px;
 
-  border: 1px solid #e2e8e4;
+  border: 1px solid var(--b-e2e8e4);
   border-radius: 10px;
 
-  background: rgba(
-    255,
-    255,
-    255,
-    0.75
-  );
+  background: var(--f-rgb-255-255-255-0_75);
 }
 
 .seguimiento-mini-grid span {
@@ -430,14 +425,14 @@
   align-items: center;
   gap: 5px;
 
-  color: #718096;
+  color: var(--t-718096);
 
   font-size: 9px;
   font-weight: 650;
 }
 
 .seguimiento-mini-grid span i {
-  color: #22844f;
+  color: var(--t-22844f);
 
   font-size: 12px;
 }
@@ -447,7 +442,7 @@
 
   margin-top: 4px;
 
-  color: #26352d;
+  color: var(--t-26352d);
 
   font-size: 11px;
 
@@ -455,7 +450,7 @@
 }
 
 .seguimiento-mini-grid strong.danger {
-  color: #dc2626;
+  color: var(--t-dc2626);
 }
 
 
@@ -468,7 +463,7 @@
 
   border-radius: 10px;
 
-  background: #eef9f2;
+  background: var(--f-eef9f2);
 }
 
 .seguimiento-mini-plan > span {
@@ -476,7 +471,7 @@
   align-items: center;
   gap: 6px;
 
-  color: #157243;
+  color: var(--t-157243);
 
   font-size: 10px;
   font-weight: 800;
@@ -485,7 +480,7 @@
 .seguimiento-mini-plan p {
   margin: 6px 0 0;
 
-  color: #315443;
+  color: var(--t-315443);
 
   font-size: 10px;
 
@@ -504,12 +499,12 @@
 
   padding: 9px 10px;
 
-  border: 1px solid #fed7aa;
+  border: 1px solid var(--b-fed7aa);
   border-radius: 9px;
 
-  background: #fff7ed;
+  background: var(--f-fff7ed);
 
-  color: #c2410c;
+  color: var(--t-c2410c);
 
   font-size: 10px;
   font-weight: 700;
@@ -530,9 +525,9 @@
 
   border-radius: 10px;
 
-  background: #dcfce7;
+  background: var(--f-dcfce7);
 
-  color: #15803d;
+  color: var(--t-15803d);
 
   font-size: 11px;
   font-weight: 800;

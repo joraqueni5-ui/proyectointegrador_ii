@@ -163,10 +163,10 @@ onMounted(cargar);
 
 <style scoped>
 .as { display: grid; gap: 16px; }
-.as__error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; font-weight: 600; }
-.as__nombre { display: block; font-weight: 800; color: #111827; }
-.as__sec { display: block; font-size: 12px; color: #4a6070; }
-.as__bajo { font-weight: 800; color: #9a3412; }
+.as__error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--f-fef2f2); color: var(--t-b91c1c); font-weight: 600; }
+.as__nombre { display: block; font-weight: 800; color: var(--t-111827); }
+.as__sec { display: block; font-size: 12px; color: var(--t-4a6070); }
+.as__bajo { font-weight: 800; color: var(--t-9a3412); }
 .as__chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .as__acciones { display: inline-flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 </style>

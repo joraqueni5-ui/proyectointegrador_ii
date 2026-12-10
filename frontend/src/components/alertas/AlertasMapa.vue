@@ -129,27 +129,27 @@ onBeforeUnmount(() => {
 
 <style scoped>
 /* La leyenda y la tarjeta del mapa no compiten con los menús de la página */
-.am { position: relative; z-index: 0; isolation: isolate; height: min(68vh, 640px); min-height: 380px; border-radius: 20px; overflow: hidden; background: #fff; }
+.am { position: relative; z-index: 0; isolation: isolate; height: min(68vh, 640px); min-height: 380px; border-radius: 20px; overflow: hidden; background: var(--f-fff); }
 .am__leyenda {
   position: absolute; left: 12px; bottom: 28px; z-index: 500; display: grid; gap: 4px; margin: 0; padding: 10px 12px;
-  list-style: none; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
-  font-size: 12px; font-weight: 600; color: #111827;
+  list-style: none; background: var(--f-fff); border-radius: 14px; box-shadow: var(--s-13);
+  font-size: 12px; font-weight: 600; color: var(--t-111827);
 }
 .am__leyenda li { display: flex; align-items: center; gap: 8px; }
-.am__leyenda i { width: 12px; height: 12px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 0 0 1px #cbd5e1; }
+.am__leyenda i { width: 12px; height: 12px; border-radius: 999px; border: 2px solid var(--b-fff); box-shadow: 0 0 0 1px #cbd5e1; }
 .am__leyenda b { margin-left: auto; padding-left: 10px; }
-.am__sin i { background: transparent; border: 2px dashed #8ba3b5; box-shadow: none; }
+.am__sin i { background: transparent; border: 2px dashed var(--b-8ba3b5); box-shadow: none; }
 .am__tarjeta {
   position: absolute; top: 12px; right: 12px; z-index: 600; width: min(320px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto;
-  padding: 14px; background: #fff; border-radius: 16px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  padding: 14px; background: var(--f-fff); border-radius: 16px; box-shadow: var(--s-14);
 }
 .am__tarjeta header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.am__cerrar { border: 0; background: #f1f5f9; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; }
-.am__lugar { margin: 4px 0 8px; font-size: 12px; color: #4a6070; }
+.am__cerrar { border: 0; background: var(--f-f1f5f9); border-radius: 8px; width: 28px; height: 28px; cursor: pointer; }
+.am__lugar { margin: 4px 0 8px; font-size: 12px; color: var(--t-4a6070); }
 .am__tarjeta ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .am__tarjeta li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: center; }
-.am__tarjeta li button { all: unset; cursor: pointer; font-weight: 700; font-size: 13px; color: #111827; }
-.am__tarjeta li button:hover, .am__tarjeta li button:focus-visible { color: #1a5c3e; text-decoration: underline; }
-.am__tarjeta li small { grid-column: 2; color: #4a6070; font-size: 12px; }
+.am__tarjeta li button { all: unset; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--t-111827); }
+.am__tarjeta li button:hover, .am__tarjeta li button:focus-visible { color: var(--t-1a5c3e); text-decoration: underline; }
+.am__tarjeta li small { grid-column: 2; color: var(--t-4a6070); font-size: 12px; }
 @media (max-width: 640px) { .am { height: 62vh; } }
 </style>

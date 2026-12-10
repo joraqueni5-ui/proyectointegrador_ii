@@ -191,7 +191,7 @@ async function guardar(payload) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #1a5c3e;
+  color: var(--t-1a5c3e);
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
@@ -207,7 +207,7 @@ async function guardar(payload) {
 .vv__sub {
   margin: 0;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .vv__progreso {
@@ -226,14 +226,14 @@ async function guardar(payload) {
 .vv__barra {
   height: 8px;
   border-radius: 999px;
-  background: #dce6ed;
+  background: var(--f-dce6ed);
   overflow: hidden;
 }
 
 .vv__barra i {
   display: block;
   height: 100%;
-  background: #1a5c3e;
+  background: var(--f-1a5c3e);
 }
 
 .vv__nav {
@@ -258,7 +258,7 @@ async function guardar(payload) {
 .vv__esqueleto {
   height: 420px;
   border-radius: 20px;
-  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background: linear-gradient(90deg, var(--f-eef2f6) 25%, var(--f-f8fafc) 50%, var(--f-eef2f6) 75%);
   background-size: 200% 100%;
   animation: vv-brillo 1.2s infinite linear;
 }

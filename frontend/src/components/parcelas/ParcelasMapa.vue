@@ -295,12 +295,12 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 10px 12px;
   list-style: none;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+  box-shadow: var(--s-13);
   font-size: 12px;
   font-weight: 600;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .pm__leyenda li {
@@ -313,7 +313,7 @@ onBeforeUnmount(() => {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  border: 2px solid #fff;
+  border: 2px solid var(--b-fff);
   box-shadow: 0 0 0 1px #cbd5e1;
 }
 
@@ -323,7 +323,7 @@ onBeforeUnmount(() => {
 }
 
 .pm__total {
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--b-e2e8f0);
   padding-top: 4px;
 }
 
@@ -332,10 +332,10 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 2px solid #fff;
+  border: 2px solid var(--b-fff);
   border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
-  color: #fff;
+  box-shadow: var(--s-17);
+  color: var(--t-fff);
   font-size: 13px;
   font-weight: 800;
   text-shadow: 0 1px 2px rgba(15, 23, 42, 0.7);
@@ -355,9 +355,9 @@ onBeforeUnmount(() => {
   display: grid;
   gap: 12px;
   padding: 16px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 18px;
-  box-shadow: 0 14px 40px rgba(15, 23, 42, 0.28);
+  box-shadow: var(--s-18);
 }
 
 .pm__tarjeta header {
@@ -375,7 +375,7 @@ onBeforeUnmount(() => {
 
 .pm__prod {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pm__datos {
@@ -387,14 +387,14 @@ onBeforeUnmount(() => {
 
 .pm__datos > div {
   padding: 8px 10px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 10px;
   min-width: 0;
 }
 
 .pm__datos dt {
   font-size: 11px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pm__datos dd {
@@ -411,7 +411,7 @@ onBeforeUnmount(() => {
   margin-top: 1px;
   font-size: 11px;
   font-weight: 600;
-  color: #4a6070;
+  color: var(--t-4a6070);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -478,8 +478,8 @@ onBeforeUnmount(() => {
   width: 72px;
   height: 72px;
   border-radius: 14px;
-  background: #edfaf4;
-  color: #2e7d5a;
+  background: var(--f-edfaf4);
+  color: var(--t-2e7d5a);
   font-size: 28px;
   overflow: hidden;
 }

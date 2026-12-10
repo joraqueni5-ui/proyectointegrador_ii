@@ -197,7 +197,7 @@ onMounted(cargar);
 .it__cabeza p {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .it__columnas {
@@ -216,12 +216,12 @@ onMounted(cargar);
   display: grid;
   gap: 12px;
   padding: 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
 .it__tarjeta--aviso {
-  background: #fffbeb;
+  background: var(--f-fffbeb);
 }
 
 .it__tarjeta h2 {
@@ -234,8 +234,8 @@ onMounted(cargar);
   margin-left: 6px;
   padding: 2px 10px;
   border-radius: 999px;
-  background: #edfaf4;
-  color: #0d3d2b;
+  background: var(--f-edfaf4);
+  color: var(--t-0d3d2b);
   font-size: 13px;
 }
 
@@ -253,7 +253,7 @@ onMounted(cargar);
   align-items: center;
   gap: 12px;
   padding: 10px 4px;
-  border-bottom: 1px solid #eef2f6;
+  border-bottom: 1px solid var(--b-eef2f6);
 }
 
 .it__lista li:last-child {
@@ -265,7 +265,7 @@ onMounted(cargar);
   min-width: 64px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: #0d3d2b;
+  color: var(--t-0d3d2b);
 }
 
 .it__texto {
@@ -281,11 +281,11 @@ onMounted(cargar);
 
 .it__texto small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .it__motivo {
-  color: #b91c1c !important;
+  color: var(--t-b91c1c) !important;
 }
 
 .it__mini {
@@ -295,9 +295,9 @@ onMounted(cargar);
   width: 48px;
   height: 48px;
   border-radius: 10px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
   overflow: hidden;
-  color: #8ba3b5;
+  color: var(--t-8ba3b5);
 }
 
 .it__mini img {
@@ -309,11 +309,11 @@ onMounted(cargar);
 .it__nota {
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .it__enlace {
-  color: #92400e;
+  color: var(--t-92400e);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -322,7 +322,7 @@ onMounted(cargar);
 .it__esqueleto {
   height: 120px;
   border-radius: 14px;
-  background: #eef2f6;
+  background: var(--f-eef2f6);
 }
 
 @media (max-width: 1023px) {
