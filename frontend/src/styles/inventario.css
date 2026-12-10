@@ -554,7 +554,7 @@
   }
 
   .inventario-main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -579,7 +579,7 @@
   .inventario-kpis,
   .inventario-cards-grid,
   .inventario-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inventario-span-2 {
@@ -669,7 +669,7 @@
 
 @media (max-width: 760px) {
   .inventario-quick-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .inventario-modal-wide {
@@ -755,7 +755,7 @@
 @media (max-width: 760px) {
   .reportes-filtros,
   .reportes-resumen-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* ==============================
@@ -1323,7 +1323,7 @@
   }
 
   .productos-kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .productos-search,
@@ -1333,7 +1333,7 @@
   }
 
   .productos-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .productos-span-2,
@@ -1511,7 +1511,7 @@
 
 @media (max-width: 760px) {
   .productos-view-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* ==============================
@@ -2267,7 +2267,7 @@
   }
 
   .almacenes-kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .almacenes-search,
@@ -2277,7 +2277,7 @@
   }
 
   .almacenes-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inventario-span-2 {
@@ -2285,7 +2285,7 @@
   }
 
   .almacenes-view-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .almacenes-estado-actions {
@@ -3005,7 +3005,7 @@
   }
 
   .movimientos-kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .movimientos-filters select,
@@ -3014,7 +3014,7 @@
   }
 
   .movimientos-form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inventario-span-2 {
@@ -3022,7 +3022,7 @@
   }
 
   .movimientos-tipo-selector {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .movimientos-stock-preview {
@@ -3030,7 +3030,7 @@
   }
 
   .movimientos-view-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .movimientos-pagination {
@@ -3472,7 +3472,7 @@
 
 .inventario-dashboard-mov-item {
   display: grid;
-  grid-template-columns: 44px 1fr auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 14px;
@@ -3547,7 +3547,7 @@
 /* ALERTAS RESUMEN */
 .inventario-dashboard-alert-item {
   display: grid;
-  grid-template-columns: 44px 1fr;
+  grid-template-columns: 44px minmax(0, 1fr);
   gap: 12px;
   padding: 14px;
   border: 1px solid #e5e7eb;
@@ -3688,7 +3688,7 @@
 
   .inventario-dashboard-stock-layout,
   .inventario-dashboard-main-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -3701,11 +3701,11 @@
 
   .inventario-dashboard-kpis,
   .inventario-dashboard-quick-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .inventario-dashboard-mov-item {
-    grid-template-columns: 44px 1fr;
+    grid-template-columns: 44px minmax(0, 1fr);
   }
 
   .inventario-dashboard-mov-stock {
@@ -4139,7 +4139,7 @@
   }
 
   .alertas-stock-kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .alertas-stock-search,

@@ -136,7 +136,7 @@
 
 .prioridad-factor {
   display: grid;
-  grid-template-columns: 30px 1fr auto;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
   gap: 9px;
   align-items: center;
   padding: 10px 12px;
@@ -549,6 +549,6 @@
   }
 
   .seguimiento-mini-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

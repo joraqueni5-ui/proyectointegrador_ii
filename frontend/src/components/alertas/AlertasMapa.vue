@@ -146,7 +146,7 @@ onBeforeUnmount(() => {
 .am__cerrar { border: 0; background: #f1f5f9; border-radius: 8px; width: 28px; height: 28px; cursor: pointer; }
 .am__lugar { margin: 4px 0 8px; font-size: 12px; color: #4a6070; }
 .am__tarjeta ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.am__tarjeta li { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; }
+.am__tarjeta li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; align-items: center; }
 .am__tarjeta li button { all: unset; cursor: pointer; font-weight: 700; font-size: 13px; color: #111827; }
 .am__tarjeta li button:hover, .am__tarjeta li button:focus-visible { color: #1a5c3e; text-decoration: underline; }
 .am__tarjeta li small { grid-column: 2; color: #4a6070; font-size: 12px; }

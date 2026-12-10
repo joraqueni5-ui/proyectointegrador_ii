@@ -264,7 +264,7 @@ const kpis = computed(() => {
 }
 
 .ia__fila1.sin-mapa {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ia__mapa {
@@ -309,7 +309,7 @@ const kpis = computed(() => {
 
 @media (max-width: 1023px) {
   .ia__fila1 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ia__kpis {
@@ -327,7 +327,7 @@ const kpis = computed(() => {
   }
 
   .ia__kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

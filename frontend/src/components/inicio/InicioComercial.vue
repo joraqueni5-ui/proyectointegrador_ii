@@ -452,7 +452,7 @@ const kpis = computed(() => {
 
 @media (max-width: 1023px) {
   .ic__rejilla {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ic__kpis {
@@ -462,7 +462,7 @@ const kpis = computed(() => {
 
 @media (max-width: 639px) {
   .ic__kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ic__cabeza h1 {

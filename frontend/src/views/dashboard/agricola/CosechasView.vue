@@ -103,7 +103,7 @@
 
     <ConfirmDialog
       v-model="confirmarAbierto"
-      :titulo="confirmar.titulo"
+      :titulo="confirmar.titulo || 'Confirmar'"
       :texto-confirmar="confirmar.boton"
       :texto-cargando="confirmar.cargando"
       :peligro="confirmar.peligro"

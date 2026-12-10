@@ -703,7 +703,7 @@ async function exportar(formato) {
 @media (max-width: 639px) {
   .hf-campos,
   .hf-resumen {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hf-campo-ancho {

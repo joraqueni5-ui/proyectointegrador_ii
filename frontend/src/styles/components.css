@@ -381,6 +381,24 @@ tbody tr:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* En formularios y filtros ningún campo ensancha su columna, y las celdas se alinean arriba */
+.fr {
+  align-items: start;
+}
+
+.fr > *,
+.modal-body > *,
+.ui-dr__cuerpo > *,
+[class*="filtros"] > *,
+[class*="filters"] > *,
+[class*="campos"] > * {
+  min-width: 0;
+}
+
+.modal-body {
+  overflow-x: hidden;
+}
+
 label {
   display: block;
   margin-bottom: 7px;
@@ -581,7 +599,7 @@ textarea:focus {
   .stats-row,
   .fr,
   .fr3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cbar {

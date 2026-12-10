@@ -213,7 +213,7 @@ onMounted(cargar);
 @keyframes pf-brillo { to { background-position: -200% 0; } }
 .pf__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media (max-width: 900px) {
-  .pf__grid { grid-template-columns: 1fr; }
-  .pf__datos { grid-template-columns: 1fr; }
+  .pf__grid { grid-template-columns: minmax(0, 1fr); }
+  .pf__datos { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

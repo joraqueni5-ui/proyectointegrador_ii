@@ -86,5 +86,5 @@ function nombreUsuario(u) {
 .dc__totales dd { margin: 0; font-weight: 700; }
 .dc__total dt, .dc__total dd { font-size: 18px; font-weight: 800; color: #0d3d2b; }
 .dc__obs { margin: 0; font-size: 13px; color: #4a6070; }
-@media (max-width: 480px) { .dc__datos { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .dc__datos { grid-template-columns: minmax(0, 1fr); } }
 </style>

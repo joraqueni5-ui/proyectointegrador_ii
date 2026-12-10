@@ -172,7 +172,7 @@
 /* Tarjetas */
 .insp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
   gap: 16px;
   margin: 0 22px;
 }
@@ -485,13 +485,13 @@
   }
 
   .insp-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* Parcela y tipo ocupan toda la fila; desde/hasta van lado a lado. */
   .insp-filtros {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .insp-filtros > .insp-campo:nth-child(-n + 2),
@@ -518,7 +518,7 @@
 
   .inspeccion-form-grid,
   .inspeccion-view-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .form-group.span-2,

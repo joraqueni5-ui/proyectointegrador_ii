@@ -247,5 +247,5 @@ onMounted(cargar);
 .inv__vence small { font-size: 11px; font-weight: 700; }
 .inv__vence--por_vencer { color: #92400e; }
 .inv__vence--vencido { color: #b91c1c; font-weight: 700; }
-@media (max-width: 900px) { .inv__kpis { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .inv__kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -354,7 +354,7 @@ async function reiniciar() {
 
 .nd__tarjetas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -609,7 +609,7 @@ async function reiniciar() {
 @media (max-width: 1023px) {
   .nd__foto,
   .nd__resultado {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

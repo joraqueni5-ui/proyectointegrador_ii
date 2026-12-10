@@ -31,7 +31,12 @@ defineProps({
 .ui-fs__cuerpo {
   display: grid;
   grid-template-columns: repeat(v-bind(columnas), minmax(0, 1fr));
+  align-items: start;
   gap: 16px;
+}
+
+.ui-fs__cuerpo > :deep(*) {
+  min-width: 0;
 }
 
 @media (max-width: 560px) {

@@ -471,7 +471,7 @@ function volver() {
 
 .cg__pie {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
@@ -565,7 +565,7 @@ function volver() {
 
 .cg__acciones {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 

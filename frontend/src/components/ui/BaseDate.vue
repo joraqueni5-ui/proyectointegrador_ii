@@ -135,7 +135,10 @@ function abrirCalendario() {
 <style scoped>
 .ui-fecha {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 6px;
+  width: 100%;
   min-width: 0;
 }
 

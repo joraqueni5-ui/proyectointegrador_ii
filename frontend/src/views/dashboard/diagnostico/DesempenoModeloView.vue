@@ -401,7 +401,7 @@ async function exportarDataset() {
 .dm-filtros {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-  align-items: end;
+  align-items: start;
   gap: 12px 16px;
   margin-bottom: 18px;
   padding: 16px 18px;
@@ -410,6 +410,7 @@ async function exportarDataset() {
 }
 
 .dm-filtros__botones {
+  margin-top: 31px;
   display: flex;
   gap: 8px;
 }
@@ -710,11 +711,12 @@ async function exportarDataset() {
 @media (max-width: 1023px) {
   .dm-rejilla,
   .dm-filtros {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .dm-filtros__botones {
     grid-column: 1 / -1;
+    margin-top: 0;
     justify-content: flex-end;
   }
 }
@@ -724,7 +726,7 @@ async function exportarDataset() {
   .dm-filtros,
   .dm-kpis,
   .dm-conf {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

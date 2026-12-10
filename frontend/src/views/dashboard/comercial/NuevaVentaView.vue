@@ -531,13 +531,13 @@ onMounted(async () => {
 .nv__errores ul { margin: 6px 0 0; padding-left: 18px; }
 .nv__nota { margin: 0; font-size: 12px; color: #4a6070; }
 @media (max-width: 1100px) {
-  .nv__cuerpo { grid-template-columns: 1fr; }
+  .nv__cuerpo { grid-template-columns: minmax(0, 1fr); }
   .nv__resumen { position: static; }
 }
 @media (max-width: 700px) {
-  .nv__grid { grid-template-columns: 1fr; }
+  .nv__grid { grid-template-columns: minmax(0, 1fr); }
   .nv__cab { display: none; }
-  .nv__linea { grid-template-columns: 1fr 1fr; }
+  .nv__linea { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .nv__prod { grid-column: 1 / -1; }
   .nv__sub { grid-column: 1; text-align: left; padding-top: 6px; }
   .nv__quitar { justify-self: end; margin-top: 0; }

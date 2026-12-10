@@ -275,7 +275,7 @@ async function guardar(payload) {
 
 @media (max-width: 1023px) {
   .vv__rejilla {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -286,7 +286,7 @@ async function guardar(payload) {
 
   .vv__progreso {
     width: 100%;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
   }
 }
 </style>

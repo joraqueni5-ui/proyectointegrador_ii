@@ -712,7 +712,7 @@
 .venta-producto-row {
   position: relative;
   display: grid;
-  grid-template-columns: 40px 1fr 36px;
+  grid-template-columns: 40px minmax(0, 1fr) 36px;
   gap: 12px;
   padding: 14px;
   border: 1px solid var(--gris-200, #e5e7eb);
@@ -755,7 +755,7 @@
 
 .venta-producto-fields {
   display: grid;
-  grid-template-columns: 1.2fr 1fr .7fr .7fr .8fr;
+  grid-template-columns: 1.2fr minmax(0, 1fr) .7fr .7fr .8fr;
   gap: 10px;
 }
 
@@ -1327,7 +1327,7 @@
   }
 
   .venta-form-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .venta-form-summary {
@@ -1369,7 +1369,7 @@
   .venta-form-grid,
   .venta-producto-fields,
   .venta-detalle-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .venta-form-grid .span-2 {
@@ -1377,7 +1377,7 @@
   }
 
   .venta-producto-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .venta-remove-line {
@@ -1387,7 +1387,7 @@
 
 @media (max-width: 560px) {
   .ventas-kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .venta-form-header,
@@ -1496,7 +1496,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1fr 210px;
+  grid-template-columns: minmax(0, 1fr) 210px;
   gap: 20px;
   align-items: start;
   padding: 18px 0 18px;

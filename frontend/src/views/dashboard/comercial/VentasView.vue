@@ -309,5 +309,5 @@ onMounted(async () => {
 .vt__confirm { margin: 0 0 6px; }
 .vt__devuelve { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: #111827; font-weight: 600; }
 .vt__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
-@media (max-width: 900px) { .vt__kpis { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .vt__kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>

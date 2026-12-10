@@ -286,7 +286,7 @@ async function cambiarEstado(e) {
 <style scoped>
 .ve-rejilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -298,7 +298,7 @@ async function cambiarEstado(e) {
 
 @media (max-width: 639px) {
   .ve-rejilla {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

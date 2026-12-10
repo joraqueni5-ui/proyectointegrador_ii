@@ -252,7 +252,7 @@ async function imprimir() {
 
           .venta-comprobante-head {
             display: grid;
-            grid-template-columns: 1fr 180px;
+            grid-template-columns: minmax(0, 1fr) 180px;
             gap: 18px;
             align-items: start;
             padding-bottom: 14px;

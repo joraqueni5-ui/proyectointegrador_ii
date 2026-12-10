@@ -17,7 +17,7 @@ const requisitos = computed(() => requisitosDe(props.valor));
 </script>
 
 <style scoped>
-.rq { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 4px 12px; }
+.rq { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 4px 12px; }
 .rq li { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4a6070; }
 .rq i { font-size: 16px; color: #94a3b8; }
 .rq--ok { color: #1a5c3e !important; font-weight: 600; }

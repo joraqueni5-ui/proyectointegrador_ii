@@ -341,11 +341,11 @@ onMounted(() => {
 .ag__enlace { all: unset; cursor: pointer; font-weight: 800; color: #92400e; text-decoration: underline; justify-self: start; }
 .ag__enlace:focus-visible { outline: 3px solid #fcd34d; }
 @media (max-width: 1280px) {
-  .ag__cuerpo { grid-template-columns: 1fr; }
-  .ag__lado { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .ag__cuerpo { grid-template-columns: minmax(0, 1fr); }
+  .ag__lado { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 }
 @media (max-width: 760px) {
-  .ag__grilla { grid-template-columns: 1fr; }
+  .ag__grilla { grid-template-columns: minmax(0, 1fr); }
   .ag__dia header { border-bottom: 0; margin-bottom: 0; }
   .ag__tecnico { width: 100%; }
 }

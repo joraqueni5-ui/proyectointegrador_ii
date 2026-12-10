@@ -324,6 +324,7 @@ onBeforeUnmount(() => escuchar(false));
 .ui-sel {
   position: relative;
   display: grid;
+  align-content: start;
   gap: 6px;
   min-width: 0;
 }

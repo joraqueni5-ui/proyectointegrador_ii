@@ -264,7 +264,7 @@ const referencias = computed(() =>
 
 @media (max-width: 1023px) {
   .dv__refs-lista {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

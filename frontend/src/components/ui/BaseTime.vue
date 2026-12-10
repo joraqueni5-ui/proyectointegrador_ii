@@ -115,7 +115,10 @@ function usar(hora) {
 <style scoped>
 .ui-hora {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 6px;
+  width: 100%;
   min-width: 0;
 }
 
@@ -182,6 +185,7 @@ function usar(hora) {
 }
 
 .ui-hora__atajos button {
+  flex: 1 1 auto;
   min-height: 34px;
   padding: 0 12px;
   border: 2px solid #dce6ed;

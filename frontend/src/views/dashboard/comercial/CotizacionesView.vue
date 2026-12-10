@@ -323,5 +323,5 @@ onMounted(() => Promise.all([cargar(), cargarResumen()]));
 .ct__confirm { margin: 0 0 8px; }
 .ct__lista { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; font-weight: 600; color: #111827; }
 .ct__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
-@media (max-width: 900px) { .ct__kpis { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .ct__kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>

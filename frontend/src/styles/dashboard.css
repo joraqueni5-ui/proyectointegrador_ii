@@ -369,7 +369,7 @@
 
   .dashboard-charts,
   .dashboard-bottom-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .activity-card {
@@ -400,7 +400,7 @@
 
   .dashboard-kpi-grid,
   .dashboard-kpi-grid-secondary {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .dashboard-charts,

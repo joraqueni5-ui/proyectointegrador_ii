@@ -327,7 +327,7 @@ onMounted(cargar);
 
 @media (max-width: 1023px) {
   .it__columnas {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

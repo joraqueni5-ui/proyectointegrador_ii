@@ -390,5 +390,5 @@ onMounted(async () => {
 .us__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; }
 .us__confirm { margin: 0; }
 .us__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
-@media (max-width: 1000px) { .us__kpis { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .us__kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>
