@@ -76,3 +76,10 @@
     color: var(--texto-claro);
   }
 }
+
+/* El logo conserva su fondo blanco redondeado: sobre fondo oscuro no se lee. */
+@media screen {
+  html[data-theme='dark'] .menu-logo {
+    background: #ffffff;
+  }
+}
