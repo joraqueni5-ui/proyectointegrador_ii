@@ -1,0 +1,55 @@
+{
+  "fecha": "2026-12-10T15:15:01.257Z",
+  "fallas": 0,
+  "resumen": [
+    {
+      "rol": "superadmin",
+      "pantallas_ok": 78,
+      "bloqueadas_ok": 0,
+      "api_ok": "16/16",
+      "fallas_rol": 0
+    },
+    {
+      "rol": "administrador",
+      "pantallas_ok": 78,
+      "bloqueadas_ok": 0,
+      "api_ok": "16/16",
+      "fallas_rol": 0
+    },
+    {
+      "rol": "agronomo",
+      "pantallas_ok": 48,
+      "bloqueadas_ok": 10,
+      "api_ok": "16/16",
+      "fallas_rol": 0
+    },
+    {
+      "rol": "tecnico",
+      "pantallas_ok": 42,
+      "bloqueadas_ok": 12,
+      "api_ok": "16/16",
+      "fallas_rol": 0
+    },
+    {
+      "rol": "agricultor",
+      "pantallas_ok": 12,
+      "bloqueadas_ok": 22,
+      "api_ok": "16/16",
+      "fallas_rol": 0
+    },
+    {
+      "rol": "comercial",
+      "pantallas_ok": 21,
+      "bloqueadas_ok": 19,
+      "api_ok": "16/16",
+      "fallas_rol": 0
+    },
+    {
+      "rol": "almacen",
+      "pantallas_ok": 24,
+      "bloqueadas_ok": 18,
+      "api_ok": "16/16",
+      "fallas_rol": 0
+    }
+  ]
+}
