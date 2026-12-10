@@ -219,7 +219,9 @@ function abrirHover(evento, item) {
 function alternar(evento, item) {
   cancelarCierre();
   posicionar(evento);
-  abierto.value = abierto.value === item.id ? null : item.id;
+  // El clic del ratón llega después de abrirse al pasar por encima: no debe cerrarlo.
+  // Con el teclado (detail = 0) el botón sí abre y cierra.
+  abierto.value = abierto.value === item.id && evento.detail === 0 ? null : item.id;
 }
 
 function programarCierre() {

@@ -215,6 +215,8 @@ onBeforeUnmount(() => {
 <style scoped>
 .pm {
   position: relative;
+  z-index: 0;
+  isolation: isolate;
   width: 100%;
   height: 100%;
 }

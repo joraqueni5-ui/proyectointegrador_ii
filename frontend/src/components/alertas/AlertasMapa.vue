@@ -128,7 +128,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.am { position: relative; height: min(68vh, 640px); min-height: 380px; border-radius: 20px; overflow: hidden; background: #fff; }
+/* La leyenda y la tarjeta del mapa no compiten con los menús de la página */
+.am { position: relative; z-index: 0; isolation: isolate; height: min(68vh, 640px); min-height: 380px; border-radius: 20px; overflow: hidden; background: #fff; }
 .am__leyenda {
   position: absolute; left: 12px; bottom: 28px; z-index: 500; display: grid; gap: 4px; margin: 0; padding: 10px 12px;
   list-style: none; background: #fff; border-radius: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);

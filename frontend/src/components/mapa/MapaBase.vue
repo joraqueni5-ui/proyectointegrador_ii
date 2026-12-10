@@ -127,6 +127,9 @@ defineExpose({
 <style scoped>
 .mapa-base {
   position: relative;
+  /* Encapsula los z-index de Leaflet (400 a 1000): menús, desplegables y avisos quedan siempre encima */
+  z-index: 0;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   min-height: 220px;
