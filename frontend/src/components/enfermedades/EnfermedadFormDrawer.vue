@@ -154,8 +154,8 @@ function guardar() {
 .ef-error {
   margin: 0;
   padding: 12px 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -168,8 +168,8 @@ function guardar() {
   margin: 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--f-eff6ff);
+  color: var(--t-1d4ed8);
   font-size: 13px;
   font-weight: 600;
 }

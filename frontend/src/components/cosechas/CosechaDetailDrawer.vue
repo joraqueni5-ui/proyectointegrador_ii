@@ -103,19 +103,19 @@ const diasCiclo = computed(() => {
   gap: 2px;
   padding: 14px;
   border-radius: 16px;
-  background: #edfaf4;
+  background: var(--f-edfaf4);
 }
 
 .kd-cifras span,
 .kd-cifras small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .kd-cifras strong {
   font-size: 18px;
   font-weight: 800;
-  color: #0d3d2b;
+  color: var(--t-0d3d2b);
 }
 
 @media (max-width: 480px) {

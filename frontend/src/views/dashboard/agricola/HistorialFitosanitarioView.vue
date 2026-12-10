@@ -457,7 +457,7 @@ async function exportar(formato) {
   gap: 16px;
   margin-bottom: 20px;
   padding: 18px 20px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -467,7 +467,7 @@ async function exportar(formato) {
   gap: 4px;
   justify-self: start;
   padding: 4px;
-  background: #eef3f0;
+  background: var(--f-eef3f0);
   border-radius: 14px;
 }
 
@@ -480,7 +480,7 @@ async function exportar(formato) {
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-family: inherit;
   font-size: 14px;
   font-weight: 700;
@@ -488,8 +488,8 @@ async function exportar(formato) {
 }
 
 .hf-alcance button.is-activo {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .hf-campos {
@@ -514,7 +514,7 @@ async function exportar(formato) {
   display: grid;
   gap: 4px;
   padding: 16px 18px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 18px;
 }
 
@@ -523,17 +523,17 @@ async function exportar(formato) {
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .hf-resumen strong {
   font-size: 16px;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .hf-resumen small {
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .hf-resumen__ancho {
@@ -552,8 +552,8 @@ async function exportar(formato) {
   margin: 0 0 14px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-size: 13px;
   font-weight: 600;
 }
@@ -566,7 +566,7 @@ async function exportar(formato) {
 .hf-esqueletos div {
   height: 72px;
   border-radius: 16px;
-  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background: linear-gradient(90deg, var(--f-eef2f6) 25%, var(--f-f8fafc) 50%, var(--f-eef2f6) 75%);
   background-size: 200% 100%;
   animation: hf-brillo 1.2s infinite linear;
 }
@@ -584,7 +584,7 @@ async function exportar(formato) {
 
 .hf-mes {
   padding: 18px 20px 4px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
 }
 
@@ -595,13 +595,13 @@ async function exportar(formato) {
   margin: 0 0 14px;
   font-size: 16px;
   font-weight: 800;
-  color: #0d3d2b;
+  color: var(--t-0d3d2b);
 }
 
 .hf-mes__titulo span {
   font-size: 12px;
   font-weight: 600;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .hf-eventos {
@@ -625,7 +625,7 @@ async function exportar(formato) {
   top: 32px;
   bottom: 0;
   width: 2px;
-  background: #dce6ed;
+  background: var(--f-dce6ed);
 }
 
 .hf-punto {
@@ -635,7 +635,7 @@ async function exportar(formato) {
   width: 32px;
   height: 32px;
   border-radius: 999px;
-  color: #fff;
+  color: var(--t-fff);
   font-size: 16px;
 }
 
@@ -654,13 +654,13 @@ async function exportar(formato) {
 .hf-evento__cabeza time {
   flex: none;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .hf-evento p {
   margin: 2px 0 4px;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .hf-evento__parcela {
@@ -668,15 +668,15 @@ async function exportar(formato) {
   align-items: center;
   gap: 4px;
   font-weight: 700;
-  color: #0d3d2b !important;
+  color: var(--t-0d3d2b) !important;
 }
 
 .hf-evento__reco {
   padding: 8px 10px;
-  border-left: 3px solid #a8e6c6;
-  background: #edfaf4;
+  border-left: 3px solid var(--b-a8e6c6);
+  background: var(--f-edfaf4);
   border-radius: 0 10px 10px 0;
-  color: #0d3d2b !important;
+  color: var(--t-0d3d2b) !important;
 }
 
 .hf-evento__pie {

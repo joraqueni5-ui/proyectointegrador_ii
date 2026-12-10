@@ -530,14 +530,14 @@ async function exportar(tipo) {
 .vc-conteo {
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .vc-vista {
   display: inline-flex;
   padding: 3px;
-  background: #fff;
-  border: 1px solid #dce6ed;
+  background: var(--f-fff);
+  border: 1px solid var(--b-dce6ed);
   border-radius: 12px;
 }
 
@@ -550,7 +550,7 @@ async function exportar(tipo) {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #4a6070;
+  color: var(--t-4a6070);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -558,8 +558,8 @@ async function exportar(tipo) {
 }
 
 .vc-vista button.is-activa {
-  background: #0d3d2b;
-  color: #fff;
+  background: var(--f-activo-0d3d2b);
+  color: var(--t-activo-fff);
 }
 
 .vc-rejilla {
@@ -571,7 +571,7 @@ async function exportar(tipo) {
 .vc-esqueleto {
   height: 210px;
   border-radius: 18px;
-  background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
+  background: linear-gradient(90deg, var(--f-eef2f6) 25%, var(--f-f8fafc) 50%, var(--f-eef2f6) 75%);
   background-size: 200% 100%;
   animation: vc-brillo 1.2s infinite linear;
 }
@@ -597,7 +597,7 @@ async function exportar(tipo) {
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .vc-ciclo {

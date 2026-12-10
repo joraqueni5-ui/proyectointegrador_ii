@@ -70,22 +70,22 @@ const productos = computed(() =>
   gap: 12px;
   align-content: start;
   padding: 16px;
-  background: #fff;
-  border: 2px solid #eef2f6;
+  background: var(--f-fff);
+  border: 2px solid var(--b-eef2f6);
   border-radius: 18px;
 }
 
 .et:hover {
-  border-color: #a8e6c6;
+  border-color: var(--b-a8e6c6);
 }
 
 .et.is-resaltada {
-  border-color: #1a5c3e;
+  border-color: var(--b-1a5c3e);
   box-shadow: 0 0 0 4px #edfaf4;
 }
 
 .et.is-inactiva {
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .et__abrir {
@@ -98,7 +98,7 @@ const productos = computed(() =>
 }
 
 .et__abrir:focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid var(--b-2563eb);
   outline-offset: 2px;
 }
 
@@ -115,7 +115,7 @@ const productos = computed(() =>
   width: 64px;
   height: 64px;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--color) 12%, #fff);
+  background: color-mix(in srgb, var(--color) 12%, var(--f-fff));
   color: var(--color);
   font-size: 28px;
   overflow: hidden;
@@ -141,7 +141,7 @@ const productos = computed(() =>
 
 .et__nombres em {
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .et__nombres .codigo {
@@ -172,32 +172,32 @@ const productos = computed(() =>
   -webkit-box-orient: vertical;
   font-size: 13px;
   line-height: 1.45;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .et__chip {
   padding: 3px 10px;
   border-radius: 999px;
-  background: #edfaf4;
-  color: #0d3d2b;
+  background: var(--f-edfaf4);
+  color: var(--t-0d3d2b);
   font-size: 12px;
   font-weight: 700;
 }
 
 .et__chip.sin-stock {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
 }
 
 .et__chip--mas {
-  background: #eef2f6;
-  color: #4a6070;
+  background: var(--f-eef2f6);
+  color: var(--t-4a6070);
 }
 
 .et__sin,
 .et__pie {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

@@ -125,7 +125,7 @@ const textoSexo = computed(() => ({ M: 'Masculino', F: 'Femenino', Otro: 'Otro' 
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pd-lista {
@@ -142,14 +142,14 @@ const textoSexo = computed(() => ({ M: 'Masculino', F: 'Femenino', Otro: 'Otro' 
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 12px;
   color: inherit;
   text-decoration: none;
 }
 
 a.pd-fila:hover {
-  background: #edfaf4;
+  background: var(--f-edfaf4);
 }
 
 .pd-fila__texto {
@@ -163,7 +163,7 @@ a.pd-fila:hover {
 
 .pd-fila__texto small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .pd-fila__estado {

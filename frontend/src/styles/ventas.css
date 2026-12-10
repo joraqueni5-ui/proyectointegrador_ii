@@ -24,15 +24,15 @@
 }
 
 .ventas-error {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--f-fee2e2);
+  color: var(--t-b91c1c);
   animation: ventaShake .25s ease;
 }
 
 .ventas-success {
-  border: 1px solid #bbf7d0;
-  background: #ecfdf5;
-  color: #166534;
+  border: 1px solid var(--b-bbf7d0);
+  background: var(--f-ecfdf5);
+  color: var(--t-166534);
   animation: ventaSuccessIn .35s ease both;
 }
 
@@ -74,7 +74,7 @@
 .venta-kpi-card {
   min-height: 112px;
   border-radius: 18px;
-  box-shadow: var(--shadow-sm, 0 8px 18px rgba(15, 23, 42, .06));
+  box-shadow: var(--s-19);
   animation: ventaSlideUp .45s ease both;
 }
 
@@ -95,9 +95,9 @@
   overflow: hidden;
   padding: 20px;
   background:
-    radial-gradient(circle at top right, rgba(255, 255, 255, .2), transparent 34%),
-    linear-gradient(135deg, #064e3b, #16a34a);
-  color: white;
+    radial-gradient(circle at top right, var(--f-rgb-255-255-255-_2), transparent 34%),
+    linear-gradient(135deg, var(--f-064e3b), var(--f-16a34a));
+  color: var(--t-white);
 }
 
 .venta-kpi-main::after {
@@ -108,11 +108,11 @@
   width: 155px;
   height: 155px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .08);
+  background: var(--f-rgb-255-255-255-_08);
 }
 
 .venta-kpi-label {
-  color: rgba(255, 255, 255, .72);
+  color: var(--t-rgb-255-255-255-_72);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: .05em;
@@ -121,7 +121,7 @@
 
 .venta-kpi-value {
   margin-top: 10px;
-  color: white;
+  color: var(--t-white);
   font-size: 32px;
   font-weight: 800;
   line-height: 1.1;
@@ -129,7 +129,7 @@
 
 .venta-kpi-help {
   margin-top: 8px;
-  color: rgba(255, 255, 255, .72);
+  color: var(--t-rgb-255-255-255-_72);
   font-size: 12px;
   font-weight: 700;
 }
@@ -139,14 +139,14 @@
   align-items: center;
   gap: 13px;
   padding: 17px;
-  border: 1px solid var(--gris-200, #e5e7eb);
-  background: white;
+  border: 1px solid var(--b-gris-200);
+  background: var(--f-white);
   transition: .22s ease;
 }
 
 .venta-kpi-card:hover {
   transform: translateY(-3px);
-  box-shadow: var(--shadow-md, 0 16px 32px rgba(15, 23, 42, .12));
+  box-shadow: var(--s-20);
 }
 
 .venta-kpi-icon {
@@ -160,28 +160,28 @@
 }
 
 .venta-kpi-card.green .venta-kpi-icon {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--f-dcfce7);
+  color: var(--t-166534);
 }
 
 .venta-kpi-card.amber .venta-kpi-icon {
-  background: #fef3c7;
-  color: #b45309;
+  background: var(--f-fef3c7);
+  color: var(--t-b45309);
 }
 
 .venta-kpi-card.red .venta-kpi-icon {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--f-fee2e2);
+  color: var(--t-b91c1c);
 }
 
 .venta-kpi-card.blue .venta-kpi-icon {
-  background: #dbeafe;
-  color: #1d4ed8;
+  background: var(--f-dbeafe);
+  color: var(--t-1d4ed8);
 }
 
 .venta-kpi-card span {
   display: block;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 11.5px;
   font-weight: 800;
   text-transform: uppercase;
@@ -191,7 +191,7 @@
 .venta-kpi-card strong {
   display: block;
   margin-top: 4px;
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-size: 24px;
   font-weight: 800;
   line-height: 1.1;
@@ -200,7 +200,7 @@
 .venta-kpi-card small {
   display: block;
   margin-top: 6px;
-  color: var(--gris-400, #94a3b8);
+  color: var(--t-gris-400);
   font-size: 11.5px;
   font-weight: 750;
 }
@@ -212,10 +212,10 @@
 .ventas-card {
   overflow: hidden;
   margin-inline: 22px;
-  border: 1px solid var(--gris-200, #e5e7eb);
+  border: 1px solid var(--b-gris-200);
   border-radius: 22px;
-  background: white;
-  box-shadow: var(--shadow-sm, 0 8px 18px rgba(15, 23, 42, .06));
+  background: var(--f-white);
+  box-shadow: var(--s-19);
   animation: ventaSlideUp .45s ease both;
 }
 
@@ -225,7 +225,7 @@
   place-items: center;
   align-content: center;
   gap: 10px;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 13px;
   font-weight: 800;
 }
@@ -235,8 +235,8 @@
 ============================== */
 
 .ventas-filtros-card {
-  border-bottom: 1px solid var(--gris-200, #e5e7eb);
-  background: white;
+  border-bottom: 1px solid var(--b-gris-200);
+  background: var(--f-white);
 }
 
 .ventas-filtros-head {
@@ -245,19 +245,19 @@
   justify-content: space-between;
   gap: 14px;
   padding: 16px 20px;
-  background: linear-gradient(135deg, #ffffff, #f8fafc);
+  background: linear-gradient(135deg, var(--f-ffffff), var(--f-f8fafc));
 }
 
 .ventas-filtros-head h2 {
   margin: 0;
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-size: 16px;
   font-weight: 800;
 }
 
 .ventas-filtros-head p {
   margin: 4px 0 0;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 12.5px;
   font-weight: 650;
 }
@@ -277,13 +277,13 @@
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-  border: 1.5px solid var(--gris-300, #d1d5db);
+  border: 1.5px solid var(--b-gris-300);
   border-radius: 12px;
-  background: var(--gris-100, #f3f4f6);
+  background: var(--f-gris-100);
 }
 
 .ventas-search i {
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 18px;
 }
 
@@ -292,7 +292,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: var(--gris-900, #111827);
+  color: var(--t-gris-900);
   font-size: 13px;
   font-weight: 800;
 }
@@ -301,10 +301,10 @@
   min-height: 40px;
   min-width: 170px;
   padding: 8px 34px 8px 12px;
-  border: 1.5px solid var(--gris-300, #d1d5db);
+  border: 1.5px solid var(--b-gris-300);
   border-radius: 12px;
-  background: var(--gris-100, #f3f4f6);
-  color: var(--gris-700, #334155);
+  background: var(--f-gris-100);
+  color: var(--t-gris-700);
   font-size: 13px;
   font-weight: 800;
 }
@@ -315,7 +315,7 @@
 
 .ventas-table-wrap {
   overflow-x: auto;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .ventas-table {
@@ -325,8 +325,8 @@
 
 .ventas-table th {
   padding: 13px 14px;
-  background: #f1f5f9;
-  color: var(--gris-500, #64748b);
+  background: var(--f-f1f5f9);
+  color: var(--t-gris-500);
   font-size: 11px;
   font-weight: 800;
   text-align: left;
@@ -337,9 +337,9 @@
 
 .ventas-table td {
   padding: 13px 14px;
-  border-top: 1px solid var(--gris-200, #e5e7eb);
-  background: white;
-  color: var(--gris-700, #334155);
+  border-top: 1px solid var(--b-gris-200);
+  background: var(--f-white);
+  color: var(--t-gris-700);
   font-size: 12.5px;
   font-weight: 700;
   vertical-align: middle;
@@ -350,7 +350,7 @@
 }
 
 .ventas-table tbody tr:hover td {
-  background: #f0fdf4;
+  background: var(--f-f0fdf4);
 }
 
 .venta-code-cell strong,
@@ -358,7 +358,7 @@
 .venta-date-cell strong,
 .venta-total-cell strong {
   display: block;
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-size: 13px;
   font-weight: 800;
 }
@@ -369,13 +369,13 @@
 .venta-total-cell small {
   display: block;
   margin-top: 3px;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 11px;
   font-weight: 700;
 }
 
 .venta-code-cell strong {
-  color: var(--verde-700, #166534);
+  color: var(--t-verde-700);
   font-family: 'JetBrains Mono', monospace;
 }
 
@@ -383,13 +383,13 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  color: var(--gris-700, #334155);
+  color: var(--t-gris-700);
   font-size: 12.5px;
   font-weight: 800;
 }
 
 .venta-metodo i {
-  color: var(--verde-700, #166534);
+  color: var(--t-verde-700);
   font-size: 17px;
 }
 
@@ -408,16 +408,16 @@
   height: 34px;
   display: grid;
   place-items: center;
-  border: 1.5px solid var(--gris-200, #e5e7eb);
+  border: 1.5px solid var(--b-gris-200);
   border-radius: 11px;
-  background: white;
-  color: var(--gris-500, #64748b);
+  background: var(--f-white);
+  color: var(--t-gris-500);
   transition: .2s ease;
 }
 
 .venta-action:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-sm, 0 8px 18px rgba(15, 23, 42, .06));
+  box-shadow: var(--s-19);
 }
 
 .venta-action:disabled {
@@ -426,36 +426,36 @@
 }
 
 .venta-action.view {
-  color: var(--verde-700, #166534);
+  color: var(--t-verde-700);
 }
 
 .venta-action.view:hover {
-  border-color: #bbf7d0;
-  background: #ecfdf5;
+  border-color: var(--b-bbf7d0);
+  background: var(--f-ecfdf5);
 }
 
 .venta-action.print {
-  color: #1d4ed8;
+  color: var(--t-1d4ed8);
 }
 
 .venta-action.print:hover {
-  border-color: #bfdbfe;
-  background: #eff6ff;
+  border-color: var(--b-bfdbfe);
+  background: var(--f-eff6ff);
 }
 
 .venta-action.cancel {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
 }
 
 .venta-action.cancel:hover {
-  border-color: #fecaca;
-  background: #fef2f2;
+  border-color: var(--b-fecaca);
+  background: var(--f-fef2f2);
 }
 
 .ventas-empty {
   min-height: 190px;
   text-align: center;
-  color: var(--gris-400, #94a3b8);
+  color: var(--t-gris-400);
   font-size: 13px;
   font-weight: 800;
 }
@@ -484,7 +484,7 @@
   display: grid !important;
   place-items: center !important;
   padding: 24px !important;
-  background: rgba(15, 23, 42, 0.64) !important;
+  background: var(--f-rgb-15-23-42-0_64) !important;
   backdrop-filter: blur(7px) !important;
   overflow: auto !important;
 }
@@ -536,13 +536,13 @@
   align-items: center;
   gap: 16px;
   padding: 24px;
-  color: white;
+  color: var(--t-white);
 }
 
 .venta-form-header {
   background:
-    radial-gradient(circle at top right, rgba(255, 255, 255, .16), transparent 34%),
-    linear-gradient(135deg, #064e3b, #16a34a);
+    radial-gradient(circle at top right, var(--f-rgb-255-255-255-_16), transparent 34%),
+    linear-gradient(135deg, var(--f-064e3b), var(--f-16a34a));
 }
 
 .venta-form-header-icon,
@@ -554,15 +554,15 @@
   place-items: center;
   flex-shrink: 0;
   border-radius: 22px;
-  background: rgba(255, 255, 255, .16);
-  border: 1px solid rgba(255, 255, 255, .22);
+  background: var(--f-rgb-255-255-255-_16);
+  border: 1px solid var(--b-rgb-255-255-255-_22);
   font-size: 34px;
 }
 
 .venta-form-header span,
 .venta-detalle-header span,
 .venta-anular-header span {
-  color: rgba(255, 255, 255, .72);
+  color: var(--t-rgb-255-255-255-_72);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: .07em;
@@ -573,7 +573,7 @@
 .venta-detalle-header h3,
 .venta-anular-header h3 {
   margin: 5px 0 5px;
-  color: white;
+  color: var(--t-white);
   font-size: 23px;
   font-weight: 800;
 }
@@ -583,7 +583,7 @@
 .venta-anular-header p {
   max-width: 780px;
   margin: 0;
-  color: rgba(255, 255, 255, .76);
+  color: var(--t-rgb-255-255-255-_76);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.45;
@@ -595,15 +595,15 @@
   position: absolute;
   top: 16px;
   right: 16px;
-  background: rgba(255, 255, 255, .12);
-  color: white;
+  background: var(--f-rgb-255-255-255-_12);
+  color: var(--t-white);
 }
 
 .venta-form-body {
   max-height: calc(92vh - 170px);
   overflow-y: auto;
   padding: 20px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .venta-form-layout {
@@ -619,10 +619,10 @@
 
 .venta-form-section {
   padding: 16px;
-  border: 1px solid var(--gris-200, #e5e7eb);
+  border: 1px solid var(--b-gris-200);
   border-radius: 18px;
-  background: white;
-  box-shadow: var(--shadow-sm, 0 8px 18px rgba(15, 23, 42, .06));
+  background: var(--f-white);
+  box-shadow: var(--s-19);
   animation: ventaSlideUp .4s ease both;
 }
 
@@ -638,21 +638,21 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-size: 15px;
   font-weight: 800;
 }
 
 .venta-section-title i {
-  color: var(--verde-700, #166534);
+  color: var(--t-verde-700);
   font-size: 20px;
 }
 
 .venta-section-title span {
   padding: 5px 10px;
   border-radius: 999px;
-  background: #ecfdf5;
-  color: #166534;
+  background: var(--f-ecfdf5);
+  color: var(--t-166534);
   font-size: 11px;
   font-weight: 800;
 }
@@ -670,18 +670,18 @@
 .venta-help {
   display: block;
   margin-top: 5px;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 11px;
   font-weight: 700;
 }
 
 .venta-help.danger {
-  color: #b91c1c;
+  color: var(--t-b91c1c);
   font-weight: 800;
 }
 
 .venta-readonly {
-  background: #f1f5f9 !important;
+  background: var(--f-f1f5f9) !important;
   cursor: not-allowed;
 }
 
@@ -691,10 +691,10 @@
   place-items: center;
   align-content: center;
   gap: 8px;
-  border: 1.5px dashed var(--gris-300, #cbd5e1);
+  border: 1.5px dashed var(--b-gris-300);
   border-radius: 16px;
-  background: #f8fafc;
-  color: var(--gris-400, #94a3b8);
+  background: var(--f-f8fafc);
+  color: var(--t-gris-400);
   font-size: 13px;
   font-weight: 800;
   text-align: center;
@@ -715,11 +715,11 @@
   grid-template-columns: 40px minmax(0, 1fr) 36px;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--gris-200, #e5e7eb);
+  border: 1px solid var(--b-gris-200);
   border-radius: 18px;
   background:
-    radial-gradient(circle at top right, rgba(34, 197, 94, .06), transparent 30%),
-    #ffffff;
+    radial-gradient(circle at top right, var(--f-rgb-34-197-94-_06), transparent 30%),
+    var(--f-ffffff);
   transition: .22s ease;
   animation: ventaItemIn .32s ease both;
 }
@@ -738,7 +738,7 @@
 
 .venta-producto-row:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-sm, 0 8px 18px rgba(15, 23, 42, .06));
+  box-shadow: var(--s-19);
 }
 
 .venta-producto-index {
@@ -747,8 +747,8 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: #ecfdf5;
-  color: #166534;
+  background: var(--f-ecfdf5);
+  color: var(--t-166534);
   font-size: 15px;
   font-weight: 800;
 }
@@ -765,8 +765,8 @@
   align-content: center;
   padding: 10px 12px;
   border-radius: 13px;
-  background: #ecfdf5;
-  color: #166534;
+  background: var(--f-ecfdf5);
+  color: var(--t-166534);
 }
 
 .venta-line-total span {
@@ -788,16 +788,16 @@
   display: grid;
   place-items: center;
   align-self: start;
-  border: 1.5px solid #fecaca;
+  border: 1.5px solid var(--b-fecaca);
   border-radius: 12px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   transition: .2s ease;
 }
 
 .venta-remove-line:hover {
   transform: rotate(-6deg) scale(1.05);
-  background: #fee2e2;
+  background: var(--f-fee2e2);
 }
 
 .venta-form-summary {
@@ -814,10 +814,10 @@
   padding: 20px;
   border-radius: 20px;
   background:
-    radial-gradient(circle at top right, rgba(255, 255, 255, .17), transparent 34%),
-    linear-gradient(135deg, #064e3b, #16a34a);
-  color: white;
-  box-shadow: 0 14px 28px rgba(22, 163, 74, .22);
+    radial-gradient(circle at top right, var(--f-rgb-255-255-255-_17), transparent 34%),
+    linear-gradient(135deg, var(--f-064e3b), var(--f-16a34a));
+  color: var(--t-white);
+  box-shadow: var(--s-42);
 }
 
 .venta-summary-card::after {
@@ -828,7 +828,7 @@
   width: 155px;
   height: 155px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, .08);
+  background: var(--f-rgb-255-255-255-_08);
 }
 
 .venta-summary-icon {
@@ -837,20 +837,20 @@
   display: grid;
   place-items: center;
   border-radius: 17px;
-  background: rgba(255, 255, 255, .16);
+  background: var(--f-rgb-255-255-255-_16);
   font-size: 26px;
 }
 
 .venta-summary-card h4 {
   margin: 14px 0 4px;
-  color: white;
+  color: var(--t-white);
   font-size: 18px;
   font-weight: 800;
 }
 
 .venta-summary-card p {
   margin: 0;
-  color: rgba(255, 255, 255, .72);
+  color: var(--t-rgb-255-255-255-_72);
   font-size: 12.5px;
   font-weight: 700;
   line-height: 1.45;
@@ -867,7 +867,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 9px;
-  border-bottom: 1px solid rgba(255, 255, 255, .15);
+  border-bottom: 1px solid var(--b-rgb-255-255-255-_15);
   font-size: 12.5px;
   font-weight: 800;
 }
@@ -876,12 +876,12 @@
   margin-top: 16px;
   padding: 16px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, .16);
+  background: var(--f-rgb-255-255-255-_16);
 }
 
 .venta-summary-total span {
   display: block;
-  color: rgba(255, 255, 255, .72);
+  color: var(--t-rgb-255-255-255-_72);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -891,7 +891,7 @@
 .venta-summary-total strong {
   display: block;
   margin-top: 5px;
-  color: white;
+  color: var(--t-white);
   font-size: 26px;
   font-weight: 800;
   line-height: 1;
@@ -904,8 +904,8 @@
   margin-top: 14px;
   padding: 12px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, .14);
-  color: rgba(255, 255, 255, .88);
+  background: var(--f-rgb-255-255-255-_14);
+  color: var(--t-rgb-255-255-255-_88);
   font-size: 11.5px;
   font-weight: 750;
   line-height: 1.45;
@@ -917,10 +917,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 15px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--b-bfdbfe);
   border-radius: 16px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--f-eff6ff);
+  color: var(--t-1d4ed8);
 }
 
 .venta-summary-status div {
@@ -934,7 +934,7 @@
 .venta-summary-status strong {
   padding: 5px 10px;
   border-radius: 999px;
-  background: #bfdbfe;
+  background: var(--f-bfdbfe);
   font-size: 11px;
   font-weight: 800;
 }
@@ -943,15 +943,15 @@
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--f-fee2e2);
+  color: var(--t-b91c1c);
   font-size: 13px;
   font-weight: 800;
   animation: ventaShake .25s ease;
 }
 
 .venta-form-footer {
-  border-top: 1px solid var(--gris-200, #e5e7eb);
+  border-top: 1px solid var(--b-gris-200);
 }
 
 /* ==============================
@@ -959,26 +959,26 @@
 ============================== */
 
 .venta-detalle-header.pagada {
-  background: linear-gradient(135deg, #14532d, #22c55e);
+  background: linear-gradient(135deg, var(--f-14532d), var(--f-22c55e));
 }
 
 .venta-detalle-header.pendiente {
-  background: linear-gradient(135deg, #92400e, #f59e0b);
+  background: linear-gradient(135deg, var(--f-92400e), var(--f-f59e0b));
 }
 
 .venta-detalle-header.parcial {
-  background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+  background: linear-gradient(135deg, var(--f-1e3a8a), var(--f-3b82f6));
 }
 
 .venta-detalle-header.anulada {
-  background: linear-gradient(135deg, #7f1d1d, #dc2626);
+  background: linear-gradient(135deg, var(--f-7f1d1d), var(--f-dc2626));
 }
 
 .venta-detalle-body {
   max-height: calc(92vh - 170px);
   overflow-y: auto;
   padding: 20px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .venta-detalle-grid {
@@ -989,20 +989,20 @@
 
 .venta-info-card {
   padding: 14px;
-  border: 1px solid var(--gris-200, #e5e7eb);
+  border: 1px solid var(--b-gris-200);
   border-radius: 15px;
-  background: white;
+  background: var(--f-white);
 }
 
 .venta-info-card.total {
-  border-color: #bbf7d0;
-  background: #ecfdf5;
+  border-color: var(--b-bbf7d0);
+  background: var(--f-ecfdf5);
 }
 
 .venta-info-card label {
   display: block;
   margin-bottom: 5px;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 10.5px;
   font-weight: 800;
   text-transform: uppercase;
@@ -1011,19 +1011,19 @@
 
 .venta-info-card p {
   margin: 0;
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-size: 13.5px;
   font-weight: 800;
 }
 
 .venta-info-card.total p {
-  color: #166534;
+  color: var(--t-166534);
 }
 
 .venta-info-card small {
   display: block;
   margin-top: 4px;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 11px;
   font-weight: 700;
 }
@@ -1031,9 +1031,9 @@
 .venta-detail-section {
   margin-top: 14px;
   padding: 15px;
-  border: 1px solid var(--gris-200, #e5e7eb);
+  border: 1px solid var(--b-gris-200);
   border-radius: 16px;
-  background: white;
+  background: var(--f-white);
 }
 
 .venta-detail-section h4 {
@@ -1041,19 +1041,19 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 9px;
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-size: 13.5px;
   font-weight: 800;
 }
 
 .venta-detail-section h4 i {
-  color: #166534;
+  color: var(--t-166534);
   font-size: 18px;
 }
 
 .venta-detail-section p {
   margin: 0;
-  color: var(--gris-700, #334155);
+  color: var(--t-gris-700);
   font-size: 12.8px;
   font-weight: 700;
   line-height: 1.55;
@@ -1070,8 +1070,8 @@
 
 .venta-productos-table th {
   padding: 11px 12px;
-  background: #f1f5f9;
-  color: var(--gris-500, #64748b);
+  background: var(--f-f1f5f9);
+  color: var(--t-gris-500);
   font-size: 10.5px;
   font-weight: 800;
   text-align: left;
@@ -1081,22 +1081,22 @@
 
 .venta-productos-table td {
   padding: 12px;
-  border-top: 1px solid var(--gris-200, #e5e7eb);
-  color: var(--gris-700, #334155);
+  border-top: 1px solid var(--b-gris-200);
+  color: var(--t-gris-700);
   font-size: 12.5px;
   font-weight: 700;
 }
 
 .venta-productos-table td strong {
   display: block;
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-weight: 800;
 }
 
 .venta-productos-table td small {
   display: block;
   margin-top: 3px;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 11px;
 }
 
@@ -1111,13 +1111,13 @@
   justify-content: space-between;
   gap: 14px;
   padding: 12px;
-  border: 1px solid var(--gris-200, #e5e7eb);
+  border: 1px solid var(--b-gris-200);
   border-radius: 13px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .venta-movimiento-item strong {
-  color: var(--gris-950, #0f172a);
+  color: var(--t-gris-950);
   font-size: 12.5px;
   font-weight: 800;
 }
@@ -1125,13 +1125,13 @@
 .venta-movimiento-item small {
   display: block;
   margin-top: 3px;
-  color: var(--gris-500, #64748b);
+  color: var(--t-gris-500);
   font-size: 11px;
   font-weight: 700;
 }
 
 .venta-movimiento-item span {
-  color: #166534;
+  color: var(--t-166534);
   font-size: 13px;
   font-weight: 800;
 }
@@ -1142,10 +1142,10 @@
   gap: 8px;
   margin-top: 14px;
   padding: 12px 14px;
-  border: 1px solid #bfdbfe;
+  border: 1px solid var(--b-bfdbfe);
   border-radius: 14px;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--f-eff6ff);
+  color: var(--t-1d4ed8);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.45;
@@ -1156,21 +1156,21 @@
 ============================== */
 
 .venta-anular-header {
-  background: linear-gradient(135deg, #7f1d1d, #dc2626);
+  background: linear-gradient(135deg, var(--f-7f1d1d), var(--f-dc2626));
 }
 
 .venta-anular-body {
   padding: 22px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .venta-anular-summary {
   margin-bottom: 14px;
   padding: 16px;
-  border: 1.5px solid #fecaca;
+  border: 1.5px solid var(--b-fecaca);
   border-radius: 16px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
 }
 
 .venta-anular-summary span {
@@ -1198,8 +1198,8 @@
   margin-top: 12px;
   padding: 12px;
   border-radius: 13px;
-  background: white;
-  color: #b91c1c;
+  background: var(--f-white);
+  color: var(--t-b91c1c);
 }
 
 .venta-anular-total small {
@@ -1221,10 +1221,10 @@
   align-items: flex-start;
   gap: 9px;
   padding: 13px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--b-fecaca);
   border-radius: 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   font-size: 12.5px;
   font-weight: 800;
   line-height: 1.45;
@@ -1249,20 +1249,20 @@
 .dark .venta-info-card,
 .dark .venta-detail-section,
 .dark .venta-movimiento-item {
-  background: #111827;
-  border-color: #1f2937;
+  background: var(--f-111827);
+  border-color: var(--b-1f2937);
 }
 
 .dark .ventas-table-wrap,
 .dark .venta-form-body,
 .dark .venta-detalle-body,
 .dark .venta-anular-body {
-  background: #0f172a;
+  background: var(--f-0f172a);
 }
 
 .dark .ventas-table th,
 .dark .venta-productos-table th {
-  background: #1f2937;
+  background: var(--f-1f2937);
 }
 
 .dark .venta-kpi-card strong,
@@ -1276,7 +1276,7 @@
 .dark .venta-detail-section h4,
 .dark .venta-productos-table td strong,
 .dark .venta-movimiento-item strong {
-  color: #f9fafb;
+  color: var(--t-f9fafb);
 }
 
 .dark .venta-kpi-card span,
@@ -1293,28 +1293,28 @@
 .dark .venta-productos-table td,
 .dark .venta-productos-table td small,
 .dark .venta-movimiento-item small {
-  color: #9ca3af;
+  color: var(--t-9ca3af);
 }
 
 .dark .ventas-search,
 .dark .ventas-filtros-body select {
-  background: #111827;
-  border-color: #374151;
+  background: var(--f-111827);
+  border-color: var(--b-374151);
 }
 
 .dark .ventas-search input,
 .dark .ventas-filtros-body select {
-  color: #f9fafb;
+  color: var(--t-f9fafb);
 }
 
 .dark .ventas-table tbody tr:hover td {
-  background: rgba(22, 163, 74, .12);
+  background: var(--f-rgb-22-163-74-_12);
 }
 
 .dark .ventas-success {
-  background: rgba(22, 163, 74, .13);
-  border-color: rgba(34, 197, 94, .25);
-  color: #86efac;
+  background: var(--f-rgb-22-163-74-_13);
+  border-color: var(--b-rgb-34-197-94-_25);
+  color: var(--t-86efac);
 }
 
 /* ==============================
@@ -1425,20 +1425,20 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 22px;
-  border-bottom: 1px solid var(--gris-200, #e5e7eb);
-  background: white;
+  border-bottom: 1px solid var(--b-gris-200);
+  background: var(--f-white);
 }
 
 .venta-comprobante-toolbar h3 {
   margin: 0;
-  color: #0f172a;
+  color: var(--t-0f172a);
   font-size: 18px;
   font-weight: 800;
 }
 
 .venta-comprobante-toolbar p {
   margin: 4px 0 0;
-  color: #64748b;
+  color: var(--t-64748b);
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -1453,8 +1453,8 @@
   overflow-y: auto;
   padding: 22px;
   background:
-    radial-gradient(circle at top left, rgba(22, 163, 74, .10), transparent 28%),
-    #e5e7eb;
+    radial-gradient(circle at top left, var(--f-rgb-22-163-74-_10), transparent 28%),
+    var(--f-e5e7eb);
 }
 
 /* HOJA */
@@ -1464,10 +1464,10 @@
   max-width: 790px;
   margin: 0 auto;
   padding: 28px 32px;
-  background: white;
-  color: #111827;
+  background: var(--f-white);
+  color: var(--t-111827);
   border-radius: 18px;
-  box-shadow: 0 18px 45px rgba(15, 23, 42, .16);
+  box-shadow: var(--s-43);
   overflow: hidden;
 }
 
@@ -1476,7 +1476,7 @@
   position: absolute;
   inset: 0 0 auto;
   height: 8px;
-  background: linear-gradient(90deg, #064e3b, #16a34a, #86efac);
+  background: linear-gradient(90deg, var(--f-064e3b), var(--f-16a34a), var(--f-86efac));
 }
 
 .venta-comprobante::after {
@@ -1485,7 +1485,7 @@
   right: -20px;
   top: 210px;
   transform: rotate(-90deg);
-  color: rgba(22, 163, 74, .07);
+  color: var(--t-rgb-22-163-74-_07);
   font-size: 44px;
   font-weight: 800;
   letter-spacing: .12em;
@@ -1500,12 +1500,12 @@
   gap: 20px;
   align-items: start;
   padding: 18px 0 18px;
-  border-bottom: 2px solid #14532d;
+  border-bottom: 2px solid var(--b-14532d);
 }
 
 .venta-comprobante-head h1 {
   margin: 0;
-  color: #064e3b;
+  color: var(--t-064e3b);
   font-size: 25px;
   font-weight: 800;
   line-height: 1.1;
@@ -1513,7 +1513,7 @@
 
 .venta-comprobante-head p {
   margin: 6px 0 3px;
-  color: #334155;
+  color: var(--t-334155);
   font-size: 13px;
   font-weight: 800;
 }
@@ -1523,8 +1523,8 @@
   margin-top: 4px;
   padding: 4px 8px;
   border-radius: 999px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   font-size: 9.5px;
   font-weight: 800;
   text-transform: uppercase;
@@ -1533,16 +1533,16 @@
 
 .venta-comprobante-numero {
   padding: 14px 16px;
-  border: 1.5px solid #bbf7d0;
+  border: 1.5px solid var(--b-bbf7d0);
   border-radius: 16px;
-  background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
-  color: #166534;
+  background: linear-gradient(135deg, var(--f-ecfdf5), var(--f-f0fdf4));
+  color: var(--t-166534);
   text-align: right;
 }
 
 .venta-comprobante-numero span {
   display: block;
-  color: #15803d;
+  color: var(--t-15803d);
   font-size: 10px;
   font-weight: 800;
   text-transform: uppercase;
@@ -1552,7 +1552,7 @@
 .venta-comprobante-numero strong {
   display: block;
   margin-top: 5px;
-  color: #064e3b;
+  color: var(--t-064e3b);
   font-size: 24px;
   font-weight: 800;
 }
@@ -1569,14 +1569,14 @@
 
 .venta-comprobante-info div {
   padding: 11px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--b-e5e7eb);
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .venta-comprobante-info label {
   display: block;
-  color: #64748b;
+  color: var(--t-64748b);
   font-size: 9px;
   font-weight: 800;
   text-transform: uppercase;
@@ -1585,7 +1585,7 @@
 
 .venta-comprobante-info p {
   margin: 5px 0 0;
-  color: #111827;
+  color: var(--t-111827);
   font-size: 12px;
   font-weight: 800;
   line-height: 1.25;
@@ -1601,7 +1601,7 @@
 .venta-comprobante-section h2,
 .venta-comprobante-observaciones h2 {
   margin: 0 0 10px;
-  color: #064e3b;
+  color: var(--t-064e3b);
   font-size: 14px;
   font-weight: 800;
 }
@@ -1609,15 +1609,15 @@
 .venta-comprobante-table {
   width: 100%;
   border-collapse: collapse;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--b-e5e7eb);
   border-radius: 12px;
   overflow: hidden;
 }
 
 .venta-comprobante-table th {
   padding: 10px 11px;
-  background: #064e3b;
-  color: white;
+  background: var(--f-064e3b);
+  color: var(--t-white);
   font-size: 10px;
   font-weight: 800;
   text-align: left;
@@ -1627,34 +1627,34 @@
 
 .venta-comprobante-table td {
   padding: 10px 11px;
-  border-bottom: 1px solid #e5e7eb;
-  color: #334155;
+  border-bottom: 1px solid var(--b-e5e7eb);
+  color: var(--t-334155);
   font-size: 11.5px;
   font-weight: 750;
   vertical-align: top;
 }
 
 .venta-comprobante-table tbody tr:nth-child(even) td {
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .venta-comprobante-table td strong {
   display: block;
-  color: #111827;
+  color: var(--t-111827);
   font-weight: 800;
 }
 
 .venta-comprobante-table td small {
   display: block;
   margin-top: 3px;
-  color: #64748b;
+  color: var(--t-64748b);
   font-size: 10px;
   font-weight: 750;
 }
 
 .venta-comprobante-empty {
   text-align: center;
-  color: #94a3b8 !important;
+  color: var(--t-94a3b8) !important;
   font-weight: 800 !important;
 }
 
@@ -1674,16 +1674,16 @@
   gap: 18px;
   padding: 9px 12px;
   border-radius: 10px;
-  background: #f8fafc;
-  color: #334155;
+  background: var(--f-f8fafc);
+  color: var(--t-334155);
   font-size: 12px;
   font-weight: 800;
 }
 
 .venta-comprobante-totales .total {
   padding: 12px;
-  background: linear-gradient(135deg, #064e3b, #16a34a);
-  color: white;
+  background: linear-gradient(135deg, var(--f-064e3b), var(--f-16a34a));
+  color: var(--t-white);
   font-size: 15px;
 }
 
@@ -1697,14 +1697,14 @@
   z-index: 1;
   margin-top: 18px;
   padding: 13px;
-  border-left: 4px solid #16a34a;
+  border-left: 4px solid var(--b-16a34a);
   border-radius: 12px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .venta-comprobante-observaciones p {
   margin: 0;
-  color: #334155;
+  color: var(--t-334155);
   font-size: 12px;
   font-weight: 750;
   line-height: 1.5;
@@ -1722,12 +1722,12 @@
 
 .venta-comprobante-firmas span {
   display: block;
-  border-top: 1.5px solid #111827;
+  border-top: 1.5px solid var(--b-111827);
 }
 
 .venta-comprobante-firmas p {
   margin: 8px 0 0;
-  color: #334155;
+  color: var(--t-334155);
   font-size: 11.5px;
   font-weight: 800;
   text-align: center;
@@ -1739,8 +1739,8 @@
   z-index: 1;
   margin-top: 24px;
   padding-top: 12px;
-  border-top: 1px dashed #cbd5e1;
-  color: #64748b;
+  border-top: 1px dashed var(--b-cbd5e1);
+  color: var(--t-64748b);
   text-align: center;
 }
 
@@ -1764,7 +1764,7 @@
     min-height: 297mm !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: white !important;
+    background: var(--f-white) !important;
   }
 
   body * {
@@ -1789,7 +1789,7 @@
     min-height: 297mm !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: white !important;
+    background: var(--f-white) !important;
     overflow: visible !important;
   }
 
@@ -1803,7 +1803,7 @@
     margin: 0 !important;
     padding: 0 !important;
     border-radius: 0 !important;
-    background: white !important;
+    background: var(--f-white) !important;
     box-shadow: none !important;
     overflow: visible !important;
   }
@@ -1822,7 +1822,7 @@
     max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: white !important;
+    background: var(--f-white) !important;
     overflow: visible !important;
   }
 
@@ -1835,8 +1835,8 @@
     margin: 0 !important;
     padding: 14mm 13mm !important;
     border-radius: 0 !important;
-    background: white !important;
-    color: #111827 !important;
+    background: var(--f-white) !important;
+    color: var(--t-111827) !important;
     box-shadow: none !important;
     page-break-after: avoid !important;
     break-after: avoid !important;
@@ -1855,8 +1855,8 @@
   }
 
   .venta-comprobante-table th {
-    background: #064e3b !important;
-    color: white !important;
+    background: var(--f-064e3b) !important;
+    color: var(--t-white) !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
@@ -1876,14 +1876,14 @@
 
 /* DARK SOLO EN PANTALLA */
 .dark .venta-comprobante-toolbar {
-  background: #111827;
-  border-color: #1f2937;
+  background: var(--f-111827);
+  border-color: var(--b-1f2937);
 }
 
 .dark .venta-comprobante-toolbar h3 {
-  color: #f9fafb;
+  color: var(--t-f9fafb);
 }
 
 .dark .venta-comprobante-toolbar p {
-  color: #9ca3af;
+  color: var(--t-9ca3af);
 }

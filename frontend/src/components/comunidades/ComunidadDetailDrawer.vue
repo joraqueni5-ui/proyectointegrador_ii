@@ -98,7 +98,7 @@ function dibujar(mapa, L) {
   height: 220px;
   border-radius: 16px;
   overflow: hidden;
-  border: 2px solid #dce6ed;
+  border: 2px solid var(--b-dce6ed);
 }
 
 .cd-sin-ubicacion {
@@ -107,8 +107,8 @@ function dibujar(mapa, L) {
   gap: 8px;
   margin: 0;
   padding: 12px 14px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 700;
@@ -120,7 +120,7 @@ function dibujar(mapa, L) {
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .cd-productores ul {
@@ -133,7 +133,7 @@ function dibujar(mapa, L) {
 
 .cd-productores li {
   padding: 10px 12px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 10px;
   font-size: 14px;
   font-weight: 600;

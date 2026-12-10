@@ -392,12 +392,12 @@ function textoMotivo(m) {
 
 <style scoped>
 .mf-ancho { grid-column: 1 / -1; }
-.mf-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; color: #b91c1c; font-weight: 600; font-size: 13px; }
-.mf-resultado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 4px 0 16px; padding: 14px 16px; border-radius: 16px; background: #edfaf4; color: #0d3d2b; }
+.mf-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--f-fef2f2); color: var(--t-b91c1c); font-weight: 600; font-size: 13px; }
+.mf-resultado { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 4px 0 16px; padding: 14px 16px; border-radius: 16px; background: var(--f-edfaf4); color: var(--t-0d3d2b); }
 .mf-resultado div { display: grid; gap: 2px; }
-.mf-resultado span { font-size: 12px; color: #4a6070; font-weight: 600; }
+.mf-resultado span { font-size: 12px; color: var(--t-4a6070); font-weight: 600; }
 .mf-resultado strong { font-size: 18px; }
 .mf-resultado small { flex-basis: 100%; font-size: 12px; font-weight: 600; }
-.mf-resultado--mal { background: #fef2f2; color: #b91c1c; }
+.mf-resultado--mal { background: var(--f-fef2f2); color: var(--t-b91c1c); }
 .mf-obs { margin-top: 4px; }
 </style>

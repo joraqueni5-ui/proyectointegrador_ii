@@ -498,8 +498,8 @@ async function exportar() {
   margin: 0 0 16px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-size: 14px;
 }
 
@@ -517,7 +517,7 @@ async function exportar() {
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .vk-confirmar {
@@ -528,8 +528,8 @@ async function exportar() {
   margin: 10px 0 0;
   padding: 10px 12px;
   border-radius: 12px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   font-size: 13px;
   font-weight: 600;
 }

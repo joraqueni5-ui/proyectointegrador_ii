@@ -284,8 +284,8 @@ function guardar() {
 .cf-error {
   margin: 0;
   padding: 12px 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -298,15 +298,15 @@ function guardar() {
   gap: 6px;
   margin-top: 8px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .cf-chip {
   padding: 4px 10px;
-  border: 1px solid #dce6ed;
+  border: 1px solid var(--b-dce6ed);
   border-radius: 999px;
-  background: #fff;
-  color: #111827;
+  background: var(--f-fff);
+  color: var(--t-111827);
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -315,8 +315,8 @@ function guardar() {
 
 .cf-chip:hover,
 .cf-chip.is-elegida {
-  border-color: #1a5c3e;
-  background: #edfaf4;
-  color: #0d3d2b;
+  border-color: var(--b-1a5c3e);
+  background: var(--f-edfaf4);
+  color: var(--t-0d3d2b);
 }
 </style>

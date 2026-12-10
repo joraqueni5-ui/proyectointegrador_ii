@@ -394,9 +394,9 @@ function guardarFormulario() {
   display: grid;
   gap: 14px;
   padding: 22px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 20px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  box-shadow: var(--s-5);
 }
 
 .guia-bloque h2 {
@@ -423,7 +423,7 @@ function guardarFormulario() {
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .guia-rejilla {
@@ -452,7 +452,7 @@ function guardarFormulario() {
   display: grid;
   place-items: center;
   height: 56px;
-  border: 1px solid #dce6ed;
+  border: 1px solid var(--b-dce6ed);
   border-radius: 12px;
   font-weight: 800;
 }

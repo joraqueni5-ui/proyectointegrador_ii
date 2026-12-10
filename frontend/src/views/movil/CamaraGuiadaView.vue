@@ -327,8 +327,8 @@ function volver() {
   inset: 0;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  background: #07130d;
-  color: #fff;
+  background: var(--f-07130d);
+  color: var(--t-fff);
   font-family: inherit;
 }
 
@@ -337,7 +337,7 @@ function volver() {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  background: rgba(13, 61, 43, 0.9);
+  background: var(--f-rgb-13-61-43-0_9);
   z-index: 2;
 }
 
@@ -349,8 +349,8 @@ function volver() {
   padding: 0 12px;
   border: 0;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  background: var(--f-rgb-255-255-255-0_12);
+  color: var(--t-fff);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -369,7 +369,7 @@ function volver() {
 }
 
 .cg__titulo small {
-  color: #a8e6c6;
+  color: var(--t-a8e6c6);
   font-size: 13px;
 }
 
@@ -397,7 +397,7 @@ function volver() {
   gap: 10px;
   padding: 24px;
   text-align: center;
-  color: #d1e7dc;
+  color: var(--t-d1e7dc);
 }
 
 .cg__sin-camara i {
@@ -424,14 +424,14 @@ function volver() {
 .cg__marco {
   width: min(270px, 76vw);
   height: min(330px, 46vh);
-  border: 3px solid rgba(255, 255, 255, 0.9);
+  border: 3px solid var(--b-rgb-255-255-255-0_9);
   border-radius: 22px;
   box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.55);
   transition: border-color 0.2s;
 }
 
 .cg__marco.is-listo {
-  border-color: #a8e6c6;
+  border-color: var(--b-a8e6c6);
 }
 
 .cg__guia {
@@ -459,14 +459,14 @@ function volver() {
   gap: 4px;
   padding: 6px 11px;
   border-radius: 999px;
-  background: #d97706;
-  color: #fff;
+  background: var(--f-d97706);
+  color: var(--t-fff);
   font-size: 13px;
   font-weight: 700;
 }
 
 .cg__pildoras li.is-ok {
-  background: #1a5c3e;
+  background: var(--f-1a5c3e);
 }
 
 .cg__pie {
@@ -475,7 +475,7 @@ function volver() {
   align-items: center;
   gap: 8px;
   padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
-  background: #07130d;
+  background: var(--f-07130d);
 }
 
 .cg__galeria {
@@ -486,7 +486,7 @@ function volver() {
   min-height: 54px;
   padding: 6px;
   border-radius: 14px;
-  color: #d1e7dc;
+  color: var(--t-d1e7dc);
   font-size: 12px;
   font-weight: 600;
   text-align: center;
@@ -505,7 +505,7 @@ function volver() {
 }
 
 .cg__galeria:focus-within {
-  outline: 2px solid #a8e6c6;
+  outline: 2px solid var(--b-a8e6c6);
 }
 
 .cg__disparo {
@@ -514,7 +514,7 @@ function volver() {
   width: 80px;
   height: 80px;
   padding: 0;
-  border: 4px solid #fff;
+  border: 4px solid var(--b-fff);
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
@@ -524,7 +524,7 @@ function volver() {
   width: 62px;
   height: 62px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--f-fff);
 }
 
 .cg__disparo:disabled {
@@ -545,7 +545,7 @@ function volver() {
   min-height: 0;
   border-radius: 18px;
   object-fit: contain;
-  background: #000;
+  background: var(--f-000);
 }
 
 .cg__pildoras--previa {
@@ -554,13 +554,13 @@ function volver() {
 
 .cg__nota {
   margin: 0;
-  color: #fde68a;
+  color: var(--t-fde68a);
   font-size: 14px;
   text-align: center;
 }
 
 .cg__nota--error {
-  color: #fecaca;
+  color: var(--t-fecaca);
 }
 
 .cg__acciones {
@@ -577,8 +577,8 @@ function volver() {
   min-height: 54px;
   border: 0;
   border-radius: 14px;
-  background: #1a5c3e;
-  color: #fff;
+  background: var(--f-1a5c3e);
+  color: var(--t-fff);
   font: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -586,7 +586,7 @@ function volver() {
 }
 
 .cg__boton--claro {
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--f-rgb-255-255-255-0_14);
 }
 
 .cg__boton:disabled {
@@ -602,7 +602,7 @@ function volver() {
   margin: 24px;
   padding: 20px;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--f-rgb-255-255-255-0_08);
   text-align: center;
 }
 
@@ -611,8 +611,8 @@ function volver() {
   padding: 0 18px;
   border: 0;
   border-radius: 12px;
-  background: #1a5c3e;
-  color: #fff;
+  background: var(--f-1a5c3e);
+  color: var(--t-fff);
   font: inherit;
   font-weight: 700;
 }

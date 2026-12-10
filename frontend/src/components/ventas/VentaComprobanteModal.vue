@@ -223,8 +223,8 @@ async function imprimir() {
           body {
             margin: 0;
             padding: 0;
-            background: white;
-            color: #111827;
+            background: var(--f-white);
+            color: var(--t-111827);
             font-family: Arial, Helvetica, sans-serif;
           }
 
@@ -233,8 +233,8 @@ async function imprimir() {
             max-width: 186mm;
             margin: 0 auto;
             padding: 0;
-            background: white;
-            color: #111827;
+            background: var(--f-white);
+            color: var(--t-111827);
           }
 
           .venta-comprobante::before {
@@ -242,7 +242,7 @@ async function imprimir() {
             display: block;
             height: 7px;
             margin-bottom: 16px;
-            background: linear-gradient(90deg, #064e3b, #16a34a, #86efac);
+            background: linear-gradient(90deg, var(--f-064e3b), var(--f-16a34a), var(--f-86efac));
             border-radius: 999px;
           }
 
@@ -256,19 +256,19 @@ async function imprimir() {
             gap: 18px;
             align-items: start;
             padding-bottom: 14px;
-            border-bottom: 2px solid #14532d;
+            border-bottom: 2px solid var(--b-14532d);
           }
 
           .venta-comprobante-head h1 {
             margin: 0;
-            color: #064e3b;
+            color: var(--t-064e3b);
             font-size: 24px;
             font-weight: 800;
           }
 
           .venta-comprobante-head p {
             margin: 5px 0 4px;
-            color: #334155;
+            color: var(--t-334155);
             font-size: 13px;
             font-weight: 700;
           }
@@ -277,8 +277,8 @@ async function imprimir() {
             display: inline-block;
             padding: 4px 8px;
             border-radius: 999px;
-            background: #fef2f2;
-            color: #b91c1c;
+            background: var(--f-fef2f2);
+            color: var(--t-b91c1c);
             font-size: 9px;
             font-weight: 800;
             text-transform: uppercase;
@@ -286,10 +286,10 @@ async function imprimir() {
 
           .venta-comprobante-numero {
             padding: 13px 15px;
-            border: 1.5px solid #bbf7d0;
+            border: 1.5px solid var(--b-bbf7d0);
             border-radius: 14px;
-            background: #ecfdf5;
-            color: #166534;
+            background: var(--f-ecfdf5);
+            color: var(--t-166534);
             text-align: right;
           }
 
@@ -304,7 +304,7 @@ async function imprimir() {
           .venta-comprobante-numero strong {
             display: block;
             margin-top: 5px;
-            color: #064e3b;
+            color: var(--t-064e3b);
             font-size: 22px;
             font-weight: 800;
           }
@@ -318,14 +318,14 @@ async function imprimir() {
 
           .venta-comprobante-info div {
             padding: 10px 11px;
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--b-e5e7eb);
             border-radius: 10px;
-            background: #f8fafc;
+            background: var(--f-f8fafc);
           }
 
           .venta-comprobante-info label {
             display: block;
-            color: #64748b;
+            color: var(--t-64748b);
             font-size: 8.5px;
             font-weight: 800;
             text-transform: uppercase;
@@ -333,7 +333,7 @@ async function imprimir() {
 
           .venta-comprobante-info p {
             margin: 4px 0 0;
-            color: #111827;
+            color: var(--t-111827);
             font-size: 11.5px;
             font-weight: 800;
           }
@@ -345,7 +345,7 @@ async function imprimir() {
           .venta-comprobante-section h2,
           .venta-comprobante-observaciones h2 {
             margin: 0 0 9px;
-            color: #064e3b;
+            color: var(--t-064e3b);
             font-size: 14px;
             font-weight: 800;
           }
@@ -353,13 +353,13 @@ async function imprimir() {
           .venta-comprobante-table {
             width: 100%;
             border-collapse: collapse;
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--b-e5e7eb);
           }
 
           .venta-comprobante-table th {
             padding: 9px 10px;
-            background: #064e3b;
-            color: white;
+            background: var(--f-064e3b);
+            color: var(--t-white);
             font-size: 9.5px;
             font-weight: 800;
             text-align: left;
@@ -368,27 +368,27 @@ async function imprimir() {
 
           .venta-comprobante-table td {
             padding: 9px 10px;
-            border-bottom: 1px solid #e5e7eb;
-            color: #334155;
+            border-bottom: 1px solid var(--b-e5e7eb);
+            color: var(--t-334155);
             font-size: 11px;
             font-weight: 700;
             vertical-align: top;
           }
 
           .venta-comprobante-table tbody tr:nth-child(even) td {
-            background: #f8fafc;
+            background: var(--f-f8fafc);
           }
 
           .venta-comprobante-table td strong {
             display: block;
-            color: #111827;
+            color: var(--t-111827);
             font-weight: 800;
           }
 
           .venta-comprobante-table td small {
             display: block;
             margin-top: 2px;
-            color: #64748b;
+            color: var(--t-64748b);
             font-size: 9.5px;
           }
 
@@ -405,30 +405,30 @@ async function imprimir() {
             gap: 16px;
             padding: 9px 11px;
             border-radius: 9px;
-            background: #f8fafc;
-            color: #334155;
+            background: var(--f-f8fafc);
+            color: var(--t-334155);
             font-size: 11.5px;
             font-weight: 800;
           }
 
           .venta-comprobante-totales .total {
             padding: 11px;
-            background: #047857;
-            color: white;
+            background: var(--f-047857);
+            color: var(--t-white);
             font-size: 14px;
           }
 
           .venta-comprobante-observaciones {
             margin-top: 16px;
             padding: 12px;
-            border-left: 4px solid #16a34a;
+            border-left: 4px solid var(--b-16a34a);
             border-radius: 10px;
-            background: #f8fafc;
+            background: var(--f-f8fafc);
           }
 
           .venta-comprobante-observaciones p {
             margin: 0;
-            color: #334155;
+            color: var(--t-334155);
             font-size: 11.5px;
             font-weight: 700;
           }
@@ -442,12 +442,12 @@ async function imprimir() {
 
           .venta-comprobante-firmas span {
             display: block;
-            border-top: 1.5px solid #111827;
+            border-top: 1.5px solid var(--b-111827);
           }
 
           .venta-comprobante-firmas p {
             margin: 7px 0 0;
-            color: #334155;
+            color: var(--t-334155);
             font-size: 11px;
             font-weight: 800;
             text-align: center;
@@ -456,8 +456,8 @@ async function imprimir() {
           .venta-comprobante-footer {
             margin-top: 22px;
             padding-top: 11px;
-            border-top: 1px dashed #cbd5e1;
-            color: #64748b;
+            border-top: 1px dashed var(--b-cbd5e1);
+            color: var(--t-64748b);
             text-align: center;
           }
 

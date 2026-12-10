@@ -395,7 +395,7 @@ async function exportar(tipo) {
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .vp-sup {
@@ -409,19 +409,19 @@ async function exportar(tipo) {
   display: block;
   height: 6px;
   border-radius: 999px;
-  background: #dce6ed;
+  background: var(--f-dce6ed);
   overflow: hidden;
 }
 
 .vp-barra i {
   display: block;
   height: 100%;
-  background: #2e7d5a;
+  background: var(--f-2e7d5a);
   border-radius: 999px;
 }
 
 .vp-barra.excede i {
-  background: #d97706;
+  background: var(--f-d97706);
 }
 
 .vp-alerta {

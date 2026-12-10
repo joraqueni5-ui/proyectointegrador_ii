@@ -53,10 +53,10 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.ip { display: flex; gap: 4px; padding: 4px; background: #fff; border: 1px solid #dbe5df; border-radius: 14px; overflow-x: auto; scrollbar-width: thin; max-width: 100%; justify-self: start; }
-.ip__tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; color: #4a6070; text-decoration: none; white-space: nowrap; }
-.ip__tab:hover { background: #f3f7f5; color: #0d3d2b; }
-.ip__tab.is-activa { background: #1a5c3e; color: #fff; }
-.ip__tab:focus-visible { outline: 3px solid #a8e6c6; }
-.ip__conteo { min-width: 20px; padding: 1px 7px; border-radius: 99px; background: #f07a2a; color: #fff; font-size: 11px; font-weight: 800; text-align: center; }
+.ip { display: flex; gap: 4px; padding: 4px; background: var(--f-fff); border: 1px solid var(--b-dbe5df); border-radius: 14px; overflow-x: auto; scrollbar-width: thin; max-width: 100%; justify-self: start; }
+.ip__tab { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; color: var(--t-4a6070); text-decoration: none; white-space: nowrap; }
+.ip__tab:hover { background: var(--f-f3f7f5); color: var(--t-0d3d2b); }
+.ip__tab.is-activa { background: var(--f-activo-1a5c3e); color: var(--t-activo-fff); }
+.ip__tab:focus-visible { outline: 3px solid var(--b-a8e6c6); }
+.ip__conteo { min-width: 20px; padding: 1px 7px; border-radius: 99px; background: var(--f-f07a2a); color: var(--t-fijo-fff); font-size: 11px; font-weight: 800; text-align: center; }
 </style>

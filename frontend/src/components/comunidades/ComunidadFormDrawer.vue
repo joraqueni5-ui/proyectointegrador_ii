@@ -221,8 +221,8 @@ function guardar() {
 .cf-error {
   margin: 0;
   padding: 12px 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;

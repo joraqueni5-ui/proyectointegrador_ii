@@ -244,8 +244,8 @@ async function guardar() {
 
 <style scoped>
 .pv-ancho { grid-column: 1 / -1; }
-.pv-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #fef2f2; color: #b91c1c; font-weight: 600; font-size: 13px; }
-.pv-dia { padding: 10px 12px; border-radius: 12px; background: #edfaf4; color: #0d3d2b; font-size: 13px; }
-.pv-dia--choque { background: #fef2f2; color: #b91c1c; }
+.pv-error { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: var(--f-fef2f2); color: var(--t-b91c1c); font-weight: 600; font-size: 13px; }
+.pv-dia { padding: 10px 12px; border-radius: 12px; background: var(--f-edfaf4); color: var(--t-0d3d2b); font-size: 13px; }
+.pv-dia--choque { background: var(--f-fef2f2); color: var(--t-b91c1c); }
 .pv-dia ul { margin: 6px 0 0; padding-left: 18px; }
 </style>

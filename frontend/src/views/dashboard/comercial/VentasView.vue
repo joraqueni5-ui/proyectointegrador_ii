@@ -303,11 +303,11 @@ onMounted(async () => {
 <style scoped>
 .vt { display: grid; gap: 16px; }
 .vt__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.vt__sec { display: block; font-size: 12px; color: #4a6070; }
+.vt__sec { display: block; font-size: 12px; color: var(--t-4a6070); }
 .vt__nombre { display: block; overflow-wrap: anywhere; }
-.vt__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; }
+.vt__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--f-fef2f2); color: var(--t-b91c1c); }
 .vt__confirm { margin: 0 0 6px; }
-.vt__devuelve { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: #111827; font-weight: 600; }
-.vt__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
+.vt__devuelve { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--t-111827); font-weight: 600; }
+.vt__error-dialogo { margin: 10px 0 0; color: var(--t-b91c1c); font-size: 13px; }
 @media (max-width: 900px) { .vt__kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>

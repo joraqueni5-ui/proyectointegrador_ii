@@ -106,14 +106,14 @@ const productos = computed(() =>
 <style scoped>
 .edd__texto {
   margin: 0;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .edd__ref {
   margin: 0;
   border-radius: 16px;
   overflow: hidden;
-  background: #0f172a;
+  background: var(--f-0f172a);
 }
 
 .edd__ref img {
@@ -125,21 +125,21 @@ const productos = computed(() =>
 
 .edd__ref figcaption {
   padding: 6px 12px;
-  background: #fff;
+  background: var(--f-fff);
   font-size: 11px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .edd__seccion {
   display: grid;
   gap: 8px;
   padding: 16px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 16px;
 }
 
 .edd__seccion--control {
-  background: #edfaf4;
+  background: var(--f-edfaf4);
 }
 
 .edd__seccion h3 {
@@ -148,7 +148,7 @@ const productos = computed(() =>
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .edd__seccion p {
@@ -172,7 +172,7 @@ const productos = computed(() =>
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
 }
 
@@ -183,6 +183,6 @@ const productos = computed(() =>
 
 .edd__lista small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

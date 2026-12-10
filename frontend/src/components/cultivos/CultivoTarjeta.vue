@@ -60,19 +60,19 @@ const comunidad = computed(() => props.cultivo.parcela?.productor?.comunidad?.no
   gap: 12px;
   align-content: start;
   padding: 16px;
-  background: #fff;
-  border: 2px solid #eef2f6;
+  background: var(--f-fff);
+  border: 2px solid var(--b-eef2f6);
   border-radius: 18px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ct:hover {
-  border-color: #a8e6c6;
-  box-shadow: 0 6px 18px rgba(13, 61, 43, 0.08);
+  border-color: var(--b-a8e6c6);
+  box-shadow: var(--s-23);
 }
 
 .ct.is-resaltada {
-  border-color: #1a5c3e;
+  border-color: var(--b-1a5c3e);
   box-shadow: 0 0 0 4px #edfaf4;
 }
 
@@ -88,7 +88,7 @@ const comunidad = computed(() => props.cultivo.parcela?.productor?.comunidad?.no
 }
 
 .ct__abrir:focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 3px solid var(--b-2563eb);
   outline-offset: 2px;
 }
 
@@ -108,12 +108,12 @@ const comunidad = computed(() => props.cultivo.parcela?.productor?.comunidad?.no
 .ct__titulo strong {
   font-size: 17px;
   font-weight: 800;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .ct__titulo > span {
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ct__estado {
@@ -137,7 +137,7 @@ const comunidad = computed(() => props.cultivo.parcela?.productor?.comunidad?.no
   gap: 4px 10px;
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .ct__sec i,
@@ -148,7 +148,7 @@ const comunidad = computed(() => props.cultivo.parcela?.productor?.comunidad?.no
 .ct__pie {
   justify-content: space-between;
   padding-top: 10px;
-  border-top: 1px solid #eef2f6;
+  border-top: 1px solid var(--b-eef2f6);
   font-size: 12px;
 }
 </style>

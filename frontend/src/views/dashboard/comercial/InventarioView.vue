@@ -230,22 +230,22 @@ onMounted(cargar);
 
 <style scoped>
 .inv { display: grid; gap: 16px; }
-.inv__error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; font-weight: 600; }
+.inv__error { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--f-fef2f2); color: var(--t-b91c1c); font-weight: 600; }
 .inv__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.inv__nombre { display: block; font-weight: 800; color: #111827; }
-.inv__sec { display: block; font-size: 12px; color: #4a6070; }
+.inv__nombre { display: block; font-weight: 800; color: var(--t-111827); }
+.inv__sec { display: block; font-size: 12px; color: var(--t-4a6070); }
 .inv__stock { display: grid; gap: 4px; min-width: 150px; }
-.inv__cant { font-weight: 800; color: #111827; }
-.inv__cant small { font-weight: 600; color: #4a6070; }
-.inv__stock > small { font-size: 11px; color: #4a6070; }
-.inv__barra { position: relative; display: block; height: 8px; border-radius: 99px; background: #eef3f0; }
-.inv__barra i { display: block; height: 100%; border-radius: 99px; background: #2f8a5f; }
-.inv__barra b { position: absolute; top: -3px; width: 2px; height: 14px; background: #111827; border-radius: 1px; }
-.inv__stock--bajo .inv__barra i { background: #f07a2a; }
-.inv__stock--bajo .inv__cant { color: #9a3412; }
+.inv__cant { font-weight: 800; color: var(--t-111827); }
+.inv__cant small { font-weight: 600; color: var(--t-4a6070); }
+.inv__stock > small { font-size: 11px; color: var(--t-4a6070); }
+.inv__barra { position: relative; display: block; height: 8px; border-radius: 99px; background: var(--f-eef3f0); }
+.inv__barra i { display: block; height: 100%; border-radius: 99px; background: var(--f-2f8a5f); }
+.inv__barra b { position: absolute; top: -3px; width: 2px; height: 14px; background: var(--f-111827); border-radius: 1px; }
+.inv__stock--bajo .inv__barra i { background: var(--f-f07a2a); }
+.inv__stock--bajo .inv__cant { color: var(--t-9a3412); }
 .inv__vence { display: grid; gap: 2px; }
 .inv__vence small { font-size: 11px; font-weight: 700; }
-.inv__vence--por_vencer { color: #92400e; }
-.inv__vence--vencido { color: #b91c1c; font-weight: 700; }
+.inv__vence--por_vencer { color: var(--t-92400e); }
+.inv__vence--vencido { color: var(--t-b91c1c); font-weight: 700; }
 @media (max-width: 900px) { .inv__kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>

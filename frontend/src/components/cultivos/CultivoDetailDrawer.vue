@@ -142,7 +142,7 @@ const visitas = computed(() => props.cultivo?.inspecciones || []);
   display: grid;
   gap: 10px;
   padding: 16px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 16px;
 }
 
@@ -152,7 +152,7 @@ const visitas = computed(() => props.cultivo?.inspecciones || []);
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .cd-seccion h3 span {
@@ -163,7 +163,7 @@ const visitas = computed(() => props.cultivo?.inspecciones || []);
 .cd-texto {
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .cd-etapas {
@@ -183,15 +183,15 @@ const visitas = computed(() => props.cultivo?.inspecciones || []);
   display: block;
   height: 6px;
   border-radius: 999px;
-  background: #dce6ed;
+  background: var(--f-dce6ed);
 }
 
 .cd-etapas li.is-pasada span {
-  background: #a8e6c6;
+  background: var(--f-a8e6c6);
 }
 
 .cd-etapas li.is-actual span {
-  background: #1a5c3e;
+  background: var(--f-1a5c3e);
 }
 
 .cd-sr {
@@ -216,7 +216,7 @@ const visitas = computed(() => props.cultivo?.inspecciones || []);
   justify-content: space-between;
   gap: 10px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--f-fff);
   border-radius: 12px;
 }
 
@@ -228,6 +228,6 @@ const visitas = computed(() => props.cultivo?.inspecciones || []);
 .cd-lista small,
 .cd-lista__der {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

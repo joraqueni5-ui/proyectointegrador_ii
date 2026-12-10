@@ -362,7 +362,7 @@ async function exportar(tipo) {
   display: block;
   margin-top: 2px;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .vc-sin-ubicacion {
@@ -370,8 +370,8 @@ async function exportar(tipo) {
   padding: 2px 8px;
   border: 0;
   border-radius: 999px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -383,8 +383,8 @@ async function exportar(tipo) {
 }
 
 .vc-alerta.hay-alerta {
-  color: #9a3412;
-  background: #fff3e8;
+  color: var(--t-9a3412);
+  background: var(--f-fff3e8);
   padding: 2px 10px;
   border-radius: 999px;
 }

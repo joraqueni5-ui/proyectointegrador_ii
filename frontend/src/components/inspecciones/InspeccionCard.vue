@@ -265,9 +265,9 @@ const accionPrincipal = computed(() => {
   flex-direction: column;
   gap: 14px;
   padding: 18px 18px 16px 22px;
-  border: 1px solid var(--gris-200);
+  border: 1px solid var(--b-gris-200);
   border-radius: 14px;
-  background: white;
+  background: var(--f-white);
   box-shadow: var(--shadow-sm);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
@@ -286,12 +286,12 @@ const accionPrincipal = computed(() => {
   box-shadow: var(--shadow-md);
 }
 
-.insp-card.estado-Pendiente { --acento: var(--amarillo-600); }
-.insp-card.estado-En_proceso { --acento: var(--azul-600); }
-.insp-card.estado-Completada { --acento: var(--verde-500); }
-.insp-card.estado-Validada { --acento: #7c3aed; }
-.insp-card.estado-No_realizada { --acento: var(--rojo-600); }
-.insp-card.atrasada { --acento: var(--rojo-600); }
+.insp-card.estado-Pendiente { --acento: var(--t-amarillo-600); }
+.insp-card.estado-En_proceso { --acento: var(--t-azul-600); }
+.insp-card.estado-Completada { --acento: var(--t-verde-500); }
+.insp-card.estado-Validada { --acento: var(--t-7c3aed); }
+.insp-card.estado-No_realizada { --acento: var(--t-rojo-600); }
+.insp-card.atrasada { --acento: var(--t-rojo-600); }
 
 .insp-head {
   display: flex;
@@ -303,18 +303,18 @@ const accionPrincipal = computed(() => {
   flex: none;
   padding: 4px 10px;
   border-radius: 999px;
-  background: var(--gris-200);
-  color: var(--gris-700);
+  background: var(--f-gris-200);
+  color: var(--t-gris-700);
   font-size: 11.5px;
   font-weight: 800;
   white-space: nowrap;
 }
 
-.badge-Pendiente { background: var(--amarillo-100); color: #92400e; }
-.badge-En_proceso { background: var(--azul-100); color: #1e40af; }
-.badge-Completada { background: var(--verde-100); color: var(--verde-700); }
-.badge-Validada { background: #f3e8ff; color: #6b21a8; }
-.badge-No_realizada { background: var(--rojo-100); color: var(--rojo-600); }
+.badge-Pendiente { background: var(--f-amarillo-100); color: var(--t-92400e); }
+.badge-En_proceso { background: var(--f-azul-100); color: var(--t-1e40af); }
+.badge-Completada { background: var(--f-verde-100); color: var(--t-verde-700); }
+.badge-Validada { background: var(--f-f3e8ff); color: var(--t-6b21a8); }
+.badge-No_realizada { background: var(--f-rojo-100); color: var(--t-rojo-600); }
 
 .insp-fecha {
   flex: none;
@@ -325,18 +325,18 @@ const accionPrincipal = computed(() => {
   width: 52px;
   height: 56px;
   border-radius: 12px;
-  background: var(--gris-100);
+  background: var(--f-gris-100);
   line-height: 1.1;
 }
 
 .insp-fecha strong {
-  color: var(--gris-950);
+  color: var(--t-gris-950);
   font-size: 20px;
   font-weight: 800;
 }
 
 .insp-fecha span {
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -350,7 +350,7 @@ const accionPrincipal = computed(() => {
 .insp-titulo h4 {
   margin: 0;
   overflow: hidden;
-  color: var(--verde-700);
+  color: var(--t-verde-700);
   font-family: 'JetBrains Mono', monospace;
   font-size: 15px;
   font-weight: 800;
@@ -361,7 +361,7 @@ const accionPrincipal = computed(() => {
 .insp-parcela-nombre {
   margin: 2px 0 0;
   overflow: hidden;
-  color: var(--gris-700);
+  color: var(--t-gris-700);
   font-size: 12.5px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -370,13 +370,13 @@ const accionPrincipal = computed(() => {
 
 .insp-cuando {
   margin: 3px 0 0;
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-size: 12.5px;
   font-weight: 700;
 }
 
 .insp-cuando.atrasada {
-  color: var(--rojo-600);
+  color: var(--t-rojo-600);
 }
 
 .insp-info {
@@ -392,7 +392,7 @@ const accionPrincipal = computed(() => {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--gris-700);
+  color: var(--t-gris-700);
   font-size: 13px;
   font-weight: 600;
 }
@@ -400,7 +400,7 @@ const accionPrincipal = computed(() => {
 .insp-info i {
   flex: none;
   width: 18px;
-  color: var(--gris-400);
+  color: var(--t-gris-400);
   font-size: 16px;
   text-align: center;
 }
@@ -412,7 +412,7 @@ const accionPrincipal = computed(() => {
 }
 
 .insp-info em {
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-style: normal;
 }
 
@@ -422,14 +422,14 @@ const accionPrincipal = computed(() => {
   gap: 14px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--gris-50);
+  background: var(--f-gris-50);
 }
 
 .insp-clima {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  color: var(--gris-600);
+  color: var(--t-gris-600);
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
@@ -444,20 +444,20 @@ const accionPrincipal = computed(() => {
   display: flex;
   justify-content: space-between;
   margin-bottom: 5px;
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-size: 11.5px;
   font-weight: 700;
 }
 
 .insp-afectacion-texto strong {
-  color: var(--gris-800);
+  color: var(--t-gris-800);
 }
 
 .insp-barra {
   height: 6px;
   overflow: hidden;
   border-radius: 99px;
-  background: var(--gris-200);
+  background: var(--f-gris-200);
 }
 
 .insp-barra-relleno {
@@ -476,15 +476,15 @@ const accionPrincipal = computed(() => {
   margin: 0;
   padding: 10px 12px;
   border-radius: 10px;
-  background: var(--rojo-100);
-  color: var(--gris-700);
+  background: var(--f-rojo-100);
+  color: var(--t-gris-700);
   font-size: 12.5px;
   font-weight: 600;
 }
 
 .insp-nota i {
   flex: none;
-  color: var(--rojo-600);
+  color: var(--t-rojo-600);
   font-size: 16px;
 }
 
@@ -518,17 +518,17 @@ const accionPrincipal = computed(() => {
   flex: none;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--gris-200);
+  border: 1px solid var(--b-gris-200);
   border-radius: 10px;
-  background: white;
-  color: var(--gris-600);
+  background: var(--f-white);
+  color: var(--t-gris-600);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .insp-icono:hover:not(:disabled) {
-  background: var(--verde-100);
-  color: var(--verde-700);
+  background: var(--f-verde-100);
+  color: var(--t-verde-700);
 }
 
 .insp-icono:disabled {

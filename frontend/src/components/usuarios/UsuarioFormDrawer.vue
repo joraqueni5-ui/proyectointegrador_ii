@@ -206,5 +206,5 @@ async function enviar() {
 
 <style scoped>
 .uf__ancho { grid-column: 1 / -1; display: grid; gap: 8px; }
-.uf__error { margin: 0; padding: 10px 12px; border-radius: 12px; background: #fef2f2; color: #b91c1c; font-size: 13px; }
+.uf__error { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--f-fef2f2); color: var(--t-b91c1c); font-size: 13px; }
 </style>

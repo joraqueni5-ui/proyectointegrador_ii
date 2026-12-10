@@ -344,8 +344,8 @@ function guardar() {
 .kf-error {
   margin: 0;
   padding: 12px 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -357,14 +357,14 @@ function guardar() {
   gap: 4px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .kf-dato strong {
   font-size: 18px;
-  color: #111827;
+  color: var(--t-111827);
 }
 
 .kf-dato small {
@@ -372,10 +372,10 @@ function guardar() {
 }
 
 .kf-dato--verde {
-  background: #edfaf4;
+  background: var(--f-edfaf4);
 }
 
 .kf-dato--verde strong {
-  color: #0d3d2b;
+  color: var(--t-0d3d2b);
 }
 </style>

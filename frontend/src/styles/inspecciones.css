@@ -22,8 +22,8 @@
   margin: 0 22px 16px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: var(--rojo-100);
-  color: var(--rojo-600);
+  background: var(--f-rojo-100);
+  color: var(--t-rojo-600);
   font-size: 13px;
   font-weight: 800;
 }
@@ -33,7 +33,7 @@
 }
 
 .muted {
-  color: var(--gris-400);
+  color: var(--t-gris-400);
 }
 
 .girando {
@@ -56,18 +56,18 @@
 }
 
 .insp-chip {
-  --tono: var(--gris-600);
-  --fondo: white;
+  --tono: var(--t-gris-600);
+  --fondo: var(--f-white);
 
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  border: 1.5px solid var(--gris-200);
+  border: 1.5px solid var(--b-gris-200);
   border-radius: 999px;
-  background: white;
-  color: var(--gris-600);
+  background: var(--f-white);
+  color: var(--t-gris-600);
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
@@ -83,8 +83,8 @@
   min-width: 22px;
   padding: 1px 7px;
   border-radius: 999px;
-  background: var(--gris-100);
-  color: var(--gris-700);
+  background: var(--f-gris-100);
+  color: var(--t-gris-700);
   font-size: 12px;
   text-align: center;
 }
@@ -96,12 +96,12 @@
 .insp-chip.activo {
   border-color: var(--tono);
   background: var(--fondo);
-  color: var(--gris-950);
+  color: var(--t-gris-950);
 }
 
 .insp-chip.activo strong {
   background: var(--tono);
-  color: white;
+  color: var(--t-white);
 }
 
 .insp-chip:focus-visible {
@@ -109,13 +109,13 @@
   outline-offset: 2px;
 }
 
-.chip-todas { --tono: var(--verde-600); --fondo: var(--verde-100); }
-.chip-Pendiente { --tono: var(--amarillo-600); --fondo: var(--amarillo-100); }
-.chip-En_proceso { --tono: var(--azul-600); --fondo: var(--azul-100); }
-.chip-Completada { --tono: var(--verde-500); --fondo: var(--verde-100); }
-.chip-Validada { --tono: #7c3aed; --fondo: #f3e8ff; }
+.chip-todas { --tono: var(--t-verde-600); --fondo: var(--f-verde-100); }
+.chip-Pendiente { --tono: var(--t-amarillo-600); --fondo: var(--f-amarillo-100); }
+.chip-En_proceso { --tono: var(--t-azul-600); --fondo: var(--f-azul-100); }
+.chip-Completada { --tono: var(--t-verde-500); --fondo: var(--f-verde-100); }
+.chip-Validada { --tono: var(--t-7c3aed); --fondo: var(--f-f3e8ff); }
 .chip-No_realizada,
-.chip-atrasadas { --tono: var(--rojo-600); --fondo: var(--rojo-100); }
+.chip-atrasadas { --tono: var(--t-rojo-600); --fondo: var(--f-rojo-100); }
 
 /* Filtros */
 .insp-filtros {
@@ -125,9 +125,9 @@
   gap: 12px;
   margin: 0 22px 18px;
   padding: 14px 16px;
-  border: 1px solid var(--gris-200);
+  border: 1px solid var(--b-gris-200);
   border-radius: 14px;
-  background: white;
+  background: var(--f-white);
 }
 
 .insp-campo {
@@ -137,7 +137,7 @@
 }
 
 .insp-campo > span {
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-size: 11.5px;
   font-weight: 800;
 }
@@ -147,10 +147,10 @@
   min-height: 38px;
   min-width: 140px;
   padding: 8px 12px;
-  border: 1.5px solid var(--gris-300);
+  border: 1.5px solid var(--b-gris-300);
   border-radius: 10px;
-  background: var(--gris-50);
-  color: var(--gris-700);
+  background: var(--f-gris-50);
+  color: var(--t-gris-700);
   font-size: 13px;
   font-weight: 700;
 }
@@ -185,9 +185,9 @@
   gap: 8px;
   margin: 0 22px;
   padding: 48px 20px;
-  border: 1.5px dashed var(--gris-300);
+  border: 1.5px dashed var(--b-gris-300);
   border-radius: 14px;
-  background: white;
+  background: var(--f-white);
   text-align: center;
 }
 
@@ -198,7 +198,7 @@
 
 .insp-vacio h3 {
   margin: 4px 0 0;
-  color: var(--gris-800);
+  color: var(--t-gris-800);
   font-size: 16px;
   font-weight: 800;
 }
@@ -206,7 +206,7 @@
 .insp-vacio p {
   max-width: 360px;
   margin: 0 0 8px;
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-size: 13px;
   font-weight: 600;
 }
@@ -222,7 +222,7 @@
 
 .inspeccion-modal-subtitle {
   margin: 4px 0 0;
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-size: 12.5px;
   font-weight: 600;
 }
@@ -234,14 +234,14 @@
 }
 
 .inspeccion-modal-header {
-  background: linear-gradient(135deg, rgba(237, 250, 244, 0.95), white);
+  background: linear-gradient(135deg, var(--f-rgb-237-250-244-0_95), var(--f-white));
 }
 
 .inspeccion-form-section {
   padding: 16px;
-  border: 1px solid var(--gris-200);
+  border: 1px solid var(--b-gris-200);
   border-radius: 16px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   margin-bottom: 16px;
 }
 
@@ -254,7 +254,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 14px;
-  color: var(--verde-700);
+  color: var(--t-verde-700);
   font-size: 13px;
   font-weight: 800;
 }
@@ -281,7 +281,7 @@
 .field-help {
   display: block;
   margin-top: 5px;
-  color: var(--gris-400);
+  color: var(--t-gris-400);
   font-size: 11px;
   font-weight: 700;
 }
@@ -290,8 +290,8 @@
   margin-top: 14px;
   padding: 11px 12px;
   border-radius: 10px;
-  background: var(--rojo-100);
-  color: var(--rojo-600);
+  background: var(--f-rojo-100);
+  color: var(--t-rojo-600);
   font-size: 12.5px;
   font-weight: 800;
 }
@@ -308,16 +308,16 @@
   align-items: center;
   gap: 16px;
   padding: 24px;
-  background: linear-gradient(135deg, rgba(13, 61, 43, 0.96), rgba(46, 125, 90, 0.92));
-  color: white;
+  background: linear-gradient(135deg, var(--f-rgb-13-61-43-0_96), var(--f-rgb-46-125-90-0_92));
+  color: var(--t-white);
 }
 
 .inspeccion-view-header .modal-close {
   position: absolute;
   top: 16px;
   right: 16px;
-  background: rgba(255, 255, 255, 0.12);
-  color: white;
+  background: var(--f-rgb-255-255-255-0_12);
+  color: var(--t-white);
 }
 
 .inspeccion-view-icon {
@@ -327,21 +327,21 @@
   place-items: center;
   flex-shrink: 0;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: var(--f-rgb-255-255-255-0_16);
+  border: 1px solid var(--b-rgb-255-255-255-0_22);
   font-size: 30px;
 }
 
 .inspeccion-view-main h3 {
   margin: 0;
-  color: white;
+  color: var(--t-white);
   font-size: 22px;
   font-weight: 800;
 }
 
 .inspeccion-view-main p {
   margin: 4px 0 10px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--t-rgb-255-255-255-0_72);
   font-size: 13px;
   font-weight: 700;
 }
@@ -357,13 +357,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
   padding: 22px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
 }
 
 .inspeccion-view-section-title {
   grid-column: 1 / -1;
   margin: 4px 0 -2px;
-  color: var(--verde-700);
+  color: var(--t-verde-700);
   font-size: 12px;
   font-weight: 800;
   text-transform: uppercase;
@@ -375,9 +375,9 @@
   align-items: flex-start;
   gap: 12px;
   padding: 15px;
-  border: 1px solid var(--gris-200);
+  border: 1px solid var(--b-gris-200);
   border-radius: 14px;
-  background: white;
+  background: var(--f-white);
   box-shadow: var(--shadow-sm);
 }
 
@@ -388,14 +388,14 @@
   place-items: center;
   flex-shrink: 0;
   border-radius: 12px;
-  background: var(--verde-100);
-  color: var(--verde-700);
+  background: var(--f-verde-100);
+  color: var(--t-verde-700);
   font-size: 20px;
 }
 
 .inspeccion-detail-card label {
   margin: 0 0 4px;
-  color: var(--gris-500);
+  color: var(--t-gris-500);
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -404,7 +404,7 @@
 
 .inspeccion-detail-card p {
   margin: 0;
-  color: var(--gris-950);
+  color: var(--t-gris-950);
   font-size: 13.5px;
   font-weight: 800;
 }
@@ -415,11 +415,11 @@
   place-items: center;
   align-content: center;
   gap: 8px;
-  color: var(--gris-400);
+  color: var(--t-gris-400);
   font-size: 13px;
   font-weight: 800;
-  background: white;
-  border: 1px solid var(--gris-200);
+  background: var(--f-white);
+  border: 1px solid var(--b-gris-200);
   border-radius: 14px;
 }
 
@@ -436,7 +436,7 @@
   height: 52px;
   object-fit: cover;
   border-radius: 8px;
-  border: 1px solid var(--gris-200);
+  border: 1px solid var(--b-gris-200);
 }
 
 /* ESTADO */
@@ -453,8 +453,8 @@
   padding: 14px;
   margin-bottom: 14px;
   border-radius: 14px;
-  background: var(--verde-100);
-  color: var(--verde-700);
+  background: var(--f-verde-100);
+  color: var(--t-verde-700);
 }
 
 .inspeccion-estado-info i {
@@ -463,7 +463,7 @@
 
 .inspeccion-estado-info p {
   margin: 0;
-  color: var(--gris-700);
+  color: var(--t-gris-700);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.45;

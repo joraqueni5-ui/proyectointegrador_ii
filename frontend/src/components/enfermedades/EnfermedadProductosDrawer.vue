@@ -235,8 +235,8 @@ function cerrar(v = false) {
 .epd__error {
   margin: 0;
   padding: 12px 14px;
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--f-fef2f2);
+  color: var(--t-b91c1c);
   border-radius: 12px;
   font-size: 13px;
   font-weight: 600;
@@ -246,13 +246,13 @@ function cerrar(v = false) {
   display: grid;
   gap: 12px;
   padding: 16px;
-  background: #f8fafc;
+  background: var(--f-f8fafc);
   border-radius: 16px;
 }
 
 .epd__form {
-  background: #fff;
-  border: 2px solid #eef2f6;
+  background: var(--f-fff);
+  border: 2px solid var(--b-eef2f6);
 }
 
 .epd__seccion h3 {
@@ -261,13 +261,13 @@ function cerrar(v = false) {
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .epd__texto {
   margin: 0;
   font-size: 14px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .epd__lista {
@@ -284,13 +284,13 @@ function cerrar(v = false) {
   align-items: center;
   gap: 8px 10px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--f-fff);
   border: 2px solid transparent;
   border-radius: 12px;
 }
 
 .epd__lista li.is-editando {
-  border-color: #1a5c3e;
+  border-color: var(--b-1a5c3e);
 }
 
 .epd__lista li > div:first-child {
@@ -300,7 +300,7 @@ function cerrar(v = false) {
 
 .epd__lista small {
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .epd__acciones {

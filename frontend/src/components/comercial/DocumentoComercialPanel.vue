@@ -66,25 +66,25 @@ function nombreUsuario(u) {
 
 <style scoped>
 .dc { display: grid; gap: 18px; }
-.dc h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: #111827; }
+.dc h3 { margin: 0 0 8px; font-size: 14px; font-weight: 800; color: var(--t-111827); }
 .dc__datos { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.dc__datos dt { font-size: 12px; color: #4a6070; font-weight: 600; }
-.dc__datos dd { margin: 2px 0 0; font-weight: 700; color: #111827; display: grid; overflow-wrap: anywhere; }
-.dc__datos small { font-weight: 500; color: #4a6070; }
+.dc__datos dt { font-size: 12px; color: var(--t-4a6070); font-weight: 600; }
+.dc__datos dd { margin: 2px 0 0; font-weight: 700; color: var(--t-111827); display: grid; overflow-wrap: anywhere; }
+.dc__datos small { font-weight: 500; color: var(--t-4a6070); }
 .dc__ancho { grid-column: 1 / -1; }
 .dc__lineas { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.dc__lineas li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid #e3ebe6; border-radius: 12px; }
+.dc__lineas li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--b-e3ebe6); border-radius: 12px; }
 .dc__lineas li > div { display: grid; min-width: 0; }
-.dc__lineas small { color: #4a6070; font-size: 12px; }
+.dc__lineas small { color: var(--t-4a6070); font-size: 12px; }
 .dc__lineas span { font-weight: 700; white-space: nowrap; }
-.dc__vacio { color: #4a6070; }
-.dc__entrada { color: #1a5c3e; }
-.dc__salida { color: #c2410c; }
-.dc__totales { margin: 0; display: grid; gap: 6px; padding: 12px 14px; background: #f6f9f7; border-radius: 14px; }
+.dc__vacio { color: var(--t-4a6070); }
+.dc__entrada { color: var(--t-1a5c3e); }
+.dc__salida { color: var(--t-c2410c); }
+.dc__totales { margin: 0; display: grid; gap: 6px; padding: 12px 14px; background: var(--f-f6f9f7); border-radius: 14px; }
 .dc__totales div { display: flex; justify-content: space-between; }
-.dc__totales dt { color: #4a6070; }
+.dc__totales dt { color: var(--t-4a6070); }
 .dc__totales dd { margin: 0; font-weight: 700; }
-.dc__total dt, .dc__total dd { font-size: 18px; font-weight: 800; color: #0d3d2b; }
-.dc__obs { margin: 0; font-size: 13px; color: #4a6070; }
+.dc__total dt, .dc__total dd { font-size: 18px; font-weight: 800; color: var(--t-0d3d2b); }
+.dc__obs { margin: 0; font-size: 13px; color: var(--t-4a6070); }
 @media (max-width: 480px) { .dc__datos { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -497,7 +497,7 @@ function traducirErrorCamara(error) {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--f-rgb-0-0-0-0_75);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
@@ -507,12 +507,12 @@ function traducirErrorCamara(error) {
 }
 
 .modal-card {
-  background: #111411;
-  border: 1px solid rgba(76, 175, 80, 0.25);
+  background: var(--f-111411);
+  border: 1px solid var(--b-rgb-76-175-80-0_25);
   border-radius: 8px;
   padding: 32px;
   width: 520px;
-  box-shadow: 0 40px 80px rgba(0,0,0,0.8);
+  box-shadow: var(--s-22);
   font-family: 'JetBrains Mono', monospace;
 }
 
@@ -524,7 +524,7 @@ function traducirErrorCamara(error) {
 }
 
 .modal-header h2 {
-  color: #f0f5f0;
+  color: var(--t-f0f5f0);
   font-size: 18px;
   font-weight: 400;
 }
@@ -537,34 +537,34 @@ function traducirErrorCamara(error) {
 }
 
 .status-loading {
-  background: rgba(255,193,7,0.15);
-  color: #FFC107;
-  border: 1px solid rgba(255,193,7,0.3);
+  background: var(--f-rgb-255-193-7-0_15);
+  color: var(--t-ffc107);
+  border: 1px solid var(--b-rgb-255-193-7-0_3);
 }
 
 .status-detected {
-  background: rgba(76,175,80,0.15);
-  color: #4CAF50;
-  border: 1px solid rgba(76,175,80,0.3);
+  background: var(--f-rgb-76-175-80-0_15);
+  color: var(--t-4caf50);
+  border: 1px solid var(--b-rgb-76-175-80-0_3);
 }
 
 .status-capturing {
-  background: rgba(33,150,243,0.15);
-  color: #2196F3;
-  border: 1px solid rgba(33,150,243,0.3);
+  background: var(--f-rgb-33-150-243-0_15);
+  color: var(--t-2196f3);
+  border: 1px solid var(--b-rgb-33-150-243-0_3);
 }
 
 .status-searching {
-  background: rgba(158,158,158,0.1);
-  color: #9E9E9E;
-  border: 1px solid rgba(158,158,158,0.2);
+  background: var(--f-rgb-158-158-158-0_1);
+  color: var(--t-9e9e9e);
+  border: 1px solid var(--b-rgb-158-158-158-0_2);
 }
 
 .camera-container {
   position: relative;
   width: 100%;
   aspect-ratio: 4/3;
-  background: #000;
+  background: var(--f-000);
   border-radius: 4px;
   overflow: hidden;
   margin-bottom: 16px;
@@ -599,16 +599,16 @@ function traducirErrorCamara(error) {
   width: 20px;
   height: 20px;
   border-style: solid;
-  border-color: rgba(255,255,255,0.4);
+  border-color: var(--b-rgb-255-255-255-0_4);
   transition: border-color 0.3s;
 }
 
 .face-frame.detected .corner {
-  border-color: #4CAF50;
+  border-color: var(--b-4caf50);
 }
 
 .face-frame.capturing .corner {
-  border-color: #2196F3;
+  border-color: var(--b-2196f3);
 }
 
 .tl {
@@ -638,12 +638,12 @@ function traducirErrorCamara(error) {
 .loading-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.85);
+  background: var(--f-rgb-0-0-0-0_85);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #4CAF50;
+  color: var(--t-4caf50);
   gap: 12px;
   font-size: 12px;
 }
@@ -651,8 +651,8 @@ function traducirErrorCamara(error) {
 .spinner {
   width: 36px;
   height: 36px;
-  border: 2px solid rgba(76,175,80,0.2);
-  border-top-color: #4CAF50;
+  border: 2px solid var(--b-rgb-76-175-80-0_2);
+  border-top-color: var(--b-4caf50);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -660,7 +660,7 @@ function traducirErrorCamara(error) {
 .countdown-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: var(--f-rgb-0-0-0-0_5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -668,14 +668,14 @@ function traducirErrorCamara(error) {
 
 .countdown-number {
   font-size: 80px;
-  color: white;
+  color: var(--t-white);
   animation: pulse 1s ease-in-out;
 }
 
 .instruction {
   text-align: center;
   font-size: 11px;
-  color: #5A6E5A;
+  color: var(--t-5a6e5a);
   margin-bottom: 20px;
   min-height: 16px;
 }
@@ -689,8 +689,8 @@ function traducirErrorCamara(error) {
   flex: 1;
   padding: 12px;
   background: transparent;
-  border: 1px solid rgba(76,175,80,0.2);
-  color: #5A6E5A;
+  border: 1px solid var(--b-rgb-76-175-80-0_2);
+  color: var(--t-5a6e5a);
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -701,9 +701,9 @@ function traducirErrorCamara(error) {
 .btn-capture {
   flex: 2;
   padding: 12px;
-  background: #4CAF50;
+  background: var(--f-4caf50);
   border: none;
-  color: white;
+  color: var(--t-fijo-white);
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -717,8 +717,8 @@ function traducirErrorCamara(error) {
 }
 
 .error-overlay {
-  background: rgba(127, 29, 29, 0.88);
-  color: #fecaca;
+  background: var(--f-rgb-127-29-29-0_88);
+  color: var(--t-fecaca);
   text-align: center;
   padding: 20px;
 }

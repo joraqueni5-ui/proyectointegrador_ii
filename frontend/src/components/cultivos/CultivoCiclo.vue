@@ -91,25 +91,25 @@ const textoCosecha = computed(() => {
 
 <style scoped>
 .cc {
-  --cc-color: #1a5c3e;
+  --cc-color: var(--t-1a5c3e);
   display: grid;
   gap: 8px;
 }
 
 .cc--atrasado {
-  --cc-color: #d97706;
+  --cc-color: var(--t-d97706);
 }
 
 .cc--cosechado {
-  --cc-color: #2e7d5a;
+  --cc-color: var(--t-2e7d5a);
 }
 
 .cc--perdido {
-  --cc-color: #b91c1c;
+  --cc-color: var(--t-b91c1c);
 }
 
 .cc--abandonado {
-  --cc-color: #8ba3b5;
+  --cc-color: var(--t-8ba3b5);
 }
 
 .cc__cabeza {
@@ -119,12 +119,12 @@ const textoCosecha = computed(() => {
   gap: 10px;
   margin: 0;
   font-size: 13px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .cc__cabeza strong {
   font-size: 15px;
-  color: #111827;
+  color: var(--t-111827);
   white-space: nowrap;
 }
 
@@ -139,7 +139,7 @@ const textoCosecha = computed(() => {
 .cc__pista {
   height: 8px;
   border-radius: 999px;
-  background: #dce6ed;
+  background: var(--f-dce6ed);
   overflow: hidden;
 }
 
@@ -158,7 +158,7 @@ const textoCosecha = computed(() => {
   gap: 4px 12px;
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 
 .cc__aviso {
@@ -168,8 +168,8 @@ const textoCosecha = computed(() => {
   margin: 0;
   padding: 6px 10px;
   border-radius: 10px;
-  background: #fffbeb;
-  color: #92400e;
+  background: var(--f-fffbeb);
+  color: var(--t-92400e);
   font-size: 12px;
   font-weight: 700;
 }
@@ -177,6 +177,6 @@ const textoCosecha = computed(() => {
 .cc__nota {
   margin: 0;
   font-size: 12px;
-  color: #4a6070;
+  color: var(--t-4a6070);
 }
 </style>

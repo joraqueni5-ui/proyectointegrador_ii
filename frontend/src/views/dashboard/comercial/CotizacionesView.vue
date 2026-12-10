@@ -316,12 +316,12 @@ onMounted(() => Promise.all([cargar(), cargarResumen()]));
 <style scoped>
 .ct { display: grid; gap: 16px; }
 .ct__kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.ct__sec { display: block; font-size: 12px; color: #4a6070; }
-.ct__vencida { color: #b91c1c; font-weight: 700; }
+.ct__sec { display: block; font-size: 12px; color: var(--t-4a6070); }
+.ct__vencida { color: var(--t-b91c1c); font-weight: 700; }
 .ct__nombre { display: block; overflow-wrap: anywhere; }
-.ct__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: #fef2f2; color: #b91c1c; }
+.ct__error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--f-fef2f2); color: var(--t-b91c1c); }
 .ct__confirm { margin: 0 0 8px; }
-.ct__lista { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; font-weight: 600; color: #111827; }
-.ct__error-dialogo { margin: 10px 0 0; color: #b91c1c; font-size: 13px; }
+.ct__lista { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; font-weight: 600; color: var(--t-111827); }
+.ct__error-dialogo { margin: 10px 0 0; color: var(--t-b91c1c); font-size: 13px; }
 @media (max-width: 900px) { .ct__kpis { grid-template-columns: minmax(0, 1fr); } }
 </style>
