@@ -53,6 +53,11 @@ class FormatoReporte
         'enfermedad_principal' => 'Enfermedad principal',
         'riesgo_principal' => 'Riesgo principal',
         'estado_predominante' => 'Estado predominante',
+        'alertas_tratadas' => 'Alertas tratadas',
+        'tiempo_medio_resolucion' => 'Tiempo medio de resolución',
+        'resueltas_a_tiempo' => 'Resueltas a tiempo',
+        'cerradas_sin_evidencia' => 'Cerradas sin evidencia completa',
+        'reincidencia' => 'Reincidencia',
     ];
 
     private const MODELOS = [

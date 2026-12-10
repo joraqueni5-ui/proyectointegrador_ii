@@ -386,6 +386,33 @@ class SeguimientoTest extends TestCase
 
     // ------------------------------------------------------------------ reincidencia
 
+    public function test_la_eficacia_resume_por_producto_y_en_general(): void
+    {
+        $this->como('Agrónomo');
+        $vacio = $this->getJson('/api/reportes-fitosanitarios?tipo_reporte=eficacia')->assertOk()->json();
+        $this->assertSame('— (n = 0)', $vacio['resumen']['tiempo_medio_resolucion']);
+        $this->assertSame([], $vacio['filas']);
+
+        $id = $this->planificada();
+        $this->aplicarTodo($id);
+        $this->travel(7)->days();
+        $this->revisar($id, 2)->assertCreated();
+        $this->como('Agrónomo');
+        $this->patchJson("/api/alertas/{$id}/resolver")->assertOk();
+
+        $reporte = $this->getJson('/api/reportes-fitosanitarios?tipo_reporte=eficacia')->assertOk()->json();
+
+        $this->assertSame(1, $reporte['resumen']['alertas_tratadas']);
+        $this->assertSame('100 % (n = 1)', $reporte['resumen']['resueltas_a_tiempo']);
+        $this->assertSame('0 % (n = 1)', $reporte['resumen']['cerradas_sin_evidencia']);
+        $this->assertSame('0 % (n = 1)', $reporte['resumen']['reincidencia']);
+        $this->assertSame(['Fungicida recomendado', 1], array_slice($reporte['filas'][0], 0, 2));
+        $this->assertStringContainsString('(n = 1)', $reporte['filas'][0][2]);
+
+        $this->get('/api/reportes-fitosanitarios/pdf?tipo_reporte=eficacia')->assertOk();
+        $this->get('/api/reportes-fitosanitarios/excel?tipo_reporte=eficacia')->assertOk();
+    }
+
     private function confirmarOtra(): array
     {
         $diagnostico = DB::table('diagnosticos_cnn')->insertGetId([

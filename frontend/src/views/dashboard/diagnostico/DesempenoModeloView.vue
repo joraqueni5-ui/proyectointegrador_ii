@@ -135,6 +135,8 @@
     </template>
 
     <div v-else-if="cargando" class="dm-esqueleto" aria-hidden="true"></div>
+
+    <EficaciaTarjeta v-if="puedeVerEficacia" />
   </div>
 </template>
 
@@ -146,6 +148,7 @@ import BaseDate from '@/components/ui/BaseDate.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import KpiCard from '@/components/ui/KpiCard.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
+import EficaciaTarjeta from '@/components/alertas/EficaciaTarjeta.vue';
 import diagnosticoService from '@/services/modules/diagnosticoService';
 import { descargarBlob } from '@/services/api';
 import { obtenerMensajeError } from '@/services/errorService';
@@ -153,7 +156,7 @@ import { useToast } from '@/composables/useToast';
 import { errorDeFechas } from '@/utils/fechaCampo';
 import { diasEntre, hoyIso } from '@/utils/fechas';
 import { numero } from '@/utils/formato';
-import { obtenerRolNombre, usuarioGuardado } from '@/utils/permisos';
+import { obtenerRolNombre, tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
 const toast = useToast();
 
@@ -167,6 +170,7 @@ const METRICAS = [
 ];
 const MESES = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'];
 
+const puedeVerEficacia = tienePermiso(usuarioGuardado(), 'ver_reportes') && tienePermiso(usuarioGuardado(), 'ver_diagnosticos');
 const puedeExportarDataset = ['Administrador', 'Agrónomo', 'Superadmin'].includes(obtenerRolNombre(usuarioGuardado()));
 
 const filtros = reactive({ fecha_desde: '', fecha_hasta: '', modelo_version: '' });

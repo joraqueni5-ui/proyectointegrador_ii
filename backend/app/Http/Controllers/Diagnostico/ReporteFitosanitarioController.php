@@ -75,7 +75,7 @@ class ReporteFitosanitarioController extends Controller
         $datos = $request->validate([
             'tipo_reporte' => [
                 'nullable',
-                'in:general,inspecciones,diagnosticos,por_parcela,por_tecnico,por_enfermedad,alertas,no_realizadas,pre_siembra',
+                'in:general,inspecciones,diagnosticos,por_parcela,por_tecnico,por_enfermedad,alertas,no_realizadas,pre_siembra,eficacia',
             ],
 
             'fecha_inicio' => ['nullable', 'date'],

@@ -20,6 +20,7 @@ export const REPORTES = [
   { id: 'alertas', grupo: 'sanidad', titulo: 'Alertas', descripcion: 'Alertas con su riesgo y lo que se hizo.', filtros: ['productor', 'nivel_riesgo'] },
   { id: 'no_realizadas', grupo: 'sanidad', titulo: 'Visitas no realizadas', descripcion: 'Inspecciones que no se hicieron y su motivo.', filtros: ['tecnico'] },
   { id: 'pre_siembra', grupo: 'sanidad', titulo: 'Pre siembra', descripcion: 'Inspecciones antes de registrar el cultivo.', filtros: ['productor'] },
+  { id: 'eficacia', grupo: 'sanidad', titulo: 'Eficacia de tratamientos', descripcion: 'Qué productos bajan más la afectación y cuánto tardan las alertas.', filtros: ['productor', 'enfermedad'] },
   { id: 'ventas', grupo: 'comercial', titulo: 'Ventas', descripcion: 'Ventas con su estado, pago y total.', filtros: ['productor', 'estado_venta', 'metodo_pago'] },
   { id: 'cotizaciones', grupo: 'comercial', titulo: 'Cotizaciones', descripcion: 'Cotizaciones y si se convirtieron en venta.', filtros: ['productor', 'estado_cotizacion'] },
   { id: 'movimientos', grupo: 'comercial', titulo: 'Movimientos de inventario', descripcion: 'Entradas, salidas y ajustes por almacén.', filtros: ['producto', 'almacen', 'tipo_movimiento'] },
@@ -149,6 +150,11 @@ const ETIQUETAS_RESUMEN = {
   enfermedad_principal: 'Enfermedad principal',
   riesgo_principal: 'Riesgo principal',
   estado_predominante: 'Estado predominante',
+  alertas_tratadas: 'Alertas tratadas',
+  tiempo_medio_resolucion: 'Tiempo medio de resolución',
+  resueltas_a_tiempo: 'Resueltas a tiempo',
+  cerradas_sin_evidencia: 'Cerradas sin evidencia completa',
+  reincidencia: 'Reincidencia',
 };
 
 export function etiquetaResumen(clave) {

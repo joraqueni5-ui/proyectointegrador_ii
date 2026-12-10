@@ -3,6 +3,7 @@
 namespace App\Services\Diagnostico;
 
 use App\Models\Inspeccion;
+use App\Services\Alerta\EficaciaService;
 
 class ReporteFitosanitarioService
 {
@@ -30,6 +31,7 @@ class ReporteFitosanitarioService
             'alertas' => $this->alertas($filtros),
             'no_realizadas' => $this->noRealizadas($filtros),
             'pre_siembra' => $this->preSiembra($filtros),
+            'eficacia' => app(EficaciaService::class)->generar($filtros),
             default => $this->general($filtros),
         };
     }

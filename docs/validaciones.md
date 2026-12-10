@@ -130,3 +130,4 @@ Antes no existía ninguna validación de "no vender producto vencido" porque la 
 | Alertas | escalar | — | motivo obligatorio (≥ 10 caracteres) | SeguimientoTest |
 
 Alertas creadas antes de este cambio: no se modifican. Se ven y listan igual; su texto anterior aparece como «Registro anterior».
+| Reportes | eficacia de los tratamientos | no existía | mismos permisos y filtros de los reportes de sanidad (`ver_reportes` y `ver_diagnosticos`); sin datos muestra «— (n = 0)» | SeguimientoTest + navegador |
