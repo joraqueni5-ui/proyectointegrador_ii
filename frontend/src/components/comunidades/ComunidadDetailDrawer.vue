@@ -57,6 +57,7 @@
 </template>
 
 <script setup>
+import { bordeMapa } from '@/composables/useTema';
 import { computed } from 'vue';
 import DetailDrawer from '@/components/ui/DetailDrawer.vue';
 import DetailBlock from '@/components/ui/DetailBlock.vue';
@@ -85,7 +86,7 @@ function nombreProductor(p) {
 function dibujar(mapa, L) {
   L.circleMarker([Number(props.comunidad.latitud), Number(props.comunidad.longitud)], {
     radius: 10,
-    color: '#fff',
+    color: bordeMapa.value,
     weight: 3,
     fillColor: '#1a5c3e',
     fillOpacity: 1,

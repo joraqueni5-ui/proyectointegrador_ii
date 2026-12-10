@@ -7,7 +7,7 @@
 
     <div class="ui-kpi__medio">
       <strong class="ui-kpi__valor">{{ valor }}</strong>
-      <Sparkline v-if="serie && serie.length > 1" :valores="serie" :color="alerta ? '#f07a2a' : '#1a5c3e'" />
+      <Sparkline v-if="serie && serie.length > 1" :valores="serie" :color="alerta ? 'var(--graf-alerta)' : 'var(--graf-linea)'" />
     </div>
 
     <div class="ui-kpi__pie">

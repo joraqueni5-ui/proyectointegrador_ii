@@ -25,6 +25,7 @@
 </template>
 
 <script setup>
+import { bordeMapa } from '@/composables/useTema';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import MapaBase from '@/components/mapa/MapaBase.vue';
 import PriorityBadge from '@/components/ui/PriorityBadge.vue';
@@ -103,9 +104,10 @@ function dibujar(ajustar = false) {
     const punto = [Number(g.parcela.latitud), Number(g.parcela.longitud)];
     const c = L.circleMarker(punto, {
       radius: 8 + Math.min(10, g.alertas.length * 3),
-      color: '#ffffff',
+      color: bordeMapa.value,
       weight: 2,
-      fillColor: nivelPrioridad(g.max).fondo,
+      // El tono «Baja» es una variable CSS: el mapa necesita un color concreto.
+      fillColor: nivelPrioridad(g.max).nivel === 'Baja' ? '#9fb0a6' : nivelPrioridad(g.max).fondo,
       fillOpacity: 0.92,
     }).addTo(capa);
 
@@ -120,7 +122,7 @@ function dibujar(ajustar = false) {
   if (ajustar && puntos.length) mapa.fitBounds(L.latLngBounds(puntos), { padding: [48, 48], maxZoom: 13 });
 }
 
-watch(grupos, () => dibujar(false));
+watch(() => [grupos.value, bordeMapa.value], () => dibujar(false));
 
 onBeforeUnmount(() => {
   mapa = null;

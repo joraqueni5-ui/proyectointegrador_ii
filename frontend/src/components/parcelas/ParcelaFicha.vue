@@ -116,6 +116,7 @@
 </template>
 
 <script setup>
+import { bordeMapa } from '@/composables/useTema';
 import { computed } from 'vue';
 import { ESTILOS_EVENTO } from '@/utils/eventosSanidad';
 import { useRiesgoTizon } from '@/composables/useRiesgoTizon';
@@ -174,7 +175,7 @@ const tieneUbicacion = computed(() => props.parcela && props.parcela.latitud !==
 
 function dibujar(mapa, L) {
   L.circleMarker([Number(props.parcela.latitud), Number(props.parcela.longitud)], {
-    radius: 12, color: '#fff', weight: 3, fillColor: sanidadDe(props.parcela).color, fillOpacity: 0.95,
+    radius: 12, color: bordeMapa.value, weight: 3, fillColor: sanidadDe(props.parcela).color, fillOpacity: 0.95,
   }).addTo(mapa);
 }
 </script>

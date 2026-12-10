@@ -44,6 +44,10 @@ window.addEventListener('storage', (e) => {
 
 aplicar();
 
+// Borde de los círculos de los mapas: blanco en claro, oscuro en oscuro. El elegido resalta.
+export const bordeMapa = computed(() => (oscuro.value ? '#0b120e' : '#ffffff'));
+export const bordeElegido = computed(() => (oscuro.value ? '#ffffff' : '#0d3d2b'));
+
 export function useTema() {
   function elegir(valor) {
     preferencia.value = valor;

@@ -8,9 +8,9 @@
     role="img"
     :aria-label="descripcion"
   >
-    <path :d="area" :fill="color" fill-opacity="0.12" />
-    <path :d="camino" fill="none" :stroke="color" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-    <circle :cx="ultimo[0]" :cy="ultimo[1]" r="2.8" :fill="color" />
+    <path :d="area" :style="{ fill: color }" fill-opacity="0.12" />
+    <path :d="camino" fill="none" :style="{ stroke: color }" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <circle :cx="ultimo[0]" :cy="ultimo[1]" r="2.8" :style="{ fill: color }" />
   </svg>
 </template>
 
@@ -22,7 +22,7 @@ const props = defineProps({
   valores: { type: Array, default: () => [] },
   ancho: { type: Number, default: 96 },
   alto: { type: Number, default: 34 },
-  color: { type: String, default: '#1a5c3e' },
+  color: { type: String, default: 'var(--graf-linea)' },
   descripcion: { type: String, default: 'Tendencia reciente' },
 });
 

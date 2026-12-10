@@ -47,6 +47,7 @@ import PriorityBadge from '@/components/ui/PriorityBadge.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import { altitud, hectareas } from '@/utils/formato';
 import { claveSanidad, conteoSanidad, diaDeCultivo, radioParcela, sanidadDe } from '@/utils/sanidad';
+import { bordeElegido, bordeMapa } from '@/composables/useTema';
 import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 
@@ -211,7 +212,7 @@ function ajustar() {
 function estilo(p, elegida) {
   return {
     radius: radioParcela(p.superficie_ha),
-    color: elegida ? '#0d3d2b' : '#ffffff',
+    color: elegida ? bordeElegido.value : bordeMapa.value,
     weight: elegida ? 4 : 2,
     fillColor: colorDe(p),
     fillOpacity: 0.92,
@@ -239,7 +240,7 @@ function dibujar() {
 }
 
 watch(() => props.parcelas, dibujar, { deep: false });
-watch(() => [props.capa, props.riesgoPorComunidad], dibujar);
+watch(() => [props.capa, props.riesgoPorComunidad, bordeMapa.value], dibujar);
 watch(() => props.seleccionadaId, () => (falloFoto.value = false));
 
 watch(

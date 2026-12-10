@@ -23,7 +23,8 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useTema } from '@/composables/useTema';
 import L from '@/utils/leafletIconos';
 import 'leaflet/dist/leaflet.css';
 
@@ -44,6 +45,9 @@ const CAPAS = [
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     atribucion: '© colaboradores de OpenStreetMap',
     maxZoom: 19,
+    // En el modo oscuro se oscurecen estas mismas teselas con un filtro (ver .mapa-base__oscuro).
+    // CARTO Dark Matter no se usa porque ahora exige una clave de API.
+    oscuro: { className: 'mapa-base__oscuro' },
   },
 ];
 
@@ -56,6 +60,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['listo']);
+const { oscuro: temaOscuro } = useTema();
 
 const contenedor = ref(null);
 const capaActual = ref(props.capaInicial);
@@ -71,10 +76,11 @@ function montarCapa() {
 
   if (capaTiles) mapa.removeLayer(capaTiles);
 
-  const def = CAPAS.find((c) => c.id === capaActual.value) || CAPAS[0];
+  const elegida = CAPAS.find((c) => c.id === capaActual.value) || CAPAS[0];
+  const def = temaOscuro.value && elegida.oscuro ? { ...elegida, ...elegida.oscuro } : elegida;
 
   erroresSeguidos = 0;
-  capaTiles = L.tileLayer(def.url, { attribution: def.atribucion, maxZoom: def.maxZoom, crossOrigin: true });
+  capaTiles = L.tileLayer(def.url, { attribution: def.atribucion, maxZoom: def.maxZoom, className: def.className || '', crossOrigin: true });
   capaTiles.on('tileload', () => {
     erroresSeguidos = 0;
     disponible.value = true;
@@ -104,6 +110,10 @@ function alPerderRed() {
   disponible.value = false;
 }
 
+watch(temaOscuro, () => {
+  if (capaActual.value === 'calles') montarCapa();
+});
+
 onMounted(() => {
   mapa = L.map(contenedor.value, { zoomControl: props.controlZoom, attributionControl: true }).setView(props.centro, props.zoom);
   montarCapa();
@@ -130,6 +140,12 @@ defineExpose({
 </script>
 
 <style scoped>
+@media screen {
+  .mapa-base :deep(.mapa-base__oscuro) {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+  }
+}
+
 .mapa-base {
   position: relative;
   /* Encapsula los z-index de Leaflet (400 a 1000): menús, desplegables y avisos quedan siempre encima */

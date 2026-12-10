@@ -94,11 +94,11 @@
                   <text :x="GM - 8" :y="yDe(t) + 4" text-anchor="end">{{ t }} %</text>
                 </template>
               </g>
-              <polyline v-for="(t, k) in tramos" :key="k" :points="t" fill="none" stroke="#2f8a5f" stroke-width="2" stroke-linejoin="round" />
+              <polyline v-for="(t, k) in tramos" :key="k" :points="t" fill="none" style="stroke: var(--graf-verde)" stroke-width="2" stroke-linejoin="round" />
               <g v-for="(p, i) in puntos" :key="p.mes">
                 <rect :x="zonas[i].x" :y="0" :width="zonas[i].ancho" :height="GH - 28" fill="transparent" @mouseenter="hover = i" @focus="hover = i" tabindex="0" :aria-label="`${etiquetaMes(p.mes)}: ${pct(p.aciertos_pct)}`" />
                 <line v-if="hover === i" class="dm-guia" :x1="p.x" :x2="p.x" :y1="yDe(100)" :y2="yDe(0)" />
-                <circle :cx="p.x" :cy="p.y" r="5" fill="#2f8a5f" stroke="#fff" stroke-width="2" />
+                <circle :cx="p.x" :cy="p.y" r="5" style="fill: var(--graf-verde); stroke: var(--graf-punto-borde)" stroke-width="2" />
                 <text v-if="conEtiqueta.has(i) || hover === i" class="dm-mes" :x="p.x" :y="GH - 8" text-anchor="middle">{{ etiquetaMes(p.mes) }}</text>
               </g>
             </svg>
@@ -161,9 +161,9 @@ const toast = useToast();
 const RANGO_MAXIMO_DIAS = 1095;
 // Colores de las 3 métricas: validados con la guía de visualización (contraste, daltonismo y separación).
 const METRICAS = [
-  { clave: 'precision', etiqueta: 'Precisión', corta: 'P', color: '#2f8a5f' },
-  { clave: 'recall', etiqueta: 'Recall', corta: 'R', color: '#2563eb' },
-  { clave: 'f1', etiqueta: 'F1', corta: 'F1', color: '#d97706' },
+  { clave: 'precision', etiqueta: 'Precisión', corta: 'P', color: 'var(--graf-verde)' },
+  { clave: 'recall', etiqueta: 'Recall', corta: 'R', color: 'var(--graf-azul)' },
+  { clave: 'f1', etiqueta: 'F1', corta: 'F1', color: 'var(--graf-ambar)' },
 ];
 const MESES = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'];
 
@@ -205,7 +205,7 @@ function estiloCelda(v, i, j) {
 
   const a = 0.12 + 0.68 * (v / maxCelda.value);
 
-  return { background: i === j ? `rgba(47, 138, 95, ${a})` : `rgba(185, 28, 28, ${a})`, color: a > 0.5 ? '#fff' : '#111827' };
+  return { background: i === j ? `rgba(47, 138, 95, ${a})` : `rgba(185, 28, 28, ${a})`, color: i !== j && a > 0.6 ? '#fff' : 'var(--graf-texto)' };
 }
 
 const textoConfianza = computed(() => {
