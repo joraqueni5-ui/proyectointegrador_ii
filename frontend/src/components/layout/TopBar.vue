@@ -46,6 +46,10 @@
           <RouterLink v-if="puedeVerGuia" to="/dashboard/guia-ui" class="usuario-opcion" role="menuitem" @click="menuAbierto = false">
             <i class="ti ti-palette" aria-hidden="true"></i> Guía de componentes
           </RouterLink>
+          <div class="usuario-tema">
+            <span>Tema</span>
+            <SelectorTema />
+          </div>
           <button type="button" class="usuario-opcion usuario-salir" role="menuitem" @click="salir">
             <i class="ti ti-logout" aria-hidden="true"></i> Cerrar sesión
           </button>
@@ -56,6 +60,7 @@
 </template>
 
 <script setup>
+import SelectorTema from '@/components/ui/SelectorTema.vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import BuscadorGeneral from './BuscadorGeneral.vue';
@@ -219,11 +224,19 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
   color: var(--texto-secundario);
 }
 
+.usuario-tema {
+  display: grid;
+  gap: 6px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .usuario-menu {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  width: 210px;
+  width: 280px;
   background: #fff;
   border-radius: 14px;
   box-shadow: 0 18px 50px rgba(15, 23, 42, 0.18);

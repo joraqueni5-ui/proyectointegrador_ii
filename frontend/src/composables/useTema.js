@@ -1,0 +1,61 @@
+// Tema de la interfaz: claro, oscuro o el del sistema operativo. Se guarda en este navegador.
+// El mismo cálculo corre en index.html antes de dibujar la página (para que no parpadee).
+import { computed, ref } from 'vue';
+
+export const CLAVE_TEMA = 'tema';
+export const OPCIONES_TEMA = [
+  { valor: 'claro', etiqueta: 'Claro', icono: 'ti-sun' },
+  { valor: 'oscuro', etiqueta: 'Oscuro', icono: 'ti-moon' },
+  { valor: 'sistema', etiqueta: 'Sistema', icono: 'ti-device-desktop' },
+];
+
+function leer() {
+  try {
+    const v = localStorage.getItem(CLAVE_TEMA);
+
+    return OPCIONES_TEMA.some((o) => o.valor === v) ? v : 'sistema';
+  } catch {
+    return 'sistema';
+  }
+}
+
+const consulta = window.matchMedia('(prefers-color-scheme: dark)');
+const preferencia = ref(leer());
+const sistemaOscuro = ref(consulta.matches);
+const oscuro = computed(() => preferencia.value === 'oscuro' || (preferencia.value === 'sistema' && sistemaOscuro.value));
+
+function aplicar() {
+  document.documentElement.dataset.theme = oscuro.value ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro.value ? '#0a2a1e' : '#0d3d2b');
+}
+
+consulta.addEventListener('change', (e) => {
+  sistemaOscuro.value = e.matches;
+  aplicar();
+});
+
+// Si se cambia en otra pestaña, esta lo sigue.
+window.addEventListener('storage', (e) => {
+  if (e.key !== CLAVE_TEMA && e.key !== null) return;
+
+  preferencia.value = leer();
+  aplicar();
+});
+
+aplicar();
+
+export function useTema() {
+  function elegir(valor) {
+    preferencia.value = valor;
+
+    try {
+      localStorage.setItem(CLAVE_TEMA, valor);
+    } catch {
+      /* sin almacenamiento: vale solo para esta visita */
+    }
+
+    aplicar();
+  }
+
+  return { preferencia, oscuro, elegir };
+}

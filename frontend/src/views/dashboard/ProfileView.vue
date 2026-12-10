@@ -24,6 +24,13 @@
       </section>
 
       <div class="pf__col">
+      <!-- TEMA -->
+      <section class="pf__tarjeta" aria-labelledby="pf-tema">
+        <h2 id="pf-tema">Apariencia</h2>
+        <p class="pf__nota">Claro, oscuro o el que use tu equipo. Se guarda en este navegador.</p>
+        <SelectorTema />
+      </section>
+
       <!-- DATOS -->
       <section class="pf__tarjeta" aria-labelledby="pf-datos">
         <h2 id="pf-datos">Datos personales</h2>
@@ -84,6 +91,7 @@
 </template>
 
 <script setup>
+import SelectorTema from '@/components/ui/SelectorTema.vue';
 import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue';
 import PageHeader from '@/components/ui/PageHeader.vue';
 import BaseButton from '@/components/ui/BaseButton.vue';

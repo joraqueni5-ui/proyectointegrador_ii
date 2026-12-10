@@ -78,3 +78,43 @@
   --transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
   --glow-verde: 0 0 0 4px rgba(61, 168, 122, 0.14);
 }
+
+/* Modo oscuro. Solo en pantalla: lo impreso, los PDF y los Excel salen siempre en claro.
+   El modo claro (arriba) no cambia. Los colores de cada módulo están en tema-colores.css. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --fondo-app: #0f1512;
+    --tarjeta: #17201b;
+    --elevada: #1d2822;
+    --borde-oscuro: #2a3830;
+    --borde-oscuro-fuerte: #3d5046;
+    --texto-claro: #e7efe9;
+    --texto-claro-2: #a3b5aa;
+    --verde-principal: #3da87a;
+    --sobre-verde: #07140e;
+    --menu-fondo: #0a2a1e;
+
+    /* Estados: fondo translúcido y texto claro del mismo color */
+    --verde-suave: rgba(61, 168, 122, 0.18);
+    --verde-texto: #7fd6ac;
+    --naranja-suave: rgba(240, 122, 42, 0.18);
+    --naranja-texto: #fdba74;
+    --ambar-suave: rgba(217, 119, 6, 0.2);
+    --ambar-texto: #fcd34d;
+    --rojo-suave: rgba(220, 38, 38, 0.2);
+    --rojo-texto: #fca5a5;
+    --azul-suave: rgba(59, 130, 246, 0.2);
+    --azul-texto: #93c5fd;
+    --gris-suave: rgba(139, 163, 181, 0.16);
+    --gris-texto: #c3d0c9;
+    --morado-suave: rgba(139, 92, 246, 0.2);
+    --morado-texto: #c4b5fd;
+
+    --shadow-sm: 0 0 0 1px var(--borde-oscuro);
+    --shadow-md: 0 0 0 1px var(--borde-oscuro);
+    --shadow-lg: 0 0 0 1px var(--borde-oscuro-fuerte);
+    --card-shadow: 0 0 0 1px var(--borde-oscuro);
+  }
+}
