@@ -492,6 +492,8 @@ http://localhost:5173
 
 Abrir esa dirección en el navegador.
 
+**Guía de componentes (interna):** muestra en una sola página los colores, botones, campos y tablas del sistema para revisar el diseño; se abre con una sesión de Superadmin en `http://localhost:5173/dashboard/guia-ui` (solo con `npm run dev`, o compilando con `VITE_MOSTRAR_GUIA_UI=true`).
+
 ---
 
 # Orden Recomendado para Iniciar el Sistema

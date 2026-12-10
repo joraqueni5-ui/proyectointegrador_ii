@@ -9,6 +9,16 @@
         <span>{{ clima.texto }}</span>
       </div>
 
+      <button
+        type="button"
+        class="barra-boton barra-tema"
+        :aria-label="textoTema"
+        :title="textoTema"
+        @click="elegir(temaOscuro ? 'claro' : 'oscuro')"
+      >
+        <i :class="['ti', temaOscuro ? 'ti-sun' : 'ti-moon']" aria-hidden="true"></i>
+      </button>
+
       <RouterLink
         v-if="puedeVerAlertas"
         to="/dashboard/alertas"
@@ -43,9 +53,6 @@
           <RouterLink to="/dashboard/perfil" class="usuario-opcion" role="menuitem" @click="menuAbierto = false">
             <i class="ti ti-user-circle" aria-hidden="true"></i> Mi perfil
           </RouterLink>
-          <RouterLink v-if="puedeVerGuia" to="/dashboard/guia-ui" class="usuario-opcion" role="menuitem" @click="menuAbierto = false">
-            <i class="ti ti-palette" aria-hidden="true"></i> Guía de componentes
-          </RouterLink>
           <div class="usuario-tema">
             <span>Tema</span>
             <SelectorTema />
@@ -63,6 +70,7 @@
 import SelectorTema from '@/components/ui/SelectorTema.vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import { useTema } from '@/composables/useTema';
 import BuscadorGeneral from './BuscadorGeneral.vue';
 import { obtenerRolNombre, tienePermiso } from '@/utils/permisos';
 
@@ -78,7 +86,9 @@ const route = useRoute();
 const usuario = computed(() => props.user || {});
 const rolNombre = computed(() => obtenerRolNombre(usuario.value));
 const puedeVerAlertas = computed(() => tienePermiso(usuario.value, 'ver_alertas'));
-const puedeVerGuia = computed(() => tienePermiso(usuario.value, 'gestionar_usuarios'));
+
+const { oscuro: temaOscuro, elegir } = useTema();
+const textoTema = computed(() => (temaOscuro.value ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'));
 
 const nombreCorto = computed(() => [usuario.value.name, usuario.value.paterno].filter(Boolean).join(' ') || 'Usuario');
 const iniciales = computed(() =>
@@ -138,6 +148,10 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
 
 .barra-boton {
   position: relative;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
   width: 44px;
   height: 44px;
   border-radius: 12px;
@@ -275,6 +289,18 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', clicFuera));
     height: 64px;
     padding: 0 12px;
     gap: 8px;
+  }
+
+  /* En el celular el botón de tema va junto a la lupa del buscador */
+  .barra-derecha {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .barra-tema {
+    order: -1;
+    margin-right: auto;
   }
 
   .usuario-datos,

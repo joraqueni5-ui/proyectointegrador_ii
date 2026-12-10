@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-10T15:15:01.257Z",
+  "fecha": "2026-12-10T15:51:41.072Z",
   "fallas": 0,
   "resumen": [
     {
@@ -11,8 +11,8 @@
     },
     {
       "rol": "administrador",
-      "pantallas_ok": 78,
-      "bloqueadas_ok": 0,
+      "pantallas_ok": 75,
+      "bloqueadas_ok": 1,
       "api_ok": "16/16",
       "fallas_rol": 0
     },

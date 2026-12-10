@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
+import { obtenerRolNombre, tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
 // ── Auth ───────────────────────────────────────────────────────────────────
 import LoginView from '../views/auth/LoginView.vue';
@@ -112,13 +112,15 @@ const routes = [
         name: 'usuarios',
         meta: { permiso: 'gestionar_usuarios' },
       },
-      {
-        // Guía interna de componentes (solo administración)
-        path: 'guia-ui',
-        component: () => import('../views/dashboard/admin/GuiaUiView.vue'),
-        name: 'guia-ui',
-        meta: { permiso: 'gestionar_usuarios' },
-      },
+      // Guía interna de componentes: solo Superadmin y solo en desarrollo (no entra en el build de producción).
+      ...(import.meta.env.DEV || import.meta.env.VITE_MOSTRAR_GUIA_UI === 'true'
+        ? [{
+            path: 'guia-ui',
+            component: () => import('../views/dashboard/admin/GuiaUiView.vue'),
+            name: 'guia-ui',
+            meta: { rol: 'Superadmin' },
+          }]
+        : []),
 
       // ── Agrícola ─────────────────────────────────────────────────────────
       {
@@ -249,6 +251,11 @@ router.beforeEach((to, from, next) => {
     .filter(Boolean)
     .at(-1);
 
+  const rolNecesario = to.matched
+    .map((route) => route.meta.rol)
+    .filter(Boolean)
+    .at(-1);
+
   // 1. Si intenta entrar al dashboard sin token, vuelve al login
   if (requiereAuth && !token) {
     return next({ name: 'login' });
@@ -267,6 +274,11 @@ router.beforeEach((to, from, next) => {
   // 4. Si la ruta pide permiso y el usuario no lo tiene, va al home
   if (requiereAuth && permisoNecesario && !tienePermiso(userData, permisoNecesario)) {
     return next(to.name !== 'home' ? { name: 'home' } : false);
+  }
+
+  // 5. Si la ruta es de un rol concreto y el usuario tiene otro, va al home
+  if (requiereAuth && rolNecesario && obtenerRolNombre(userData) !== rolNecesario) {
+    return next({ name: 'home' });
   }
 
   return next();

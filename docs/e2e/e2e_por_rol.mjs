@@ -29,7 +29,7 @@ const RUTAS = [
   ['/dashboard/inventario', 'ver_inventario'], ['/dashboard/inventario/productos', 'gestionar_productos'], ['/dashboard/inventario/almacenes', 'gestionar_almacenes'],
   ['/dashboard/inventario/movimientos', 'gestionar_movimientos'], ['/dashboard/inventario/alertas-stock', 'ver_alertas_stock'],
   ['/dashboard/ventas', 'gestionar_ventas'], ['/dashboard/ventas/nueva', ['gestionar_ventas', 'gestionar_cotizaciones']], ['/dashboard/cotizaciones', 'gestionar_cotizaciones'],
-  ['/dashboard/reportes', 'ver_reportes'], ['/dashboard/usuarios', 'gestionar_usuarios'], ['/dashboard/guia-ui', 'gestionar_usuarios'],
+  ['/dashboard/reportes', 'ver_reportes'], ['/dashboard/usuarios', 'gestionar_usuarios'], ['/dashboard/guia-ui', 'solo_superadmin'],
 ];
 
 const APIS = [

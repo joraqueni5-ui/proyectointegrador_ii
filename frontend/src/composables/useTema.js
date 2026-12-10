@@ -1,6 +1,6 @@
 // Tema de la interfaz: claro, oscuro o el del sistema operativo. Se guarda en este navegador.
 // El mismo cálculo corre en index.html antes de dibujar la página (para que no parpadee).
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 
 export const CLAVE_TEMA = 'tema';
 export const OPCIONES_TEMA = [
@@ -24,9 +24,27 @@ const preferencia = ref(leer());
 const sistemaOscuro = ref(consulta.matches);
 const oscuro = computed(() => preferencia.value === 'oscuro' || (preferencia.value === 'sistema' && sistemaOscuro.value));
 
-function aplicar() {
+function pintar() {
   document.documentElement.dataset.theme = oscuro.value ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', oscuro.value ? '#0a2a1e' : '#0d3d2b');
+}
+
+// Si el tema cambia con la página ya dibujada, los colores se funden en 150 ms (ver tema-oscuro.css).
+function aplicar() {
+  const actual = document.documentElement.dataset.theme;
+  const cambia = actual && actual !== (oscuro.value ? 'dark' : 'light');
+  const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!cambia || sinMovimiento || !document.startViewTransition || document.hidden) {
+    pintar();
+
+    return;
+  }
+
+  document.startViewTransition(async () => {
+    pintar();
+    await nextTick();
+  });
 }
 
 consulta.addEventListener('change', (e) => {

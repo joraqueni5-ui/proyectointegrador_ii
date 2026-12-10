@@ -83,3 +83,9 @@
     background: #ffffff;
   }
 }
+
+/* Cambio de tema con el botón o el selector: fundido corto de toda la pantalla. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
