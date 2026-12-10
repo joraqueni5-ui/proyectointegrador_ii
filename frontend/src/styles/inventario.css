@@ -1,6 +1,6 @@
 .inventario-page {
   padding: 24px;
-  color: var(--gray900, #111827);
+  color: var(--t-gray900);
 }
 
 .inventario-header {
@@ -19,7 +19,7 @@
 
 .inventario-header p {
   margin: 4px 0 0;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
 }
 
 .inventario-header-actions {
@@ -50,9 +50,9 @@
 }
 
 :is(.inventario-page, .inventario-modal-backdrop) button:not(:where([class*='ui-'])) {
-  border: 1px solid var(--gray300, #d1d5db);
+  border: 1px solid var(--b-gray300);
   background: var(--f-white);
-  color: var(--gray800, #1f2937);
+  color: var(--t-gray800);
   border-radius: 10px;
   padding: 8px 12px;
   cursor: pointer;
@@ -88,14 +88,14 @@
   gap: 14px;
   border-radius: 18px;
   padding: 18px;
-  border: 1px solid var(--gray200, #e5e7eb);
+  border: 1px solid var(--b-gray200);
   background: var(--f-ffffff);
   box-shadow: var(--s-32);
 }
 
 .inventario-kpi span {
   display: block;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-size: 13px;
   font-weight: 600;
 }
@@ -108,7 +108,7 @@
 }
 
 .inventario-kpi small {
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
 }
 
 .inventario-icon {
@@ -136,7 +136,7 @@
 .inventario-empty {
   padding: 24px;
   text-align: center;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
 }
 
 .inventario-section-title {
@@ -153,7 +153,7 @@
 }
 
 .inventario-section-title span {
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-size: 13px;
 }
 
@@ -167,7 +167,7 @@
 
 .inventario-stock-card {
   background: var(--f-ffffff);
-  border: 1px solid var(--gray200, #e5e7eb);
+  border: 1px solid var(--b-gray200);
   border-radius: 18px;
   padding: 16px;
   box-shadow: var(--s-32);
@@ -192,7 +192,7 @@
 
 .inventario-stock-value small {
   font-size: 14px;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-weight: 600;
 }
 
@@ -212,7 +212,7 @@
 }
 
 .inventario-stock-card small {
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
 }
 
 .inventario-card-actions {
@@ -233,7 +233,7 @@
 
 .inventario-panel {
   background: var(--f-ffffff);
-  border: 1px solid var(--gray200, #e5e7eb);
+  border: 1px solid var(--b-gray200);
   border-radius: 18px;
   box-shadow: var(--s-32);
   overflow: hidden;
@@ -241,7 +241,7 @@
 
 .inventario-panel-head {
   padding: 16px;
-  border-bottom: 1px solid var(--gray100, #f3f4f6);
+  border-bottom: 1px solid var(--b-gray100);
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -279,13 +279,13 @@
 .inventario-table th,
 .inventario-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid var(--gray100, #f3f4f6);
+  border-bottom: 1px solid var(--b-gray100);
   text-align: left;
   vertical-align: middle;
 }
 
 .inventario-table th {
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -298,7 +298,7 @@
 .inventario-table small {
   display: block;
   margin-top: 3px;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
 }
 
 .inventario-right {
@@ -324,7 +324,7 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px;
-  border: 1px solid var(--gray100, #f3f4f6);
+  border: 1px solid var(--b-gray100);
   border-radius: 14px;
   margin-bottom: 10px;
   background: var(--f-ffffff);
@@ -337,11 +337,11 @@
 
 .inventario-mov-item p {
   margin: 6px 0 2px;
-  color: var(--gray700, #374151);
+  color: var(--t-gray700);
 }
 
 .inventario-mov-item small {
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
 }
 
 .inventario-mov-stock {
@@ -351,13 +351,13 @@
 
 .inventario-mov-stock span {
   display: block;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-size: 13px;
 }
 
 .inventario-mov-stock strong {
   display: block;
-  color: var(--gray900, #111827);
+  color: var(--t-gray900);
   font-size: 18px;
 }
 
@@ -410,11 +410,11 @@
 :is(.inventario-page, .inventario-modal-backdrop) select:not(:where([class*='ui-'])),
 :is(.inventario-page, .inventario-modal-backdrop) textarea:not(:where([class*='ui-'])) {
   width: 100%;
-  border: 1px solid var(--gray300, #d1d5db);
+  border: 1px solid var(--b-gray300);
   border-radius: 11px;
   padding: 10px 12px;
   background: var(--f-ffffff);
-  color: var(--gray900, #111827);
+  color: var(--t-gray900);
   outline: none;
 }
 
@@ -430,7 +430,7 @@
   margin-bottom: 6px;
   font-size: 13px;
   font-weight: 700;
-  color: var(--gray700, #374151);
+  color: var(--t-gray700);
 }
 
 /* Modals */
@@ -452,7 +452,7 @@
   max-height: calc(100dvh - 48px);
   overflow: auto;
   background: var(--f-ffffff);
-  border: 1px solid var(--gray200, #e5e7eb);
+  border: 1px solid var(--b-gray200);
   border-radius: 18px;
   padding: 20px;
   box-shadow: var(--s-33);
@@ -631,11 +631,11 @@
 .inventario-quick-card {
   display: block;
   text-decoration: none;
-  border: 1px solid var(--gray200, #e5e7eb);
+  border: 1px solid var(--b-gray200);
   border-radius: 16px;
   padding: 16px;
   background: var(--f-ffffff);
-  color: var(--gray900, #111827);
+  color: var(--t-gray900);
   transition: 0.2s ease;
 }
 
@@ -651,7 +651,7 @@
 }
 
 .inventario-quick-card span {
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-size: 13px;
 }
 
@@ -691,7 +691,7 @@
 .inventario-help {
   display: block;
   margin-top: 6px;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-size: 12px;
 }
 
@@ -719,7 +719,7 @@
 .inventario-help {
   display: block;
   margin-top: 6px;
-  color: var(--gray500, #6b7280);
+  color: var(--t-gray500);
   font-size: 12px;
 }
 

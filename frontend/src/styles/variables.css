@@ -79,6 +79,39 @@
   --glow-verde: 0 0 0 4px rgba(61, 168, 122, 0.14);
 }
 
+:root {
+  /* Estados, prioridades, enfermedades y gráficos usados desde el código */
+  --tono-verde-fondo: #edfaf4;
+  --tono-verde-texto: #166534;
+  --tono-gris-fondo: #f1f5f9;
+  --tono-gris-texto: #475569;
+  --tono-ambar-fondo: #fffbeb;
+  --tono-ambar-texto: #92400e;
+  --tono-azul-fondo: #eff6ff;
+  --tono-azul-texto: #1d4ed8;
+  --tono-naranja-fondo: #fff3e8;
+  --tono-naranja-texto: #9a3412;
+  --tono-rojo-fondo: #fef2f2;
+  --tono-rojo-texto: #b91c1c;
+  --sobre-naranja: #111827;
+  --prio-baja-fondo: #dce6ed;
+  --prio-baja-texto: #111827;
+  --enf-critico: #b91c1c;
+  --enf-alto: #c2410c;
+  --enf-medio: #b45309;
+  --enf-sana: #1a5c3e;
+  --graf-verde: #2f8a5f;
+  --graf-azul: #2563eb;
+  --graf-ambar: #d97706;
+  --graf-linea: #1a5c3e;
+  --graf-alerta: #f07a2a;
+  --graf-pista: #e2e8f0;
+  --graf-neutro: #8ba3b5;
+  --graf-punto-borde: #fff;
+  --graf-texto: #111827;
+  --prop-sana: #2e7d5a;
+}
+
 /* Modo oscuro. Solo en pantalla: lo impreso, los PDF y los Excel salen siempre en claro.
    El modo claro (arriba) no cambia. Los colores de cada módulo están en tema-colores.css. */
 @media screen {
@@ -116,5 +149,34 @@
     --shadow-md: 0 0 0 1px var(--borde-oscuro);
     --shadow-lg: 0 0 0 1px var(--borde-oscuro-fuerte);
     --card-shadow: 0 0 0 1px var(--borde-oscuro);
+
+    --tono-verde-fondo: var(--verde-suave);
+    --tono-verde-texto: var(--verde-texto);
+    --tono-gris-fondo: var(--gris-suave);
+    --tono-gris-texto: var(--gris-texto);
+    --tono-ambar-fondo: var(--ambar-suave);
+    --tono-ambar-texto: var(--ambar-texto);
+    --tono-azul-fondo: var(--azul-suave);
+    --tono-azul-texto: var(--azul-texto);
+    --tono-naranja-fondo: var(--naranja-suave);
+    --tono-naranja-texto: var(--naranja-texto);
+    --tono-rojo-fondo: var(--rojo-suave);
+    --tono-rojo-texto: var(--rojo-texto);
+    --prio-baja-fondo: #33443b;
+    --prio-baja-texto: var(--texto-claro);
+    --enf-critico: var(--rojo-texto);
+    --enf-alto: var(--naranja-texto);
+    --enf-medio: var(--ambar-texto);
+    --enf-sana: var(--verde-texto);
+    --graf-verde: #4cc08a;
+    --graf-azul: #60a5fa;
+    --graf-ambar: #fbbf24;
+    --graf-linea: #5ec898;
+    --graf-alerta: #fb923c;
+    --graf-pista: #2a3830;
+    --graf-neutro: #6b7f75;
+    --graf-punto-borde: #17201b;
+    --graf-texto: #e7efe9;
+    --prop-sana: var(--verde-texto);
   }
 }

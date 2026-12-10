@@ -4,19 +4,19 @@
 
     <div class="ds__principal">
       <svg class="ds__anillo" width="96" height="96" viewBox="0 0 96 96" role="img" :aria-label="`Confianza ${porcentaje(confianza, 1)}`">
-        <circle cx="48" cy="48" r="40" fill="none" stroke="#e2e8f0" stroke-width="10" />
+        <circle cx="48" cy="48" r="40" fill="none" style="stroke: var(--graf-pista)" stroke-width="10" />
         <circle
           cx="48"
           cy="48"
           r="40"
           fill="none"
-          :stroke="color"
+          :style="{ stroke: color }"
           stroke-width="10"
           stroke-linecap="round"
           :stroke-dasharray="`${(Math.max(0, Math.min(100, confianza ?? 0)) / 100) * 251.3} 251.3`"
           transform="rotate(-90 48 48)"
         />
-        <text x="48" y="53" text-anchor="middle" font-size="18" font-weight="800" fill="#111827">{{ confianza !== null ? `${Math.round(confianza)} %` : '—' }}</text>
+        <text x="48" y="53" text-anchor="middle" font-size="18" font-weight="800" style="fill: var(--graf-texto)">{{ confianza !== null ? `${Math.round(confianza)} %` : '—' }}</text>
       </svg>
       <div>
         <strong class="ds__nombre" :style="{ color }">{{ diagnostico.enfermedad?.nombre_comun || 'Sin resultado' }}</strong>
@@ -28,7 +28,7 @@
     <ul v-if="top3.length" class="ds__barras" aria-label="Probabilidad de cada clase">
       <li v-for="(t, i) in top3" :key="t.nombre">
         <span class="ds__barra-cabeza"><span>{{ t.nombre }}</span><b>{{ porcentaje(t.confianza, 1) }}</b></span>
-        <span class="ds__barra"><i :style="{ width: Math.max(1, Math.min(100, t.confianza)) + '%', background: i === 0 ? color : '#8ba3b5' }"></i></span>
+        <span class="ds__barra"><i :style="{ width: Math.max(1, Math.min(100, t.confianza)) + '%', background: i === 0 ? color : 'var(--graf-neutro)' }"></i></span>
       </li>
     </ul>
     <p v-else class="ds__nota">Este diagnóstico no guardó la probabilidad de cada clase.</p>

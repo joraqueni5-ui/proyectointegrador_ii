@@ -1,0 +1,78 @@
+/* Ajustes del modo oscuro que no salen de cambiar un color por otro. Solo en pantalla. */
+@media screen {
+  /* El menú lateral y la barra inferior, un poco más oscuros que en claro, para separarlos */
+  :root[data-theme='dark'] .menu,
+  :root[data-theme='dark'] .barra-inferior {
+    background: var(--menu-fondo);
+  }
+
+  :root[data-theme='dark'] .menu {
+    border-right: 1px solid var(--borde-oscuro);
+  }
+
+  /* Acción principal: verde principal con texto oscuro (contraste 6:1) */
+  :root[data-theme='dark'] .ui-btn--primario:not(:disabled),
+  :root[data-theme='dark'] .btn-primary:not(:disabled),
+  :root[data-theme='dark'] .btn-p:not(:disabled) {
+    background: var(--verde-principal);
+    color: var(--sobre-verde);
+  }
+
+  :root[data-theme='dark'] .ui-btn--primario:not(:disabled):hover,
+  :root[data-theme='dark'] .btn-primary:not(:disabled):hover,
+  :root[data-theme='dark'] .btn-p:not(:disabled):hover {
+    background: #5ec898;
+  }
+
+  /* Mapas */
+  :root[data-theme='dark'] .leaflet-container {
+    background: #121a16;
+  }
+
+  :root[data-theme='dark'] .leaflet-bar a,
+  :root[data-theme='dark'] .leaflet-popup-content-wrapper,
+  :root[data-theme='dark'] .leaflet-popup-tip,
+  :root[data-theme='dark'] .leaflet-tooltip {
+    background: var(--elevada);
+    border-color: var(--borde-oscuro);
+    color: var(--texto-claro);
+  }
+
+  :root[data-theme='dark'] .leaflet-tooltip-top::before {
+    border-top-color: var(--elevada);
+  }
+
+  :root[data-theme='dark'] .leaflet-control-attribution {
+    background: rgba(23, 32, 27, 0.85);
+    color: var(--texto-claro-2);
+  }
+
+  :root[data-theme='dark'] .leaflet-control-attribution a {
+    color: var(--verde-texto);
+  }
+
+  /* Píldoras de estado de la lista de inspecciones: el tono es claro, el texto va oscuro */
+  :root[data-theme='dark'] .insp-chip.activo strong {
+    color: var(--sobre-verde);
+  }
+
+  /* El menú lateral conserva su acento verde claro con texto oscuro; el selector de tema, en fondo elevado */
+  :root[data-theme='dark'] .ui-tema {
+    background: var(--elevada);
+  }
+
+  :root[data-theme='dark'] .ui-tema button:not(.is-activa) {
+    color: var(--texto-claro-2);
+  }
+
+  :root[data-theme='dark'] .ui-tema button.is-activa {
+    background: var(--verde-principal);
+    color: var(--sobre-verde);
+  }
+
+  /* Nivel de riesgo escrito en la ficha: el color queda en la barra y el texto en claro */
+  :root[data-theme='dark'] .pf__riesgo .pf__riesgo-nivel,
+  :root[data-theme='dark'] .pf__riesgo-nivel {
+    color: var(--texto-claro);
+  }
+}

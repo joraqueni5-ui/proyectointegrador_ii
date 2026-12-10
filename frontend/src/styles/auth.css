@@ -298,11 +298,22 @@
 
 /* Solo en login/OTP: antes era global y deformaba los títulos de tarjeta del dashboard */
 .proinpa-auth-page .card-title {
+  /* Sin la caja de las tarjetas del sistema (components.css): dejaba el título blanco sobre blanco */
+  display: block;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-family: 'Lora', serif;
   font-size: 1.6rem;
   font-weight: 600;
   color: var(--t-rgb-255-255-255-0_96);
   margin: 0 0 5px;
+}
+
+.proinpa-auth-page .card-subtitle {
+  color: rgba(255, 255, 255, 0.76);
 }
 
 .card-subtitle {

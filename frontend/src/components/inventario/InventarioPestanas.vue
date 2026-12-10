@@ -58,5 +58,5 @@ onMounted(async () => {
 .ip__tab:hover { background: var(--f-f3f7f5); color: var(--t-0d3d2b); }
 .ip__tab.is-activa { background: var(--f-activo-1a5c3e); color: var(--t-activo-fff); }
 .ip__tab:focus-visible { outline: 3px solid var(--b-a8e6c6); }
-.ip__conteo { min-width: 20px; padding: 1px 7px; border-radius: 99px; background: var(--f-f07a2a); color: var(--t-fijo-fff); font-size: 11px; font-weight: 800; text-align: center; }
+.ip__conteo { min-width: 20px; padding: 1px 7px; border-radius: 99px; background: var(--f-f07a2a); color: var(--sobre-naranja); font-size: 11px; font-weight: 800; text-align: center; }
 </style>

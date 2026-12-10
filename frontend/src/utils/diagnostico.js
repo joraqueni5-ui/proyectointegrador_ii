@@ -77,7 +77,7 @@ export function colorEnfermedad(enfermedad) {
 
   if (ref) return ref.color;
 
-  return { Critico: '#b91c1c', Crítico: '#b91c1c', Alto: '#f07a2a', Medio: '#d97706' }[enfermedad?.nivel_riesgo_base] || '#1a5c3e';
+  return { Critico: 'var(--enf-critico)', Crítico: 'var(--enf-critico)', Alto: 'var(--enf-alto)', Medio: 'var(--enf-medio)' }[enfermedad?.nivel_riesgo_base] || 'var(--enf-sana)';
 }
 
 // Severidad: 3 tarjetas que guardan los valores existentes (sin cambiar la base ni el cálculo de

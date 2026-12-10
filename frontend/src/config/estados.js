@@ -3,12 +3,12 @@
 //   naranja: requiere atención · rojo: problema o rechazo
 
 export const TONOS = {
-  verde: { fondo: '#edfaf4', texto: '#166534', punto: '#2e7d5a' },
-  gris: { fondo: '#f1f5f9', texto: '#475569', punto: '#8ba3b5' },
-  ambar: { fondo: '#fffbeb', texto: '#92400e', punto: '#d97706' },
-  azul: { fondo: '#eff6ff', texto: '#1d4ed8', punto: '#2563eb' },
-  naranja: { fondo: '#fff3e8', texto: '#9a3412', punto: '#f07a2a' },
-  rojo: { fondo: '#fef2f2', texto: '#b91c1c', punto: '#dc2626' },
+  verde: { fondo: 'var(--tono-verde-fondo)', texto: 'var(--tono-verde-texto)', punto: '#2e7d5a' },
+  gris: { fondo: 'var(--tono-gris-fondo)', texto: 'var(--tono-gris-texto)', punto: '#8ba3b5' },
+  ambar: { fondo: 'var(--tono-ambar-fondo)', texto: 'var(--tono-ambar-texto)', punto: '#d97706' },
+  azul: { fondo: 'var(--tono-azul-fondo)', texto: 'var(--tono-azul-texto)', punto: '#2563eb' },
+  naranja: { fondo: 'var(--tono-naranja-fondo)', texto: 'var(--tono-naranja-texto)', punto: '#f07a2a' },
+  rojo: { fondo: 'var(--tono-rojo-fondo)', texto: 'var(--tono-rojo-texto)', punto: '#dc2626' },
 };
 
 const POR_TONO = {
@@ -58,5 +58,5 @@ export function nivelPrioridad(puntaje) {
   if (n >= 60) return { nivel: 'Alta', fondo: '#f07a2a', texto: '#111827' };
   if (n >= 40) return { nivel: 'Media', fondo: '#fde68a', texto: '#111827' };
 
-  return { nivel: 'Baja', fondo: '#dce6ed', texto: '#111827' };
+  return { nivel: 'Baja', fondo: 'var(--prio-baja-fondo)', texto: 'var(--prio-baja-texto)' };
 }

@@ -5,17 +5,17 @@
 export const REFERENCIAS = {
   'CNN-TTP': {
     foto: '/referencias/tizon-temprano.jpg',
-    color: '#d97706',
+    color: 'var(--enf-medio)',
     sintomas: 'Manchas pardas con anillos concéntricos («diana»), primero en hojas viejas, rodeadas de amarillo.',
   },
   'CNN-TT': {
     foto: '/referencias/tizon-tardio.jpg',
-    color: '#b91c1c',
+    color: 'var(--enf-critico)',
     sintomas: 'Lesiones grandes, pardas y de aspecto húmedo desde el borde de la hoja; avanza rápido con humedad y frío.',
   },
   'CNN-SANA': {
     foto: '/referencias/sana.jpg',
-    color: '#2e7d5a',
+    color: 'var(--prop-sana)',
     sintomas: 'Hoja verde y uniforme, con nervaduras visibles y sin manchas ni bordes secos.',
   },
 };

@@ -16,7 +16,7 @@
         <span class="codigo">{{ parcela.codigo_parcela }}</span>
         <span v-if="parcela.sin_nombre" class="pc__sin-nombre">sin nombre</span>
       </span>
-      <span class="pc__estado" :style="{ color: sanidad.clave === 'alerta' ? '#9a3412' : undefined }">{{ lineaEstado(parcela) }}</span>
+      <span class="pc__estado" :style="{ color: sanidad.clave === 'alerta' ? 'var(--tono-naranja-texto)' : undefined }">{{ lineaEstado(parcela) }}</span>
     </span>
   </button>
 </template>

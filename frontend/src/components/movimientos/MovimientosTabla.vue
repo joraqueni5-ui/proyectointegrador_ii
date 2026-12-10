@@ -105,12 +105,12 @@
 // Tipo con color e ícono (B8): entrada verde, salida naranja, ajuste azul.
 function claseMov(m) {
   if (String(m?.motivo || '').startsWith('Ajuste')) {
-    return { texto: m.tipo === 'Entrada' ? 'Ajuste (+)' : 'Ajuste (−)', icono: 'ti-adjustments', fondo: '#eff6ff', color: '#1d4ed8' };
+    return { texto: m.tipo === 'Entrada' ? 'Ajuste (+)' : 'Ajuste (−)', icono: 'ti-adjustments', fondo: 'var(--tono-azul-fondo)', color: 'var(--tono-azul-texto)' };
   }
 
   return m?.tipo === 'Entrada'
-    ? { texto: 'Entrada', icono: 'ti-arrow-down-to-arc', fondo: '#edfaf4', color: '#166534' }
-    : { texto: 'Salida', icono: 'ti-arrow-up-from-arc', fondo: '#fff3e8', color: '#9a3412' };
+    ? { texto: 'Entrada', icono: 'ti-arrow-down-to-arc', fondo: 'var(--tono-verde-fondo)', color: 'var(--tono-verde-texto)' }
+    : { texto: 'Salida', icono: 'ti-arrow-up-from-arc', fondo: 'var(--tono-naranja-fondo)', color: 'var(--tono-naranja-texto)' };
 }
 
 defineProps({

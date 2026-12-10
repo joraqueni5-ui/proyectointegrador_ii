@@ -34,6 +34,7 @@ import './styles/sidebar.css'
 import './styles/dashboard.css'
 import './styles/v2-base.css'
 import './styles/modales.css'
+import './styles/tema-oscuro.css'
 import '@tabler/icons-webfont/dist/tabler-icons.min.css';
 
 import modal from './directives/modal.js'

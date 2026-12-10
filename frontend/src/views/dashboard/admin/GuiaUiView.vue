@@ -239,7 +239,7 @@ const colores = [
   { nombre: 'Verde oscuro', valor: '#0d3d2b', texto: '#ffffff' },
   { nombre: 'Verde claro', valor: '#a8e6c6' },
   { nombre: 'Naranja alerta', valor: '#f07a2a' },
-  { nombre: 'Ámbar', valor: '#d97706', texto: '#ffffff' },
+  { nombre: 'Ámbar', valor: '#d97706', texto: '#111827' },
   { nombre: 'Rojo', valor: '#b91c1c', texto: '#ffffff' },
   { nombre: 'Azul', valor: '#2563eb', texto: '#ffffff' },
   { nombre: 'Texto secundario', valor: '#4a6070', texto: '#ffffff' },
