@@ -17,7 +17,7 @@ class CotizacionController extends Controller
         private readonly CotizacionService $service
     ) {}
 
-    /** B9 (solo lectura): por aprobar, por vencer (7 días), vencidas y convertidas (total y del mes). */
+    /** Solo lectura: por aprobar, por vencer (7 días), vencidas y convertidas (total y del mes). */
     public function resumen(Request $request)
     {
         $this->checkPermiso($request, 'gestionar_cotizaciones');

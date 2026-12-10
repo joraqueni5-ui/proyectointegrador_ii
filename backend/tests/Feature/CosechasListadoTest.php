@@ -9,7 +9,7 @@ use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
 /**
- * Cosechas (B3): el listado trae la comunidad sin consultas por fila; editar aplica los mismos
+ * Cosechas: el listado trae la comunidad sin consultas por fila; editar aplica los mismos
  * límites que crear (10.000 t, 3 decimales) y precio/ingreso no pueden pasar el tamaño de su columna.
  */
 class CosechasListadoTest extends TestCase

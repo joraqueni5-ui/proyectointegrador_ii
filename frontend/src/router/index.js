@@ -6,7 +6,7 @@ import LoginView from '../views/auth/LoginView.vue';
 import OtpView from '../views/auth/OtpView.vue';
 
 // ── Dashboard ──────────────────────────────────────────────────────────────
-// El layout se carga de entrada; cada pantalla, recién cuando se abre (carga diferida, B13).
+// El layout se carga de entrada; cada pantalla, recién cuando se abre (carga diferida).
 import DashboardLayout from '../components/layout/DashboardLayout.vue';
 
 const routes = [
@@ -204,7 +204,7 @@ const routes = [
         meta: { permiso: 'gestionar_enfermedades' },
       },
       {
-        // B10: los reportes fitosanitarios viven ahora en la pantalla única de reportes.
+        // Los reportes fitosanitarios viven ahora en la pantalla única de reportes.
         path: 'reportes-fitosanitarios',
         name: 'reportes-fitosanitarios',
         redirect: { name: 'reportes', query: { reporte: 'general' } },
@@ -212,7 +212,7 @@ const routes = [
     ],
   },
 
-  // ── Cámara guiada del técnico (B12): pantalla completa, sin menú ─────────
+  // ── Cámara guiada del técnico: pantalla completa, sin menú ─────────
   {
     path: '/camara/:inspeccion(\\d+)',
     component: () => import('../views/movil/CamaraGuiadaView.vue'),

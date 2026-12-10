@@ -1,4 +1,4 @@
-// Entrega de la foto de la cámara guiada (B12) a «Nuevo diagnóstico», que es quien la analiza y
+// Entrega de la foto de la cámara guiada a «Nuevo diagnóstico», que es quien la analiza y
 // muestra el resultado. Vive solo en memoria: si se recarga la página, se vuelve a tomar.
 let pendiente = null;
 

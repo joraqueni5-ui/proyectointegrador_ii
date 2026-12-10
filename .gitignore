@@ -23,3 +23,4 @@ __pycache__/
 
 # Respaldos locales de la base (pg_dump): nunca al repositorio
 backups/
+CLAUDE.md

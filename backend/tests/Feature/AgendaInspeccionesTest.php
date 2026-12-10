@@ -8,7 +8,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** Agenda de inspecciones (B4): rango semanal, filtro por técnico, parcelas sin visita y choque a menos de 1 hora. */
+/** Agenda de inspecciones: rango semanal, filtro por técnico, parcelas sin visita y choque a menos de 1 hora. */
 class AgendaInspeccionesTest extends TestCase
 {
     use CreaEscenarioAgricola;

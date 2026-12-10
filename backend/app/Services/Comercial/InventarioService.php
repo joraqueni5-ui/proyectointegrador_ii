@@ -163,7 +163,7 @@ class InventarioService
     }
 
     /**
-     * Resumen de stock (B8, solo lectura): 3 indicadores y la tabla completa (consultas fijas).
+     * Resumen de stock (solo lectura): 3 indicadores y la tabla completa (consultas fijas).
      * «Recomendados por alertas activas» cruza las alertas abiertas con los productos recomendados
      * para la enfermedad de cada una.
      */

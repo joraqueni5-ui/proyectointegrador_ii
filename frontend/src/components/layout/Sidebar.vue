@@ -246,7 +246,7 @@ function salir() {
 watch(() => route.fullPath, cerrar);
 
 // ---------- barra inferior
-// Técnico en el celular (B12): Hoy, Diagnosticar y Mapa a la mano; el resto del menú en «Más».
+// Técnico en el celular: Hoy, Diagnosticar y Mapa a la mano; el resto del menú en «Más».
 const esTecnico = computed(() => obtenerRolNombre(usuario.value) === 'Técnico');
 const barraTecnico = computed(() => {
   const puede = (p) => tienePermiso(usuario.value, p);

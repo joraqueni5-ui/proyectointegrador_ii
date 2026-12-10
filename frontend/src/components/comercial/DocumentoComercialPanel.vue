@@ -51,7 +51,7 @@
 <script setup>
 import { bolivianos, fecha, numero } from '@/utils/formato';
 
-// Detalle de una venta o una cotización, para el panel lateral (B9).
+// Detalle de una venta o una cotización, para el panel lateral.
 defineProps({
   doc: { type: Object, default: null },
   tipo: { type: String, default: 'venta' },

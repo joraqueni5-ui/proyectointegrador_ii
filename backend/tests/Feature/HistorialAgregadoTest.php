@@ -9,7 +9,7 @@ use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
 /**
- * Historial fitosanitario (B3): GET /api/historial-fitosanitario por parcela, productor o comunidad,
+ * Historial fitosanitario: GET /api/historial-fitosanitario por parcela, productor o comunidad,
  * con rango de fechas, época y tipos; consultas fijas y permisos.
  */
 class HistorialAgregadoTest extends TestCase

@@ -130,7 +130,7 @@ class UserController extends Controller
         ]);
     }
 
-    /** B11: indicadores de la lista (solo lectura). */
+    /** Indicadores de la lista (solo lectura). */
     public function resumen(Request $request)
     {
         $this->checkPermiso($request, 'gestionar_usuarios');

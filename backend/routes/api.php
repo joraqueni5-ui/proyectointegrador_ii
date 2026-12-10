@@ -108,7 +108,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     |--------------------------------------------------------------------------
     */
 
-    // Clima y riesgo de tizón tardío (B6, Open-Meteo con caché de 3 horas)
+    // Clima y riesgo de tizón tardío (Open-Meteo con caché de 3 horas)
     Route::get('clima/riesgo-tizon/resumen', [\App\Http\Controllers\ClimaController::class, 'resumen']);
     Route::get('clima/riesgo-tizon', [\App\Http\Controllers\ClimaController::class, 'riesgo']);
     Route::get('clima/actual', [\App\Http\Controllers\ClimaController::class, 'actual']);

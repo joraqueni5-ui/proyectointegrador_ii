@@ -1,4 +1,4 @@
-// Agenda semanal de inspecciones (B4): semanas, choques de horario y motivo de la visita.
+// Agenda semanal de inspecciones: semanas, choques de horario y motivo de la visita.
 import { partesFecha, sumarDias } from './fechas.js';
 
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];

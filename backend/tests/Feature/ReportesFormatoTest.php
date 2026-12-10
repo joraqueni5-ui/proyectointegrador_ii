@@ -10,7 +10,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** B10: PDF y Excel con formato boliviano, filtros con nombres y nombre legible de la parcela. */
+/** PDF y Excel con formato boliviano, filtros con nombres y nombre legible de la parcela. */
 class ReportesFormatoTest extends TestCase
 {
     use CreaEscenarioAgricola;

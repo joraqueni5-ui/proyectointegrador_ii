@@ -197,7 +197,7 @@ async function cargar() {
 
     if (pedida) elegida.value = pedida;
 
-    // Foto que viene de la cámara guiada (B12): se salta al paso 2 con la foto ya puesta.
+    // Foto que viene de la cámara guiada: se salta al paso 2 con la foto ya puesta.
     const deCamara = route.query.foto === 'camara' ? tomarFotoPendiente(route.query.inspeccion) : null;
 
     if (pedida && deCamara) {

@@ -27,7 +27,7 @@ class ProductoRecomendadoController extends Controller
     }
 
     /**
-     * GET /api/enfermedades/{id}/productos-recomendados/disponibles (B5, solo lectura): productos activos
+     * GET /api/enfermedades/{id}/productos-recomendados/disponibles (solo lectura): productos activos
      * que todavía no se recomiendan para esta enfermedad, con su stock. Quien gestiona enfermedades
      * (Agrónomo) no tiene ver_inventario, y sin esta lista no podía vincular productos.
      */

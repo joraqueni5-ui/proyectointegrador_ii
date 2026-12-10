@@ -106,7 +106,7 @@ const guardando = ref(false);
 const errorGeneral = ref('');
 const servidor = reactive({});
 
-// Mismas reglas que StoreUserRequest / UpdateUserRequest (etapa 8).
+// Mismas reglas que StoreUserRequest / UpdateUserRequest.
 const { errores, validarCampo, validarTodo, limpiar } = useValidacion(form, {
   name: [requerido('El nombre es obligatorio.'), reglaSoloLetras('El nombre'), longitud(3, 80, 'El nombre')],
   paterno: [requerido('El apellido paterno es obligatorio.'), reglaSoloLetras('El apellido paterno'), longitud(3, 80, 'El apellido paterno')],

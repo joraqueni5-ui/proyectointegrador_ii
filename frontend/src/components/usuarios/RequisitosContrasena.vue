@@ -11,7 +11,7 @@
 import { computed } from 'vue';
 import { requisitosDe } from '@/utils/contrasena';
 
-// Lista de requisitos con ✓ a medida que se cumplen (B11).
+// Lista de requisitos con ✓ a medida que se cumplen.
 const props = defineProps({ valor: { type: String, default: '' } });
 const requisitos = computed(() => requisitosDe(props.valor));
 </script>

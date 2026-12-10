@@ -102,7 +102,7 @@
 </template>
 
 <script setup>
-// Tipo con color e ícono (B8): entrada verde, salida naranja, ajuste azul.
+// Tipo con color e ícono: entrada verde, salida naranja, ajuste azul.
 function claseMov(m) {
   if (String(m?.motivo || '').startsWith('Ajuste')) {
     return { texto: m.tipo === 'Entrada' ? 'Ajuste (+)' : 'Ajuste (−)', icono: 'ti-adjustments', fondo: 'var(--tono-azul-fondo)', color: 'var(--tono-azul-texto)' };

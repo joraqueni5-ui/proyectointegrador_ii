@@ -191,7 +191,7 @@ class DiagnosticoTest extends TestCase
         $id = $this->crearDiagnosticoPendiente();
         Sanctum::actingAs($this->usuarios['Agrónomo']);
 
-        // B5: el motivo del rechazo es obligatorio (mínimo 10 caracteres); la severidad sigue sin exigirse.
+        // El motivo del rechazo es obligatorio (mínimo 10 caracteres); la severidad sigue sin exigirse.
         $this->patchJson("/api/diagnosticos/{$id}/validar", ['estado_validacion' => 'Rechazado', 'observaciones_validacion' => 'Foto desenfocada'])->assertOk();
     }
 

@@ -67,7 +67,7 @@ import { obtenerMensajeError } from '@/services/errorService';
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 import { fecha, numero } from '@/utils/formato';
 
-// Alertas de stock (B8): sin stock, bajo el mínimo, cerca del mínimo, por vencer (60 días) y vencidos.
+// Alertas de stock: sin stock, bajo el mínimo, cerca del mínimo, por vencer (60 días) y vencidos.
 const POR_PAGINA = 15;
 const COLUMNAS = [
   { clave: 'producto', titulo: 'Producto' },

@@ -24,7 +24,7 @@ import { useRoute } from 'vue-router';
 import inventarioService from '@/services/modules/inventarioService';
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
-// Pestañas del inventario (B8): cada una lleva a su ruta y solo aparece si el rol tiene el permiso de esa ruta.
+// Pestañas del inventario: cada una lleva a su ruta y solo aparece si el rol tiene el permiso de esa ruta.
 const TABS = [
   { nombre: 'inventario', texto: 'Stock', icono: 'ti-packages', permiso: 'ver_inventario' },
   { nombre: 'inventario-productos', texto: 'Productos', icono: 'ti-box', permiso: 'gestionar_productos' },

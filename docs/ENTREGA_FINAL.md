@@ -76,7 +76,7 @@ Los permisos viven en `roles.permisos`. El menú, las rutas del navegador y la A
 
 ---
 
-## 4. Recorrido E2E por rol (B13)
+## 4. Recorrido E2E por rol
 
 Prueba automática con Playwright sobre la copia `proinpa_visual`, nunca sobre la base real. Para cada uno de los 7 roles comprueba:
 - **Menú**: el menú dibujado coincide con el esperado según los permisos.
@@ -102,11 +102,11 @@ Prueba automática con Playwright sobre la copia `proinpa_visual`, nunca sobre l
 
 Qué encontró el recorrido y se corrigió:
 - «99.56%» en la vista previa del reporte de diagnósticos, ahora «99,6 %».
-- Un id no numérico en la URL de la API (visto al probar la cámara de B12) daba error 500; ahora responde 404.
+- Un id no numérico en la URL de la API (visto al probar la cámara) daba error 500; ahora responde 404.
 
 El script está en [`docs/e2e/e2e_por_rol.mjs`](e2e/e2e_por_rol.mjs). Necesita `playwright-core`, Microsoft Edge y el backend sobre `proinpa_visual` en el puerto 8002.
 
-El detalle está en `docs/e2e_resumen_b13.json` y las capturas en [`docs/capturas/final/`](capturas/final/):
+El detalle está en `docs/e2e/resumen.json` y las capturas en [`docs/capturas/final/`](capturas/final/):
 - todas las pantallas del Superadmin en 1440 y 390 px;
 - el Inicio de cada rol.
 
@@ -129,8 +129,8 @@ Las pruebas del backend nunca usan la base real:
 
 | | Archivos | Tamaño | Comprimido (gzip) |
 |---|---|---|---|
-| Antes de B13 | 67 | 2.342 KB | 621 KB |
-| Después de B13 | 17 | 437 KB | 120 KB |
+| Antes | 67 | 2.342 KB | 621 KB |
+| Después | 17 | 437 KB | 120 KB |
 
 El cambio:
 - Todas las pantallas del panel se cargan de forma diferida (`() => import(...)`); solo el login, el OTP y el marco del panel se cargan de entrada.
@@ -182,16 +182,16 @@ Las decisiones menores están en [docs/decisiones.md](decisiones.md), con su fec
 
 | Módulo | Qué cambió | Por qué ayuda | Principio de UX |
 |---|---|---|---|
-| Base (B1) | Colores, tipografía Plus Jakarta Sans, formato boliviano en todo el sistema, menú compacto de 88 px, barra superior con buscador (Ctrl K), barra inferior en el celular, componentes base y guía `/dashboard/guia-ui` | Todas las pantallas se ven y se usan igual; números y fechas como se leen en Bolivia | Consistencia y estándares (Nielsen 4) |
-| Inicio (B2) | Un inicio por rol: mapa de sanidad, «Para hoy», indicadores por periodo, diagnósticos por validar; «Hoy» para el técnico; inicio comercial | Cada rol ve primero lo que tiene que hacer hoy | Reconocer antes que recordar (Nielsen 6) |
-| Campo (B3) | Comunidades, productores, parcelas (lista + mapa + ficha), cultivos con barra del ciclo, cosechas con indicadores, historial fitosanitario | El técnico ubica las parcelas por nombre y en el mapa, no por códigos | Correspondencia con el mundo real (Nielsen 2) |
-| Visitas (B4) | Agenda semanal por técnico, choques a menos de 1 hora en rojo, visita en curso con pasos, «Programar visita» | Evita dos visitas a la misma hora y muestra las parcelas sin visita | Prevención de errores (Nielsen 5) |
-| Diagnóstico (B5) | Nuevo diagnóstico en 3 pasos, validación con Grad-CAM y atajos 1/2/3, vista previa de la alerta, lista con indicadores, enfermedades, desempeño del modelo | El agrónomo decide más rápido y ve en qué se fijó la IA; los rechazos dicen el motivo y qué hacer | Flexibilidad y eficiencia (Nielsen 7); ayudar a recuperarse de errores (Nielsen 9) |
-| Riesgo por clima (B6) | Riesgo de tizón tardío de 7 días por comunidad (Open-Meteo, criterio de Hutton, caché de 3 h), marcado como «Referencial» | Permite prevenir antes de ver la enfermedad | Visibilidad del estado del sistema (Nielsen 1) |
-| Alertas (B7) | Tablero de 4 columnas con el siguiente paso de cada alerta, «día X de Y», vista Lista y vista Mapa, sin saltarse transiciones | Se ve qué falta y en qué orden | Visibilidad del estado y control del usuario (Nielsen 1 y 3) |
-| Inventario (B8) | Pestañas con conteo, stock con barras frente al mínimo, vencimiento por almacén, movimiento con stock resultante en vivo y conteo físico | No se registran salidas imposibles; lo por vencer se ve antes | Prevención de errores (Nielsen 5) |
-| Ventas (B9) | Nueva venta a pantalla completa con sugerencia según alertas, stock por línea con aviso de otro almacén, aviso de stock vencido, anulación que dice qué stock vuelve | Vender lo que hay y anular sabiendo las consecuencias | Prevención de errores y control del usuario (Nielsen 5 y 3) |
-| Reportes (B10) | Una sola pantalla con grupos Sanidad y Comercial, atajos de fechas, vista previa tipo documento, PDF y Excel con formato boliviano y nombres legibles | Se ve el reporte antes de descargarlo | Diseño minimalista y visibilidad (Nielsen 8 y 1) |
-| Usuarios y perfil (B11) | Indicadores (activos, por rol, sin rostro), formulario en panel lateral, cambio de contraseña con requisitos visibles y registro de rostro propio | El usuario sabe qué le falta a su contraseña antes de enviarla; nadie se quita el rol a sí mismo | Prevención de errores (Nielsen 5) |
-| Celular del técnico (B12) | «Hoy» en orden de ruta con distancia y botones de 54 px; cámara guiada con marco y control de nitidez, luz y cercanía; barra Hoy · Diagnosticar · Mapa | Menos fotos rechazadas por la IA y menos toques en el campo | Ley de Fitts (objetivos grandes); prevención de errores |
-| Cierre (B13) | Carga diferida de pantallas (carga inicial de 2,3 MB a 437 KB), ids numéricos en la API, `iniciar.ps1`, recorrido E2E por rol | El sistema abre más rápido en conexiones rurales | Eficiencia de uso; rendimiento percibido |
+| Base | Colores, tipografía Plus Jakarta Sans, formato boliviano en todo el sistema, menú compacto de 88 px, barra superior con buscador (Ctrl K), barra inferior en el celular, componentes base y guía `/dashboard/guia-ui` | Todas las pantallas se ven y se usan igual; números y fechas como se leen en Bolivia | Consistencia y estándares (Nielsen 4) |
+| Inicio | Un inicio por rol: mapa de sanidad, «Para hoy», indicadores por periodo, diagnósticos por validar; «Hoy» para el técnico; inicio comercial | Cada rol ve primero lo que tiene que hacer hoy | Reconocer antes que recordar (Nielsen 6) |
+| Campo | Comunidades, productores, parcelas (lista + mapa + ficha), cultivos con barra del ciclo, cosechas con indicadores, historial fitosanitario | El técnico ubica las parcelas por nombre y en el mapa, no por códigos | Correspondencia con el mundo real (Nielsen 2) |
+| Visitas | Agenda semanal por técnico, choques a menos de 1 hora en rojo, visita en curso con pasos, «Programar visita» | Evita dos visitas a la misma hora y muestra las parcelas sin visita | Prevención de errores (Nielsen 5) |
+| Diagnóstico | Nuevo diagnóstico en 3 pasos, validación con Grad-CAM y atajos 1/2/3, vista previa de la alerta, lista con indicadores, enfermedades, desempeño del modelo | El agrónomo decide más rápido y ve en qué se fijó la IA; los rechazos dicen el motivo y qué hacer | Flexibilidad y eficiencia (Nielsen 7); ayudar a recuperarse de errores (Nielsen 9) |
+| Riesgo por clima | Riesgo de tizón tardío de 7 días por comunidad (Open-Meteo, criterio de Hutton, caché de 3 h), marcado como «Referencial» | Permite prevenir antes de ver la enfermedad | Visibilidad del estado del sistema (Nielsen 1) |
+| Alertas | Tablero de 4 columnas con el siguiente paso de cada alerta, «día X de Y», vista Lista y vista Mapa, sin saltarse transiciones | Se ve qué falta y en qué orden | Visibilidad del estado y control del usuario (Nielsen 1 y 3) |
+| Inventario | Pestañas con conteo, stock con barras frente al mínimo, vencimiento por almacén, movimiento con stock resultante en vivo y conteo físico | No se registran salidas imposibles; lo por vencer se ve antes | Prevención de errores (Nielsen 5) |
+| Ventas | Nueva venta a pantalla completa con sugerencia según alertas, stock por línea con aviso de otro almacén, aviso de stock vencido, anulación que dice qué stock vuelve | Vender lo que hay y anular sabiendo las consecuencias | Prevención de errores y control del usuario (Nielsen 5 y 3) |
+| Reportes | Una sola pantalla con grupos Sanidad y Comercial, atajos de fechas, vista previa tipo documento, PDF y Excel con formato boliviano y nombres legibles | Se ve el reporte antes de descargarlo | Diseño minimalista y visibilidad (Nielsen 8 y 1) |
+| Usuarios y perfil | Indicadores (activos, por rol, sin rostro), formulario en panel lateral, cambio de contraseña con requisitos visibles y registro de rostro propio | El usuario sabe qué le falta a su contraseña antes de enviarla; nadie se quita el rol a sí mismo | Prevención de errores (Nielsen 5) |
+| Celular del técnico | «Hoy» en orden de ruta con distancia y botones de 54 px; cámara guiada con marco y control de nitidez, luz y cercanía; barra Hoy · Diagnosticar · Mapa | Menos fotos rechazadas por la IA y menos toques en el campo | Ley de Fitts (objetivos grandes); prevención de errores |
+| Cierre | Carga diferida de pantallas (carga inicial de 2,3 MB a 437 KB), ids numéricos en la API, `iniciar.ps1`, recorrido E2E por rol | El sistema abre más rápido en conexiones rurales | Eficiencia de uso; rendimiento percibido |

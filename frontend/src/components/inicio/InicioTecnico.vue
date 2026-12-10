@@ -116,8 +116,8 @@ import { colorEnfermedad } from '@/utils/diagnostico';
 import { nombreCortoProductor } from '@/utils/opcionesSelect';
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
-// «Hoy» del técnico: en escritorio, 2 columnas (B2); en el celular (< 768 px), la pantalla «Hoy»
-// con orden de ruta y cámara guiada (B12).
+// «Hoy» del técnico: en escritorio, 2 columnas; en el celular (< 768 px), la pantalla «Hoy»
+// con orden de ruta y cámara guiada.
 const router = useRouter();
 const usuario = usuarioGuardado();
 const puedeDiagnosticar = tienePermiso(usuario, 'crear_diagnosticos');

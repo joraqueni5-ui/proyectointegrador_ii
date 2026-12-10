@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Inicio (B2): encabezado, indicadores con su serie de 8 semanas y la lista «Para hoy».
+ * Inicio: encabezado, indicadores con su serie de 8 semanas y la lista «Para hoy».
  * Cada bloque solo se calcula y se devuelve si el usuario tiene el permiso de ese dato.
  * Consultas fijas: el número de consultas no depende de cuántos registros haya.
  */

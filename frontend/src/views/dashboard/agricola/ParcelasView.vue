@@ -130,7 +130,7 @@ const cargando = ref(true);
 const errorPagina = ref('');
 const busqueda = ref(String(route.query.buscar || ''));
 
-// Capas del mapa: sanidad, riesgo por clima (B6, si el rol lo ve) y visitas. ?capa=riesgo llega desde el Inicio.
+// Capas del mapa: sanidad, riesgo por clima (si el rol lo ve) y visitas. ?capa=riesgo llega desde el Inicio.
 const CAPAS = [
   { valor: 'sanidad', etiqueta: 'Sanidad' },
   ...(puedeVerClima() ? [{ valor: 'riesgo', etiqueta: 'Riesgo por clima' }] : []),
@@ -149,7 +149,7 @@ function cambiarCapa(valor) {
 const filtro = ref('todas');
 const seleccionadaId = ref(null);
 const resaltada = ref(null);
-// ?mapa=1 (barra inferior del técnico en el celular, B12) abre directo el mapa.
+// ?mapa=1 (barra inferior del técnico en el celular) abre directo el mapa.
 const mapaAbierto = ref(route.query.mapa === '1');
 const contenedorLista = ref(null);
 const mapa = ref(null);

@@ -8,7 +8,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** Tablero de alertas (B7): abiertas + resueltas de 30 días, orden por prioridad, permisos y sin N+1. */
+/** Tablero de alertas: abiertas + resueltas de 30 días, orden por prioridad, permisos y sin N+1. */
 class AlertasTableroTest extends TestCase
 {
     use CreaEscenarioAgricola;

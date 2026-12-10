@@ -53,7 +53,7 @@ class DiagnosticoController extends Controller
             ->when($filtros['id_inspeccion'] ?? null, fn ($query, $id) => $query->where('id_inspeccion', $id))
             ->when($filtros['estado_validacion'] ?? null, fn ($query, $estado) => $query->where('estado_validacion', $estado))
             ->when($request->boolean('con_duda'), fn ($query) => $query->conDuda())
-            // B2: «Hoy» del técnico, los diagnósticos de sus propias visitas.
+            // «Hoy» del técnico, los diagnósticos de sus propias visitas.
             ->when($request->boolean('mios'), fn ($query) => $query->whereHas('inspeccion', fn ($i) => $i->where('id_usuario', $request->user()->id)))
             ->when(trim((string) ($filtros['buscar'] ?? '')), function ($query, $texto) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $texto).'%';
@@ -67,7 +67,7 @@ class DiagnosticoController extends Controller
             ->latest()
             ->paginate($filtros['per_page'] ?? 15);
 
-        // B5: conteos de toda la tabla (no solo de la página) para las píldoras y los KPI. Campo nuevo; el resto no cambia.
+        // Conteos de toda la tabla (no solo de la página) para las píldoras y los KPI. Campo nuevo; el resto no cambia.
         $conteos = DiagnosticoCNN::query()->selectRaw('estado_validacion, count(*) as n')->groupBy('estado_validacion')->pluck('n', 'estado_validacion');
 
         return response()->json(array_merge($diagnosticos->toArray(), [
@@ -86,7 +86,7 @@ class DiagnosticoController extends Controller
     {
         $this->checkPermiso($request, 'ver_diagnosticos');
 
-        // B5: también el técnico, el cultivo con su etapa, las coordenadas y la comunidad (cabecera de la validación).
+        // También el técnico, el cultivo con su etapa, las coordenadas y la comunidad (cabecera de la validación).
         return response()->json($diagnostico->load([
             'inspeccion:id,fecha_visita,hora_visita,id_parcela,id_usuario,id_cultivo,id_etapa_fenologica,estado,observaciones,pct_plantas_afectadas',
             'inspeccion.usuario:id,name,paterno',

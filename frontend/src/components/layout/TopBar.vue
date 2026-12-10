@@ -3,7 +3,7 @@
     <BuscadorGeneral />
 
     <div class="barra-derecha">
-      <!-- Clima de la comunidad del usuario: se muestra cuando exista el dato (etapa B6) -->
+      <!-- Clima de la comunidad del usuario: se muestra cuando exista el dato -->
       <div v-if="clima" class="barra-clima" :title="clima.detalle">
         <i :class="['ti', clima.icono]" aria-hidden="true"></i>
         <span>{{ clima.texto }}</span>

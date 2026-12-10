@@ -57,7 +57,7 @@ const props = defineProps({
   parcelas: { type: Array, default: () => [] },
   seleccionadaId: { type: [Number, String, null], default: null },
   capa: { type: String, default: 'sanidad' }, // sanidad | visitas | riesgo
-  // Capa «Riesgo por clima» (B6): { idComunidad: 'Alto' | 'Medio' | 'Bajo' | null } — máximo de los próximos 3 días.
+  // Capa «Riesgo por clima»: { idComunidad: 'Alto' | 'Medio' | 'Bajo' | null } — máximo de los próximos 3 días.
   riesgoPorComunidad: { type: Object, default: () => ({}) },
   inicio: { type: Boolean, default: false }, // variante del Inicio: leyenda a la derecha y tarjeta con foto
 });

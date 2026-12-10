@@ -12,7 +12,7 @@ use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
 /**
- * Riesgo de tizón tardío (B6): cálculo con clima simulado (alto, medio, bajo y sin datos) y los
+ * Riesgo de tizón tardío: cálculo con clima simulado (alto, medio, bajo y sin datos) y los
  * endpoints con Open-Meteo simulado (respuesta, caída sin error 500, caché y permisos).
  */
 class RiesgoTizonTest extends TestCase

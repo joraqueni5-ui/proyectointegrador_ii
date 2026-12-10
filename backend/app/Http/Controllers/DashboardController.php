@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    // GET /api/dashboard/inicio?periodo=semana|mes|campana (B2): cada bloque según los permisos del usuario.
+    // GET /api/dashboard/inicio?periodo=semana|mes|campana: cada bloque según los permisos del usuario.
     public function inicio(Request $request, \App\Services\DashboardInicioService $servicio)
     {
         $this->checkPermiso($request, 'ver_dashboard');

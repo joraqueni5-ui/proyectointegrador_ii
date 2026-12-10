@@ -12,10 +12,10 @@ use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
 /**
- * B5 Validación: vista previa de la alerta (no guarda nada y coincide con la alerta real),
+ * Validación: vista previa de la alerta (no guarda nada y coincide con la alerta real),
  * motivo obligatorio al rechazar y filtro «Con duda».
  */
-class ValidacionDiagnosticoB5Test extends TestCase
+class ValidacionDiagnosticoTest extends TestCase
 {
     use CreaEscenarioAgricola;
     use RefreshDatabase;

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 /**
- * B11: acciones del propio usuario sobre su cuenta (no requieren gestionar_usuarios).
+ * Acciones del propio usuario sobre su cuenta (no requieren gestionar_usuarios).
  * Solo modifican al usuario autenticado; nunca a otro.
  */
 class PerfilController extends Controller

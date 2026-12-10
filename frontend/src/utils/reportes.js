@@ -1,4 +1,4 @@
-// Catálogo de reportes (B10): una sola pantalla con 2 grupos. Cada reporte sabe a qué endpoint va,
+// Catálogo de reportes: una sola pantalla con 2 grupos. Cada reporte sabe a qué endpoint va,
 // con qué parámetro de tipo y qué filtros propios muestra. Los permisos son los del backend:
 //   Sanidad   → ver_reportes Y ver_diagnosticos (ReporteFitosanitarioController)
 //   Comercial → ver_reportes (ruta) Y (gestionar_ventas O gestionar_inventario) (ReporteController)

@@ -1,4 +1,4 @@
-"""Etapa 7: ResNet50 vs EfficientNetB0 (v2c) con la MISMA partición de datos.
+"""ResNet50 vs EfficientNetB0 (v2c) con la MISMA partición de datos.
 
 Para cada modelo mide, sobre los conjuntos que ninguno vio al entrenar:
   * accuracy / F1 macro por conjunto y matriz de confusión (PNG);

@@ -176,7 +176,7 @@
           <BaseInput v-model="campos.altitud" etiqueta="Altitud" unidad="m s. n. m." />
         </FormSection>
         <FormSection v-else titulo="Ubicación">
-          <p class="texto-secundario">Aquí irían las coordenadas y el mapa (etapa B3).</p>
+          <p class="texto-secundario">Aquí irían las coordenadas y el mapa.</p>
         </FormSection>
       </template>
     </FormDrawer>

@@ -8,8 +8,8 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** B11: resumen de usuarios, marca de rostro sin exponer el descriptor y acciones del propio perfil. */
-class UsuariosPerfilB11Test extends TestCase
+/** Resumen de usuarios, marca de rostro sin exponer el descriptor y acciones del propio perfil. */
+class UsuariosPerfilTest extends TestCase
 {
     use CreaEscenarioAgricola;
     use RefreshDatabase;

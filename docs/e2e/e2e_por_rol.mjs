@@ -1,13 +1,13 @@
-// Recorrido E2E por rol (B13) sobre la copia proinpa_visual (API en 8002).
+// Recorrido E2E por rol sobre la copia proinpa_visual (API en 8002).
 // Por cada rol: menú esperado vs. dibujado, cada ruta (permitida → se queda; prohibida → vuelve a /dashboard),
 // en 1440/1024/390: desborde, errores de consola, «Invalid Date»/NaN/undefined y números con punto decimal;
 // y la API: 200 con permiso, 403 sin permiso.
-// Uso: node e2e_b13.mjs [roles separados por coma]
+// Uso: node e2e_por_rol.mjs [roles separados por coma]
 import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 import { sesion, API, WEB } from './comun.mjs';
 
-const RAIZ = 'c:/Users/HP/Desktop/trabajos/a/PROINPA_Sistema_Optimizado';
+const RAIZ = decodeURIComponent(new URL('../..', import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, '$1').replace(/\/$/, '');
 const { tienePermiso } = await import(`file:///${RAIZ}/frontend/src/utils/permisos.js`);
 const { menuVisible } = await import(`file:///${RAIZ}/frontend/src/config/menu.js`);
 const DIR = `${RAIZ}/docs/capturas/final`;
@@ -124,7 +124,7 @@ for (const rol of elegidos) {
 }
 
 await nav.close();
-const archivo = `${DIR}/../../e2e_resumen_b13.json`;
+const archivo = `${DIR}/../../e2e/resumen.json`;
 const previo = fs.existsSync(archivo) ? JSON.parse(fs.readFileSync(archivo, 'utf8')) : { resumen: [] };
 const porRol = Object.fromEntries((previo.resumen || []).map((r) => [r.rol, r]));
 for (const r of resumen) porRol[r.rol] = { ...r, fallas_rol: r.fallas_rol ?? 0 };

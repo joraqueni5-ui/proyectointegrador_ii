@@ -8,7 +8,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** Inicio (B2): bloques según permisos, periodos, series de 8 semanas y consultas fijas. */
+/** Inicio: bloques según permisos, periodos, series de 8 semanas y consultas fijas. */
 class DashboardInicioTest extends TestCase
 {
     use CreaEscenarioAgricola;

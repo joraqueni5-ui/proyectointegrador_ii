@@ -51,7 +51,7 @@ const userData = ref({
   face_photo: null,
 });
 
-// Clima actual (B6) de la comunidad con más parcelas activas; si no está disponible no se muestra nada.
+// Clima actual de la comunidad con más parcelas activas; si no está disponible no se muestra nada.
 const clima = ref(null);
 const ICONO_CLIMA = (c) =>
   c === 0 ? ['ti-sun', 'despejado'] : c <= 3 ? ['ti-cloud', 'nublado'] : c <= 48 ? ['ti-cloud-fog', 'niebla'] : c <= 67 || (c >= 80 && c <= 82) ? ['ti-cloud-rain', 'lluvia'] : c <= 77 || c === 85 || c === 86 ? ['ti-snowflake', 'nieve'] : ['ti-cloud-storm', 'tormenta'];

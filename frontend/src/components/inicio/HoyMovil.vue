@@ -104,7 +104,7 @@ import { distanciaKm, ordenarRuta, siguienteVisita, textoDistancia, visitaHecha 
 import { nombreCortoProductor } from '@/utils/opcionesSelect';
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';
 
-// «Hoy» del técnico en el celular (B12). Usa las mismas visitas que la versión de escritorio; agrega
+// «Hoy» del técnico en el celular. Usa las mismas visitas que la versión de escritorio; agrega
 // el orden de ruta, la distancia desde el GPS del teléfono y el botón grande de la visita que toca.
 // El trabajo sin conexión no se implementa (ver README): sin señal solo se avisa.
 const props = defineProps({

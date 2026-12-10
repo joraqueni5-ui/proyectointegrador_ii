@@ -1,7 +1,7 @@
 import api from '../api';
 
 const dashboardService = {
-  // Inicio (B2): encabezado, indicadores con serie y «Para hoy» según los permisos. periodo: semana | mes | campana
+  // Inicio: encabezado, indicadores con serie y «Para hoy» según los permisos. periodo: semana | mes | campana
   inicio(params = {}) {
     return api.get('/dashboard/inicio', { params });
   },

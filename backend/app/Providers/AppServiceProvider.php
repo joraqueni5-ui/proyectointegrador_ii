@@ -26,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
         $this->definirLimitesDeAutenticacion();
 
         // Los ids de las rutas son números: «/inspecciones/undefined» da 404 y no un error 500 de
-        // PostgreSQL al convertir el texto (B13).
+        // PostgreSQL al convertir el texto.
         Route::patterns(array_fill_keys([
             'alerta', 'almacen', 'comunidad', 'cosecha', 'cotizacion', 'cultivoVariedad', 'diagnostico', 'enfermedad',
             'factura', 'inspeccion', 'movimiento', 'parcela', 'producto', 'productor',

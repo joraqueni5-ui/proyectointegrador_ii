@@ -11,8 +11,8 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** «Hoy» del técnico en el celular (B12): coordenadas de la parcela en la lista y permisos para empezar la visita. */
-class CelularTecnicoB12Test extends TestCase
+/** «Hoy» del técnico en el celular: coordenadas de la parcela en la lista y permisos para empezar la visita. */
+class CelularTecnicoTest extends TestCase
 {
     use CreaEscenarioAgricola;
     use RefreshDatabase;

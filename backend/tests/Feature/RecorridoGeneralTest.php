@@ -7,8 +7,8 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** Revisión final (B13): ids no numéricos en la URL dan 404 y no un error 500. */
-class CierreB13Test extends TestCase
+/** Revisión final: ids no numéricos en la URL dan 404 y no un error 500. */
+class RecorridoGeneralTest extends TestCase
 {
     use CreaEscenarioAgricola;
     use RefreshDatabase;

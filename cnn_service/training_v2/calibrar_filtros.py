@@ -9,7 +9,7 @@ se ejecuta en producción. Reporta:
 
 Uso (desde cnn_service/):
     python training_v2/calibrar_filtros.py
-    python training_v2/calibrar_filtros.py --carpeta "C:/Users/HP/Pictures/proinpa"
+    python training_v2/calibrar_filtros.py --carpeta "C:/ruta/a/las/fotos"
 """
 
 from __future__ import annotations

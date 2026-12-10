@@ -1,4 +1,4 @@
-// Riesgo de tizón tardío por clima (B6): colores, textos y la recomendación. Los niveles los
+// Riesgo de tizón tardío por clima: colores, textos y la recomendación. Los niveles los
 // calcula el backend (criterio de Hutton, config/riesgo_tizon.php); aquí solo se presentan.
 
 import { tienePermiso, usuarioGuardado } from '@/utils/permisos';

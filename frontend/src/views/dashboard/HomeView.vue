@@ -9,7 +9,7 @@ import { defineAsyncComponent } from 'vue';
 import InicioAgronomico from '@/components/inicio/InicioAgronomico.vue';
 import { obtenerRolNombre, usuarioGuardado } from '@/utils/permisos';
 
-// Inicio según el rol (B2). Cada bloque dentro de cada inicio respeta además los permisos.
+// Inicio según el rol. Cada bloque dentro de cada inicio respeta además los permisos.
 const InicioComercial = defineAsyncComponent(() => import('@/components/inicio/InicioComercial.vue'));
 const InicioTecnico = defineAsyncComponent(() => import('@/components/inicio/InicioTecnico.vue'));
 

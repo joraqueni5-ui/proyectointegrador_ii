@@ -14,7 +14,7 @@ class MovimientoDTO
         public readonly ?int $id_factura = null,
         public readonly ?string $observaciones = null,
         public readonly ?string $fecha_movimiento = null,
-        // B8: vencimiento del lote que entra / ajuste por vencimiento (no se guardan en movimientos).
+        // Vencimiento del lote que entra / ajuste por vencimiento (no se guardan en movimientos).
         public readonly ?string $fecha_vencimiento = null,
         public readonly bool $por_vencimiento = false,
         public readonly ?string $fecha_vencimiento_siguiente = null,

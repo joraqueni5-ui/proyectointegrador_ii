@@ -789,7 +789,7 @@ class ReporteFitosanitarioService
         return substr($texto, 0, $limite).'...';
     }
 
-    /** «99,6 %»: porcentaje con formato boliviano (B13; antes salía «99.56%»). */
+    /** «99,6 %»: porcentaje con formato boliviano (no «99.56%»). */
     private function porcentaje(mixed $valor): string
     {
         return number_format((float) $valor, 1, ',', '.').' %';

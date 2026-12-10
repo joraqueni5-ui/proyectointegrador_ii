@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
- * B9 (solo lectura): sugerencias para una venta o cotización a partir de las alertas abiertas
+ * Solo lectura: sugerencias para una venta o cotización a partir de las alertas abiertas
  * de las parcelas del productor y de los productos recomendados para cada enfermedad.
  * Solo expone la enfermedad, la parcela y los productos: no el detalle de la alerta.
  */

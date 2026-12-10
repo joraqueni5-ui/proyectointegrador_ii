@@ -6,7 +6,7 @@ use App\Services\Clima\ClimaService;
 use Illuminate\Http\Request;
 
 /**
- * Clima y riesgo de tizón tardío (B6). Solo lectura. Roles del trabajo de campo (parcelas, visitas,
+ * Clima y riesgo de tizón tardío. Solo lectura. Roles del trabajo de campo (parcelas, visitas,
  * diagnósticos o alertas); sin `ver_reportes`, que también tienen Comercial y Almacén.
  */
 class ClimaController extends Controller

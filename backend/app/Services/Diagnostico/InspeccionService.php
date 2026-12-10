@@ -63,7 +63,7 @@ class InspeccionService
     }
 
     /**
-     * Agenda semanal (B4, solo lectura): visitas entre dos fechas (máx. 14 días) con parcela, comunidad,
+     * Agenda semanal (solo lectura): visitas entre dos fechas (máx. 14 días) con parcela, comunidad,
      * técnico y cantidad de fotos; y las parcelas activas sin visita hace más de 30 días.
      */
     public function agenda(string $desde, string $hasta, ?int $idUsuario = null): array

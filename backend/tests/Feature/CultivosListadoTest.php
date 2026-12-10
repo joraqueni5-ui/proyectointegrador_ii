@@ -9,7 +9,7 @@ use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
 /**
- * Cultivos (B3): el listado trae superficie, comunidad y producción por cultivo sin consultas por
+ * Cultivos: el listado trae superficie, comunidad y producción por cultivo sin consultas por
  * fila, y el catálogo de etapas trae los días desde la siembra para la barra de etapas.
  */
 class CultivosListadoTest extends TestCase

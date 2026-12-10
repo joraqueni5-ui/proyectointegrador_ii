@@ -59,7 +59,7 @@ import { numero } from '@/utils/formato';
 import { usuarioGuardado } from '@/utils/permisos';
 import { COLOR_RIESGO, diaCorto, recomendacion, resumenRiesgo } from '@/utils/riesgoTizon';
 
-// Tarjeta oscura del Inicio (B6). Datos de GET /clima/riesgo-tizon/resumen.
+// Tarjeta oscura del Inicio. Datos de GET /clima/riesgo-tizon/resumen.
 const { resumen, cargando, cargar } = useRiesgoTizon();
 // La última comunidad elegida se recuerda en este navegador, por usuario.
 const CLAVE = `riesgo_comunidad:${usuarioGuardado()?.id ?? ''}`;

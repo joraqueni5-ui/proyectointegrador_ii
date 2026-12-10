@@ -76,7 +76,7 @@ import { calidadLista, medirCalidad, pildorasCalidad } from '@/utils/calidadFoto
 import { revisarFoto } from '@/utils/fotoDiagnostico';
 import { guardarFotoPendiente } from '@/utils/fotoPendiente';
 
-// Cámara guiada del técnico (B12). Mide nitidez, luz y tamaño de la hoja dentro del marco varias
+// Cámara guiada del técnico. Mide nitidez, luz y tamaño de la hoja dentro del marco varias
 // veces por segundo; la foto se recorta al marco y se entrega a «Nuevo diagnóstico» para analizarla.
 // Si el navegador no permite la cámara en vivo (por ejemplo, sin https), quedan la galería y la
 // cámara del teléfono, y la calidad se mide igual sobre la foto elegida.

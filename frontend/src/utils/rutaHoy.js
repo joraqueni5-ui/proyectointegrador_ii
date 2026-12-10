@@ -1,4 +1,4 @@
-// Ayudas de la pantalla «Hoy» del técnico en el celular (B12): distancia a la parcela y orden de ruta.
+// Ayudas de la pantalla «Hoy» del técnico en el celular: distancia a la parcela y orden de ruta.
 
 const RADIO_TIERRA_KM = 6371;
 

@@ -1,4 +1,4 @@
-// Control de calidad de la foto en el navegador (B12, cámara guiada). Se calcula sobre la zona del
+// Control de calidad de la foto en el navegador (cámara guiada). Se calcula sobre la zona del
 // marco, reducida a ~240 px de ancho, para que corra varias veces por segundo en un celular modesto.
 // Es solo una guía para el técnico: la revisión que manda es la del servicio CNN (que rechaza con
 // brillo medio fuera de 35–220 y con su propia medida de nitidez).

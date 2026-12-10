@@ -8,7 +8,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** Enfermedades (B5): el listado trae los productos recomendados activos con consultas fijas. */
+/** Enfermedades: el listado trae los productos recomendados activos con consultas fijas. */
 class EnfermedadesListadoTest extends TestCase
 {
     use CreaEscenarioAgricola;

@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
- * Formato boliviano para los reportes PDF y Excel (B10): miles con punto, decimales con coma,
+ * Formato boliviano para los reportes PDF y Excel: miles con punto, decimales con coma,
  * fechas dd/mm/aaaa, etiquetas en español y nombres en lugar de identificadores.
  */
 class FormatoReporte

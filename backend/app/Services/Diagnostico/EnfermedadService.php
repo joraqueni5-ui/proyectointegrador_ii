@@ -10,7 +10,7 @@ class EnfermedadService
 {
     public function listar(array $filtros = [])
     {
-        // B5: nombres de los productos recomendados (chips de las tarjetas) en una sola consulta extra.
+        // Nombres de los productos recomendados (chips de las tarjetas) en una sola consulta extra.
         return Enfermedad::query()
             ->withCount('diagnosticos')
             ->with([

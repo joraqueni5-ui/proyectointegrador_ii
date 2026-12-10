@@ -143,7 +143,7 @@ const props = defineProps({
 
 const estilos = ESTILOS_EVENTO;
 
-// Riesgo de tizón de la comunidad de la parcela (B6): los próximos 3 días del resumen compartido.
+// Riesgo de tizón de la comunidad de la parcela: los próximos 3 días del resumen compartido.
 const verClima = puedeVerClima();
 const { resumen: riesgo, cargar: cargarRiesgo } = useRiesgoTizon();
 

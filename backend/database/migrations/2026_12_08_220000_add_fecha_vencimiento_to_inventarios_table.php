@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * B8 (aprobada): vencimiento más próximo del stock de un producto en un almacén.
+ * Vencimiento más próximo del stock de un producto en un almacén.
  * Aditiva y nullable: los registros existentes quedan en NULL («sin dato») y no se modifican.
  * Se actualiza al registrar entradas (solo si la fecha nueva es anterior) y en el ajuste por vencimiento.
  */

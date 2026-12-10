@@ -9,10 +9,10 @@ use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
 /**
- * B9: sugerencia de tratamiento para la venta (alertas abiertas del productor), resumen de
+ * Sugerencia de tratamiento para la venta (alertas abiertas del productor), resumen de
  * cotizaciones y ticket promedio del mes. Todo de solo lectura y con permisos por rol.
  */
-class VentasCotizacionesB9Test extends TestCase
+class VentasCotizacionesTest extends TestCase
 {
     use CreaEscenarioAgricola;
     use RefreshDatabase;
@@ -26,11 +26,11 @@ class VentasCotizacionesB9Test extends TestCase
         $this->crearEscenarioAgricola();
 
         $this->idProducto = DB::table('productos')->insertGetId([
-            'codigo_producto' => 'FUN-01', 'nombre_producto' => 'Fungicida B9', 'categoria' => 'Agroquimico', 'unidad_medida' => 'L',
+            'codigo_producto' => 'FUN-01', 'nombre_producto' => 'Fungicida de prueba', 'categoria' => 'Agroquimico', 'unidad_medida' => 'L',
             'precio_unitario' => 85.5, 'stock_minimo' => 1, 'activo' => true, 'created_at' => now(), 'updated_at' => now(),
         ]);
         $this->idEnfermedad = DB::table('enfermedades')->insertGetId([
-            'nombre_comun' => 'Tizón tardío', 'codigo_enfermedad' => 'TT-B9', 'tipo' => 'Hongo', 'created_at' => now(), 'updated_at' => now(),
+            'nombre_comun' => 'Tizón tardío', 'codigo_enfermedad' => 'TT-VTA', 'tipo' => 'Hongo', 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('enfermedad_producto_recomendados')->insert([
             'id_enfermedad' => $this->idEnfermedad, 'id_producto' => $this->idProducto, 'dosis_recomendada' => '2 L/ha',

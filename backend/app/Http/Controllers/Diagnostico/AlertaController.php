@@ -54,7 +54,7 @@ class AlertaController extends Controller
             })
             ->when($request->estado, fn ($query, $estado) => $query->where('estado', $estado))
             ->when(trim((string) $request->query('buscar', '')), function ($query, $texto) {
-                // Busca en el título, la enfermedad, la parcela y el productor (B7, solo lectura).
+                // Busca en el título, la enfermedad, la parcela y el productor (solo lectura).
                 $like = '%'.mb_substr($texto, 0, 80).'%';
                 $query->where(function ($q) use ($like) {
                     $q->where('titulo', 'ilike', $like)
@@ -75,7 +75,7 @@ class AlertaController extends Controller
     }
 
     /**
-     * Tablero (B7, solo lectura): alertas abiertas y las resueltas de los últimos 30 días,
+     * Tablero (solo lectura): alertas abiertas y las resueltas de los últimos 30 días,
      * con la parcela, el productor y la comunidad en una sola consulta por relación (sin N+1).
      * Las columnas y el siguiente paso se calculan en el frontend a partir de estado_seguimiento.
      */

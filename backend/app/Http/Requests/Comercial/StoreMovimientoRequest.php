@@ -24,9 +24,9 @@ class StoreMovimientoRequest extends FormRequest
             ],
             'observaciones' => ['nullable', 'string'],
             'fecha_movimiento' => ['nullable', 'date', 'before_or_equal:today'],
-            // B8: vencimiento del lote que entra (opcional, solo en entradas).
+            // Vencimiento del lote que entra (opcional, solo en entradas).
             'fecha_vencimiento' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'prohibited_unless:tipo,Entrada'],
-            // B8: ajuste por vencimiento (salida con motivo Ajuste_salida) y fecha del siguiente lote.
+            // Ajuste por vencimiento (salida con motivo Ajuste_salida) y fecha del siguiente lote.
             'por_vencimiento' => ['nullable', 'boolean'],
             'fecha_vencimiento_siguiente' => ['nullable', 'date_format:Y-m-d', 'after:today'],
         ];

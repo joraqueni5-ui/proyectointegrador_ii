@@ -8,7 +8,7 @@ use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\CreaEscenarioAgricola;
 use Tests\TestCase;
 
-/** B8: vencimiento más próximo por almacén, ajuste por vencimiento y resumen de stock. */
+/** Vencimiento más próximo por almacén, ajuste por vencimiento y resumen de stock. */
 class InventarioVencimientoTest extends TestCase
 {
     use CreaEscenarioAgricola;
@@ -99,7 +99,7 @@ class InventarioVencimientoTest extends TestCase
     {
         $this->mov(['cantidad' => 10, 'fecha_vencimiento' => $this->dia(20)])->assertCreated(); // bajo el mínimo (20) y por vencer
 
-        $enfermedad = DB::table('enfermedades')->insertGetId(['nombre_comun' => 'Tizón Tardío B8', 'codigo_enfermedad' => 'TT-B8', 'tipo' => 'Hongo', 'created_at' => now(), 'updated_at' => now()]);
+        $enfermedad = DB::table('enfermedades')->insertGetId(['nombre_comun' => 'Tizón Tardío (prueba)', 'codigo_enfermedad' => 'TT-INV', 'tipo' => 'Hongo', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('enfermedad_producto_recomendados')->insert(['id_enfermedad' => $enfermedad, 'id_producto' => $this->idProducto, 'created_at' => now(), 'updated_at' => now()]);
         $diag = DB::table('diagnosticos_cnn')->insertGetId(['id_inspeccion' => $this->idInspeccion, 'id_enfermedad' => $enfermedad, 'ruta_fotografia' => 'x.jpg', 'porcentaje_confianza' => 90, 'created_at' => now(), 'updated_at' => now()]);
         DB::table('alertas')->insert(['id_diagnostico' => $diag, 'nivel_riesgo' => 'Alto', 'titulo' => 'A', 'mensaje' => 'M', 'fecha_emision' => now()->toDateString(), 'estado_seguimiento' => 'Nueva', 'created_at' => now(), 'updated_at' => now()]);
@@ -111,7 +111,7 @@ class InventarioVencimientoTest extends TestCase
         $this->assertSame(['Mancozeb'], $r['kpis']['bajo_minimo']['productos']);
         $this->assertSame(1, $r['kpis']['por_vencer']['total']);
         $this->assertSame(1, $r['kpis']['recomendados']['total']);
-        $this->assertSame(['Tizón Tardío B8'], $r['kpis']['recomendados']['productos'][0]['enfermedades']);
+        $this->assertSame(['Tizón Tardío (prueba)'], $r['kpis']['recomendados']['productos'][0]['enfermedades']);
         $this->assertSame('por_vencer', $r['filas'][0]['vencimiento']);
         $this->assertSame($this->dia(20), $r['filas'][0]['fecha_vencimiento']);
 

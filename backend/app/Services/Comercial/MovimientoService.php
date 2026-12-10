@@ -110,7 +110,7 @@ class MovimientoService
     }
 
     /**
-     * Vencimiento más próximo del stock del almacén (B8):
+     * Vencimiento más próximo del stock del almacén:
      * - sin stock después del movimiento → sin fecha;
      * - entrada con fecha: se toma si no había stock o fecha, o si la nueva es anterior a la guardada;
      * - ajuste por vencimiento con stock restante: exige la fecha del siguiente lote y la guarda.

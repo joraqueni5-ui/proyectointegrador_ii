@@ -26,7 +26,7 @@ trait ValidaTecnicoDisponible
 
         $hora = substr((string) $hora, 0, 5);
 
-        // B4: choque = otra visita del mismo técnico a menos de 1 hora (antes solo la misma hora exacta).
+        // Choque = otra visita del mismo técnico a menos de 1 hora (antes solo la misma hora exacta).
         $choque = Inspeccion::where('id_usuario', $idUsuario)
             ->whereDate('fecha_visita', $fecha)
             ->whereNotNull('hora_visita')

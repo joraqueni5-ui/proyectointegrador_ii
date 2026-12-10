@@ -794,18 +794,18 @@ El frontend muestra el estado del modelo antes de permitir un análisis y el bac
 
 ---
 
-# Mejoras del aporte ingenieril (etapas 1 a 8)
+# Mejoras del aporte ingenieril
 
-| Etapa | Qué se agregó | Dónde |
-|---|---|---|
-| 1 | Modelo `PROINPA-ResNet50-v2.1-prototipo` por defecto (`CNN_MODEL_PATH` y `CNN_METADATA_PATH` siguen funcionando) | `cnn_service/app/inference.py` |
-| 2 | El diagnóstico muestra lo que la IA calcula: top-3 con barras, margen, confianza calibrada, calidad de imagen y versión; los rechazos indican el motivo exacto y qué hacer | `DiagnosticoIaInforme.vue` |
-| 3 | Grad-CAM: mapa de calor sobre la hoja, guardado con el diagnóstico y mostrado lado a lado (si falla, el diagnóstico sigue funcionando; `CNN_GRADCAM=false` lo desactiva) | `cnn_service/app/gradcam.py` |
-| 4 | Vista y PDF «Desempeño del modelo»: matriz de confusión, precisión/recall/F1, confirmados/corregidos/rechazados y evolución mensual | `/dashboard/desempeno-modelo` |
-| 5 | Exportación del dataset validado (ZIP con fotos por clase final + `metadata.csv`) para reentrenar; solo Administrador y Agrónomo | `training_v2/README.md` |
-| 6 | Login facial como segundo factor (correo y contraseña primero; el rostro reemplaza al OTP, con límite de intentos y sin exponer distancias); OTP reforzado; validaciones de usuarios | `AuthController`, `LoginView.vue` |
-| 7 | Comparación ResNet50 vs EfficientNetB0 con la misma partición, prueba de McNemar, tamaño, parámetros y tiempo en CPU. **No cambia el modelo activo** | `cnn_service/artifacts_v2c/` |
-| 8 | Validaciones de módulos: coordenadas dentro de Bolivia, superficies, suma de parcelas, montos con 2 decimales, estados de ventas, agenda del técnico, rango de reportes | `backend/app/Http/Requests` |
+| Qué se agregó | Dónde |
+|---|---|
+| Modelo `PROINPA-ResNet50-v2.1-prototipo` por defecto (`CNN_MODEL_PATH` y `CNN_METADATA_PATH` siguen funcionando) | `cnn_service/app/inference.py` |
+| El diagnóstico muestra lo que la IA calcula: top-3 con barras, margen, confianza calibrada, calidad de imagen y versión; los rechazos indican el motivo exacto y qué hacer | `DiagnosticoIaInforme.vue` |
+| Grad-CAM: mapa de calor sobre la hoja, guardado con el diagnóstico y mostrado lado a lado (si falla, el diagnóstico sigue funcionando; `CNN_GRADCAM=false` lo desactiva) | `cnn_service/app/gradcam.py` |
+| Vista y PDF «Desempeño del modelo»: matriz de confusión, precisión/recall/F1, confirmados/corregidos/rechazados y evolución mensual | `/dashboard/desempeno-modelo` |
+| Exportación del dataset validado (ZIP con fotos por clase final + `metadata.csv`) para reentrenar; solo Administrador y Agrónomo | `training_v2/README.md` |
+| Login facial como segundo factor (correo y contraseña primero; el rostro reemplaza al OTP, con límite de intentos y sin exponer distancias); OTP reforzado; validaciones de usuarios | `AuthController`, `LoginView.vue` |
+| Comparación ResNet50 vs EfficientNetB0 con la misma partición, prueba de McNemar, tamaño, parámetros y tiempo en CPU. **No cambia el modelo activo** | `cnn_service/artifacts_v2c/` |
+| Validaciones de módulos: coordenadas dentro de Bolivia, superficies, suma de parcelas, montos con 2 decimales, estados de ventas, agenda del técnico, rango de reportes | `backend/app/Http/Requests` |
 
 ## Pruebas automáticas
 
@@ -820,11 +820,11 @@ Para crear la base de pruebas una sola vez: `createdb proinpa_test` (PostgreSQL)
 
 ---
 
-# Celular del técnico (B12)
+# Celular del técnico
 
 En un celular (menos de 768 px) el técnico ve la pantalla **«Hoy»** en lugar del inicio de escritorio:
 
-- Cabecera verde con la fecha, el saludo y el estado de la conexión («En línea» / «Sin señal»), y 3 cajas: visitas de hoy, hechas y el mayor riesgo de tizón del día (B6, referencial).
+- Cabecera verde con la fecha, el saludo y el estado de la conexión («En línea» / «Sin señal»), y 3 cajas: visitas de hoy, hechas y el mayor riesgo de tizón del día (referencial).
 - **En orden de ruta**: primero las visitas con hora; las que no tienen hora van después, cada una la más cercana a la anterior. Las hechas se ven atenuadas con «✓ hora».
   La que toca va resaltada, con su alerta activa si la tiene, «A X km» (GPS del teléfono frente a la parcela, en línea recta) y un botón grande «Empezar visita» o «Tomar foto de la hoja».
 - Barra inferior propia: **Hoy · Diagnosticar · Mapa · Más**.
