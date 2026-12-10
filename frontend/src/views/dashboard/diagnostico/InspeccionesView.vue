@@ -286,6 +286,14 @@ watch([lunes, idTecnico], cargarAgenda);
 onMounted(() => {
   cargarAgenda();
   cargarCatalogos();
+
+  // «Nueva inspección» desde la ficha de una parcela: abre el formulario con esa parcela elegida.
+  const idParcela = Number(route.query.parcela);
+
+  if (idParcela && puedeProgramar) {
+    abrirProgramar({ id_parcela: idParcela });
+    router.replace({ query: { ...route.query, parcela: undefined } });
+  }
 });
 </script>
 
