@@ -136,7 +136,7 @@ function confirmar() {
   const texto = observacion.value.trim();
 
   emit('save', {
-    accion_tomada: texto || null,
+    nota: texto || null,
   });
 }
 </script>

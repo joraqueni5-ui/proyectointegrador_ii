@@ -32,6 +32,8 @@
     </p>
     <p v-if="error" class="aviso-error" role="alert">{{ error }}</p>
 
+    <TareasAlertas class="hm__tareas" />
+
     <section class="hm__ruta" aria-labelledby="hm-ruta">
       <h2 id="hm-ruta">En orden de ruta</h2>
 
@@ -91,6 +93,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import EmptyState from '@/components/ui/EmptyState.vue';
+import TareasAlertas from '@/components/inicio/TareasAlertas.vue';
 import inspeccionService from '@/services/modules/inspeccionService';
 import alertaService from '@/services/modules/alertaService';
 import { obtenerMensajeError } from '@/services/errorService';
@@ -335,6 +338,10 @@ async function terminar(v) {
 }
 
 .hm .aviso-error {
+  margin: 0 16px;
+}
+
+.hm__tareas {
   margin: 0 16px;
 }
 

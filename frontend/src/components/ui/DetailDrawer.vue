@@ -57,7 +57,7 @@ let previo = null;
 let bloqueado = false;
 
 function alTeclado(evento) {
-  if (evento.key === 'Escape' && !document.querySelector('.ui-conf__fondo, .ui-sel__panel')) cerrar();
+  if (evento.key === 'Escape' && !document.querySelector('.ui-conf__fondo, .ui-sel__panel, .ui-dr__fondo')) cerrar();
 }
 
 watch(

@@ -250,6 +250,10 @@ class SeguimientoService
             $this->fallar('aplicacion', 'Esta aplicación ya fue registrada.');
         }
 
+        if ($alerta->fecha_emision && $datos['fecha_aplicacion'] < $alerta->fecha_emision->toDateString()) {
+            $this->fallar('fecha_aplicacion', 'La aplicación no puede ser anterior a la alerta ('.$alerta->fecha_emision->format('d/m/Y').').');
+        }
+
         $planificada = $aplicacion->dosis;
         $difiere = abs((float) $datos['dosis'] - $planificada) > $planificada * self::MARGEN_DOSIS + 0.00001;
 
@@ -647,7 +651,7 @@ class SeguimientoService
 
         $this->anotar($alerta, $idUsuario, 'Estado', $texto, [
             'id_diagnostico' => $diagnostico->id,
-            'pct_plantas_afectadas' => $diagnostico->inspeccion?->pct_plantas_afectadas,
+            'pct_plantas_afectadas' => $diagnostico->inspeccion()->value('pct_plantas_afectadas'),
             'nivel_severidad' => $diagnostico->nivel_severidad,
         ]);
     }
@@ -670,7 +674,8 @@ class SeguimientoService
         $origen = $alerta->diagnostico;
         $parcela = $origen?->inspeccion?->parcela;
         $inicial = $origen?->inspeccion?->pct_plantas_afectadas;
-        $revisiones = $alerta->seguimientos->where('tipo', 'Revision')->sortBy([['fecha', 'asc'], ['id', 'asc']])->values();
+        // Incluye el porcentaje con el que se reabrió la alerta, si hubo reincidencia.
+        $revisiones = $alerta->seguimientos->whereNotNull('pct_plantas_afectadas')->sortBy([['fecha', 'asc'], ['id', 'asc']])->values();
         $ultima = $revisiones->last();
         $conFoto = $revisiones->filter(fn ($r) => $r->diagnostico)->last()?->diagnostico;
         $proxima = collect($plan['aplicaciones'])->whereNull('fecha_aplicacion')->sortBy('fecha_programada')->first()?->fecha_programada;

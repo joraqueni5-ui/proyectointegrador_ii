@@ -15,6 +15,8 @@
 
     <div class="it__columnas">
       <div class="it__col">
+        <TareasAlertas />
+
         <section class="it__tarjeta" aria-labelledby="it-hoy">
           <h2 id="it-hoy">Visitas de hoy <span v-if="deHoy.length">{{ deHoy.length }}</span></h2>
           <div v-if="cargando" class="it__esqueleto"></div>
@@ -98,6 +100,7 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import EmptyState from '@/components/ui/EmptyState.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import ParaHoy from '@/components/inicio/ParaHoy.vue';
+import TareasAlertas from '@/components/inicio/TareasAlertas.vue';
 import HoyMovil from '@/components/inicio/HoyMovil.vue';
 import RiesgoTizonTarjeta from '@/components/inicio/RiesgoTizonTarjeta.vue';
 import { puedeVerClima } from '@/utils/riesgoTizon';

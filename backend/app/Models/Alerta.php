@@ -101,7 +101,7 @@ class Alerta extends Model
     public function ultimaRevision()
     {
         return $this->hasOne(Seguimiento::class, 'id_alerta')
-            ->ofMany(['fecha' => 'max', 'id' => 'max'], fn ($q) => $q->where('tipo', 'Revision'));
+            ->ofMany(['fecha' => 'max', 'id' => 'max'], fn ($q) => $q->whereNotNull('pct_plantas_afectadas'));
     }
 
     public function diagnostico()

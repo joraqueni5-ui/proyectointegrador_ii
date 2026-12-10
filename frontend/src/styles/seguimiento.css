@@ -1,0 +1,17 @@
+/* Formularios del seguimiento de alertas */
+.fa { display: grid; gap: 14px; }
+.fa__fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; align-items: start; }
+.fa__grupo { display: grid; gap: 12px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.fa__grupo legend, .fa__etiqueta { margin-bottom: 6px; padding: 0; font-size: 13px; font-weight: 700; color: var(--t-111827); }
+.fa__producto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; align-items: start; padding: 12px; border: 1px solid var(--b-e3ebe6); border-radius: 14px; }
+.fa__producto > :first-child { grid-column: 1 / -1; }
+.fa__ayuda { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--t-4a6070); }
+.fa__resumen { display: grid; gap: 2px; margin: 0; font-size: 13px; color: var(--t-4a6070); }
+.fa__resumen strong { font-size: 15px; color: var(--t-111827); }
+.fa__lista { margin: 0; padding-left: 18px; font-size: 13px; color: var(--t-111827); }
+.fa__error { margin: 0; font-size: 13px; font-weight: 600; color: var(--t-b91c1c); }
+.fa__foto { display: grid; gap: 6px; justify-items: start; }
+.fa__archivo { display: flex; align-items: center; gap: 10px; justify-self: stretch; min-height: 52px; padding: 10px 14px; border: 2px dashed var(--b-d6e2db); border-radius: 14px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--t-0d3d2b); overflow-wrap: anywhere; }
+.fa__archivo i { font-size: 20px; }
+.fa__archivo input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.fa__archivo:focus-within { outline: 3px solid var(--b-a8e6c6); }

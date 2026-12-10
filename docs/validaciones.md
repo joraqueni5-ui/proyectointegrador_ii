@@ -118,3 +118,15 @@ Antes no existía ninguna validación de "no vender producto vencido" porque la 
 | Usuarios (B11) | `GET /api/users/resumen` (nuevo) | no existía | `gestionar_usuarios` (403 si no) | UsuariosPerfilB11Test |
 | Celular (B12) | cámara guiada | no existía | visita en curso o completada, de tipo Cultivo con cultivo activo y sin otra foto pendiente (mismas reglas que `diagnostico_elegible`); la foto pasa por `revisarFoto` (tipo, 5 MB, 160 px) y por las píldoras de nitidez/luz/cercanía; «Usar esta foto» se deshabilita si el archivo no es válido | tests/hoyMovil.test.mjs + CelularTecnicoB12Test + navegador con cámara simulada |
 | Celular (B12) | empezar/terminar visita | solo desde Inspecciones | mismo `PATCH /inspecciones/{id}/estado` (`crear_inspecciones`, 403 para otros roles); botón deshabilitado mientras se envía y sin señal | CelularTecnicoB12Test + navegador |
+
+## Seguimiento de alertas
+
+| Módulo | Operación | Antes | Ahora | Probado en |
+|---|---|---|---|---|
+| Alertas | planificar | texto libre y una fecha | responsable de campo; 1 a 4 productos con dosis > 0 y ≤ 10.000 y unidad kg/ha, L/ha o g/L; 1 a 6 aplicaciones; intervalo 1–60 días; primera aplicación desde hoy; producto no recomendado exige justificación (≥ 10 caracteres) | SeguimientoTest + navegador |
+| Alertas | registrar aplicación | no existía | fecha obligatoria, no futura ni anterior a la alerta; dosis con hasta 3 decimales; diferencia mayor al 20 % pide observación; venta del productor o salida de inventario de ese producto (una sola) | SeguimientoTest + navegador |
+| Alertas | registrar revisión | sobrescribía la anterior | % de plantas 0–100 y severidad obligatorios; fecha no futura ni anterior a la alerta; foto opcional (JPG, PNG o WEBP, ≤ 5 MB, mínimo 160 px) | SeguimientoTest + navegador |
+| Alertas | resolver | sin evidencia | todas las aplicaciones y una revisión de control con afectación ≤ meta; si no, solo Agrónomo, Administrador o Superadmin con justificación ≥ 30 caracteres | SeguimientoTest + navegador |
+| Alertas | escalar | — | motivo obligatorio (≥ 10 caracteres) | SeguimientoTest |
+
+Alertas creadas antes de este cambio: no se modifican. Se ven y listan igual; su texto anterior aparece como «Registro anterior».

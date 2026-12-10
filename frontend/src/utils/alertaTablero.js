@@ -1,6 +1,6 @@
-// Tablero de alertas (B7): columnas, siguiente paso y avisos, calculados desde estado_seguimiento.
-// Las transiciones son las del backend (AlertaSeguimientoService::TRANSICIONES); aquí solo se decide
-// qué botón mostrar, nunca se cambia de estado sin pasar por el modal que ya valida cada paso.
+// Tablero de alertas: columnas, siguiente paso y plazos, calculados desde estado_seguimiento.
+// Las transiciones y las reglas están en el backend (SeguimientoService); aquí solo se decide
+// qué botón mostrar.
 import { diasEntre, hoyIso } from './fechas.js';
 
 export const COLUMNAS = [
@@ -14,19 +14,27 @@ export function columnaDe(alerta) {
   return COLUMNAS.find((c) => c.estados.includes(alerta?.estado_seguimiento ?? 'Nueva'))?.clave ?? null;
 }
 
-// Siguiente paso según el estado: { accion, texto, icono } — accion es el modal que se abre.
+// Siguiente paso según el estado. 'atender' abre su diálogo; el resto abre la ficha de la alerta.
+// `rol` indica quién puede hacerlo: planificar y resolver son de la dirección técnica.
 const PASOS = {
-  Nueva: { accion: 'atender', texto: 'Iniciar revisión', icono: 'ti-eye-check' },
-  En_revision: { accion: 'planificar', texto: 'Planificar tratamiento', icono: 'ti-clipboard-text' },
-  Escalada: { accion: 'planificar', texto: 'Planificar tratamiento', icono: 'ti-clipboard-text' },
-  Reincidente: { accion: 'planificar', texto: 'Planificar tratamiento', icono: 'ti-clipboard-text' },
-  Planificada: { accion: 'tratamiento', texto: 'Iniciar tratamiento', icono: 'ti-player-play' },
-  En_tratamiento: { accion: 'seguimiento', texto: 'Registrar seguimiento', icono: 'ti-notes' },
-  En_seguimiento: { accion: 'resolver', texto: 'Resolver', icono: 'ti-circle-check' },
+  Nueva: { accion: 'atender', texto: 'Iniciar revisión', icono: 'ti-eye-check', rol: 'registrar' },
+  En_revision: { accion: 'ficha', texto: 'Planificar tratamiento', icono: 'ti-clipboard-text', rol: 'planificar' },
+  Escalada: { accion: 'ficha', texto: 'Planificar tratamiento', icono: 'ti-clipboard-text', rol: 'planificar' },
+  Reincidente: { accion: 'ficha', texto: 'Planificar tratamiento', icono: 'ti-clipboard-text', rol: 'planificar' },
+  Planificada: { accion: 'ficha', texto: 'Registrar aplicación', icono: 'ti-spray', rol: 'registrar' },
+  En_tratamiento: { accion: 'ficha', texto: 'Registrar avance', icono: 'ti-notes', rol: 'registrar' },
+  En_seguimiento: { accion: 'ficha', texto: 'Revisar y resolver', icono: 'ti-circle-check', rol: 'registrar' },
 };
 
 export function siguientePaso(alerta) {
   return PASOS[alerta?.estado_seguimiento ?? 'Nueva'] ?? null;
+}
+
+// Planifican, escalan y resuelven el agrónomo y la administración; registran además los técnicos.
+export function puedeEnAlertas(rol) {
+  const direccion = ['Superadmin', 'Administrador', 'Agrónomo'].includes(rol);
+
+  return { planificar: direccion, registrar: direccion || rol === 'Técnico' };
 }
 
 export const ETIQUETA_SEGUIMIENTO = {
@@ -54,21 +62,8 @@ export function fechaLocal(valor) {
   return Number.isFinite(instante.getTime()) ? hoyIso(instante) : texto.slice(0, 10);
 }
 
-// «día 4 de 10»: desde el inicio del tratamiento hasta la próxima revisión programada.
-export function progresoDias(alerta, hoy = hoyIso()) {
-  const inicio = fechaLocal(alerta?.fecha_inicio_tratamiento);
-  const fin = fechaLocal(alerta?.proxima_revision);
-
-  if (!inicio || !fin) return null;
-
-  const total = Math.max(1, diasEntre(inicio, fin) + 1); // el día de la revisión cuenta
-  const dia = Math.max(1, diasEntre(inicio, hoy) + 1);
-
-  return { dia, total, pct: Math.min(100, Math.round((Math.min(dia, total) / total) * 100)), excedido: dia > total };
-}
-
-// Aviso del seguimiento: vencido, vence hoy o vence mañana (null si falta más).
-export function avisoSeguimiento(alerta, hoy = hoyIso()) {
+// Semáforo del plazo de la próxima revisión: a tiempo, vence hoy o atrasada.
+export function semaforoPlazo(alerta, hoy = hoyIso()) {
   if (['Resuelta', 'Descartada'].includes(alerta?.estado_seguimiento)) return null;
 
   const fin = fechaLocal(alerta?.proxima_revision);
@@ -77,11 +72,20 @@ export function avisoSeguimiento(alerta, hoy = hoyIso()) {
 
   const d = diasEntre(hoy, fin);
 
-  if (d < 0) return { texto: `Seguimiento vencido hace ${-d} ${-d === 1 ? 'día' : 'días'}`, tono: 'peligro' };
-  if (d === 0) return { texto: 'Seguimiento vence hoy', tono: 'peligro' };
-  if (d === 1) return { texto: 'Seguimiento vence mañana', tono: 'aviso' };
+  if (d < 0) return { texto: `Atrasada ${-d} ${-d === 1 ? 'día' : 'días'}`, tono: 'peligro', icono: 'ti-clock-exclamation' };
+  if (d === 0) return { texto: 'Vence hoy', tono: 'aviso', icono: 'ti-clock-hour-4' };
 
-  return null;
+  return { texto: 'A tiempo', tono: 'bien', icono: 'ti-clock-check' };
+}
+
+// Afectación inicial → última revisión, para la tarjeta del tablero.
+export function evolucionDe(alerta) {
+  const inicial = alerta?.diagnostico?.inspeccion?.pct_plantas_afectadas;
+  const actual = alerta?.ultima_revision?.pct_plantas_afectadas;
+
+  if (inicial === null || inicial === undefined || inicial === '' || actual === null || actual === undefined) return null;
+
+  return { inicial: Number(inicial), actual: Number(actual) };
 }
 
 // Reincidencia: inspecciones previas con la misma enfermedad (dato que guardó el cálculo de prioridad).

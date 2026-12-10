@@ -189,7 +189,7 @@ Route::middleware(['auth:sanctum', 'usuario.activo'])->group(function () {
     Route::get('alertas/estadisticas', [AlertaController::class, 'estadisticas']);
     Route::get('alertas/tablero', [AlertaController::class, 'tablero']);
     Route::get('alertas/tareas', [AlertaController::class, 'tareas']);
-    Route::get('alertas/responsables', [AlertaController::class, 'responsables']);
+    Route::get('alertas/opciones', [AlertaController::class, 'opciones']);
     Route::patch('alertas/{alerta}/leer', [AlertaController::class, 'marcarLeida']);
     Route::patch('alertas/{alerta}/atender', [AlertaController::class, 'atender']);
     Route::patch('alertas/{alerta}/planificar', [AlertaController::class, 'planificar']);

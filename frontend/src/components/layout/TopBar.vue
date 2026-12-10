@@ -23,10 +23,11 @@
         v-if="puedeVerAlertas"
         to="/dashboard/alertas"
         class="barra-boton"
-        :aria-label="alertasCount > 0 ? `Notificaciones: ${alertasCount} alertas sin leer` : 'Notificaciones'"
+        :aria-label="avisos"
+        :title="avisos"
       >
         <i class="ti ti-bell" aria-hidden="true"></i>
-        <span v-if="alertasCount > 0" class="barra-punto"></span>
+        <span v-if="alertasCount > 0 || atrasadas > 0" class="barra-punto"></span>
       </RouterLink>
 
       <div ref="menuRaiz" class="usuario">
@@ -77,7 +78,17 @@ import { obtenerRolNombre, tienePermiso } from '@/utils/permisos';
 const props = defineProps({
   user: { type: Object, default: () => ({}) },
   alertasCount: { type: Number, default: 0 },
+  atrasadas: { type: Number, default: 0 },
   clima: { type: Object, default: null },
+});
+
+const avisos = computed(() => {
+  const partes = [
+    props.alertasCount > 0 ? `${props.alertasCount} alertas sin leer` : '',
+    props.atrasadas > 0 ? `${props.atrasadas} con revisión atrasada` : '',
+  ].filter(Boolean);
+
+  return partes.length ? `Notificaciones: ${partes.join(', ')}` : 'Notificaciones';
 });
 
 const emit = defineEmits(['logout']);

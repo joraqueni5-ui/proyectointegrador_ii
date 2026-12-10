@@ -34,16 +34,36 @@ const alertaService = {
     return api.patch(`/alertas/${id}/planificar`, data);
   },
 
-  iniciarTratamiento(id, data = {}) {
-    return api.patch(`/alertas/${id}/iniciar-tratamiento`, data);
+  escalar(id, data) {
+    return api.patch(`/alertas/${id}/escalar`, data);
   },
 
-  registrarSeguimiento(id, data) {
-    return api.patch(`/alertas/${id}/seguimiento`, data);
-  },
-
-  resolver(id, data) {
+  resolver(id, data = {}) {
     return api.patch(`/alertas/${id}/resolver`, data);
+  },
+
+  ficha(id) {
+    return api.get(`/alertas/${id}/ficha`);
+  },
+
+  tareas() {
+    return api.get('/alertas/tareas');
+  },
+
+  opciones() {
+    return api.get('/alertas/opciones');
+  },
+
+  registrarRevision(id, formData) {
+    return api.post(`/alertas/${id}/revisiones`, formData);
+  },
+
+  vinculos(idAplicacion) {
+    return api.get(`/aplicaciones/${idAplicacion}/vinculos`);
+  },
+
+  registrarAplicacion(idAplicacion, data) {
+    return api.post(`/aplicaciones/${idAplicacion}/registrar`, data);
   },
 };
 

@@ -17,22 +17,29 @@
       <span>{{ textoReincidencia }}</span>
     </p>
 
-    <div v-if="progreso" class="at__prog" :aria-label="`Día ${progreso.dia} de ${progreso.total}`">
-      <div class="at__prog-txt">
-        <span>Día {{ Math.min(progreso.dia, progreso.total) }} de {{ progreso.total }}</span>
-        <span v-if="progreso.excedido" class="at__exc">+{{ progreso.dia - progreso.total }} días</span>
-      </div>
-      <div class="at__barra"><i :style="{ width: `${progreso.pct}%` }"></i></div>
+    <p v-if="evolucion" class="at__evo" :aria-label="`Plantas afectadas: de ${porcentaje(evolucion.inicial)} a ${porcentaje(evolucion.actual)}`">
+      {{ porcentaje(evolucion.inicial) }}
+      <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      <strong :class="{ 'is-mejor': evolucion.actual < evolucion.inicial, 'is-peor': evolucion.actual > evolucion.inicial }">{{ porcentaje(evolucion.actual) }}</strong>
+      <span>afectado</span>
+    </p>
+
+    <div v-if="avance > 0 && alerta.estado_seguimiento !== 'Resuelta'" class="at__prog" role="progressbar" aria-label="Avance del plan" :aria-valuenow="avance" aria-valuemin="0" aria-valuemax="100">
+      <div class="at__barra"><i :style="{ width: `${avance}%` }"></i></div>
+      <span>{{ avance }} %</span>
     </div>
 
-    <p v-if="aviso" class="at__aviso" :class="`at__aviso--${aviso.tono}`">
-      <i class="ti ti-clock-exclamation" aria-hidden="true"></i>{{ aviso.texto }}
-    </p>
+    <div v-if="plazo || responsable" class="at__plazo">
+      <span v-if="plazo" class="at__aviso" :class="`at__aviso--${plazo.tono}`">
+        <i class="ti" :class="plazo.icono" aria-hidden="true"></i>{{ plazo.texto }}
+      </span>
+      <span v-if="responsable" class="at__avatar" :title="`Responsable: ${responsable}`" :aria-label="`Responsable: ${responsable}`">{{ iniciales }}</span>
+    </div>
 
     <footer class="at__pie">
       <StatusBadge :estado="ETIQUETA_SEGUIMIENTO[alerta.estado_seguimiento]" :texto="ETIQUETA_SEGUIMIENTO[alerta.estado_seguimiento] || alerta.estado_seguimiento" />
       <BaseButton
-        v-if="paso && puedeGestionar"
+        v-if="paso && puede[paso.rol]"
         variante="secundario"
         :icono="paso.icono"
         @click="$emit('accion', { accion: paso.accion, alerta })"
@@ -54,28 +61,30 @@ import StatusBadge from '@/components/ui/StatusBadge.vue';
 import { fecha, fechaRelativa, porcentaje } from '@/utils/formato';
 import {
   ETIQUETA_SEGUIMIENTO,
-  avisoSeguimiento,
+  evolucionDe,
   fechaLocal,
   lugarDe,
   nombreEnfermedad,
-  progresoDias,
+  nombreUsuario,
   reincidencias,
+  semaforoPlazo,
   siguientePaso,
 } from '@/utils/alertaTablero';
 
 const props = defineProps({
   alerta: { type: Object, required: true },
   hoy: { type: String, default: undefined },
-  puedeGestionar: { type: Boolean, default: false },
+  puede: { type: Object, default: () => ({}) },
 });
 
 defineEmits(['ver', 'accion']);
 
 const paso = computed(() => siguientePaso(props.alerta));
-const aviso = computed(() => avisoSeguimiento(props.alerta, props.hoy));
-const progreso = computed(() =>
-  ['En_tratamiento', 'En_seguimiento'].includes(props.alerta.estado_seguimiento) ? progresoDias(props.alerta, props.hoy) : null,
-);
+const plazo = computed(() => semaforoPlazo(props.alerta, props.hoy));
+const evolucion = computed(() => evolucionDe(props.alerta));
+const avance = computed(() => Math.round(Number(props.alerta.progreso_seguimiento || 0)));
+const responsable = computed(() => nombreUsuario(props.alerta.responsable));
+const iniciales = computed(() => responsable.value.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase());
 
 const severidad = computed(() => (props.alerta.diagnostico?.nivel_severidad || 'sin registrar').toLowerCase());
 
@@ -122,11 +131,17 @@ const textoReincidencia = computed(() => {
 .at__lugar { margin: 0; font-size: 13px; color: var(--t-4a6070); overflow-wrap: anywhere; }
 .at__datos { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 0; font-size: 12px; color: var(--t-4a6070); }
 .at__datos span + span::before { content: '·'; margin: 0 6px; }
-.at__prog-txt { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--t-0d3d2b); margin-bottom: 4px; }
-.at__exc { color: var(--t-b91c1c); }
-.at__barra { height: 6px; background: var(--f-edfaf4); border-radius: 99px; overflow: hidden; }
+.at__evo { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: var(--t-111827); }
+.at__evo span { font-size: 12px; font-weight: 400; color: var(--t-4a6070); }
+.at__evo .is-mejor { color: var(--t-1a5c3e); }
+.at__evo .is-peor { color: var(--t-b91c1c); }
+.at__prog { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--t-0d3d2b); }
+.at__plazo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.at__avatar { flex: none; margin-left: auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--f-edfaf4); color: var(--t-0d3d2b); font-size: 12px; font-weight: 800; }
+.at__barra { flex: 1; height: 6px; background: var(--f-edfaf4); border-radius: 99px; overflow: hidden; }
 .at__barra i { display: block; height: 100%; background: var(--f-1a5c3e); border-radius: 99px; }
 .at__aviso { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 8px; border-radius: 10px; }
+.at__aviso--bien { background: var(--f-edfaf4); color: var(--t-1a5c3e); }
 .at__aviso--aviso { background: var(--f-fef3c7); color: var(--t-92400e); }
 .at__aviso--peligro { background: var(--f-fee2e2); color: var(--t-b91c1c); }
 .at__pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 2px; }

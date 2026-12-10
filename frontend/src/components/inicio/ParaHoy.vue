@@ -83,11 +83,13 @@ const actuales = computed(() => {
       tipo: 'alerta',
       // El título ya trae un símbolo de aviso: el ícono de la fila lo reemplaza.
       texto: String(a.titulo).replace(/^[^\p{L}\p{N}]+/u, ''),
-      detalle: [a.parcela, `emitida ${fechaRelativa(a.fecha)}`].filter(Boolean).join(' · '),
+      detalle: [a.dias_atraso > 0 ? `atrasada ${plural(a.dias_atraso, 'día', 'días')}` : '', a.parcela, `emitida ${fechaRelativa(a.fecha)}`].filter(Boolean).join(' · '),
       puntaje: a.puntaje,
-      ruta: { path: '/dashboard/alertas' },
+      ruta: { path: '/dashboard/alertas', query: { alerta: a.id } },
     });
   }
+
+  if (d.alertas?.atrasadas > 0) lista.unshift({ clave: 'atrasadas', tipo: 'alerta', texto: `${plural(d.alertas.atrasadas, 'alerta con la revisión atrasada', 'alertas con la revisión atrasada')}`, ruta: { path: '/dashboard/alertas' } });
 
   if (d.validar > 0) lista.push({ clave: 'validar', tipo: 'validar', texto: `Validar ${plural(d.validar, 'diagnóstico pendiente', 'diagnósticos pendientes')}`, detalle: 'La IA espera la decisión del agrónomo', ruta: { name: 'validacion-diagnosticos' } });
   if (d.cotizaciones > 0) lista.push({ clave: 'cotizaciones', tipo: 'cotizaciones', texto: `Revisar ${plural(d.cotizaciones, 'cotización por aprobar', 'cotizaciones por aprobar')}`, ruta: { path: '/dashboard/cotizaciones' } });

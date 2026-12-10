@@ -3,7 +3,7 @@
     <Sidebar :user="userData" :alertas-count="alertasCount" @logout="logout" />
 
     <div class="app-columna">
-      <TopBar :user="userData" :alertas-count="alertasCount" :clima="clima" @logout="logout" />
+      <TopBar :user="userData" :alertas-count="alertasCount" :atrasadas="alertasAtrasadas" :clima="clima" @logout="logout" />
 
       <main class="main-content">
         <div v-if="loading" class="layout-loading">
@@ -38,6 +38,7 @@ const router = useRouter();
 
 const loading = ref(true);
 const alertasCount = ref(0);
+const alertasAtrasadas = ref(0);
 
 const userData = ref({
   id: null,
@@ -95,8 +96,10 @@ async function cargarDatosLayout() {
     if (tienePermiso(userData.value, 'ver_alertas')) {
       const res = await alertaService.noLeidas();
       alertasCount.value = res.data?.count || 0;
+      alertasAtrasadas.value = res.data?.atrasadas || 0;
     } else {
       alertasCount.value = 0;
+      alertasAtrasadas.value = 0;
     }
   } catch (error) {
     console.error('Error cargando layout:', error);

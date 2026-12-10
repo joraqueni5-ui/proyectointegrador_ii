@@ -58,8 +58,8 @@
         <button v-if="!otras" type="button" class="dvf__enlace" @click="otras = true">Otra severidad (sin afección o muy severa)</button>
       </div>
 
-      <div class="dvf__aviso" :class="previa?.genera_alerta ? 'is-alerta' : 'is-neutro'" aria-live="polite">
-        <i :class="['ti', previa?.genera_alerta ? 'ti-bell-ringing' : 'ti-info-circle']" aria-hidden="true"></i>
+      <div class="dvf__aviso" :class="previa?.genera_alerta || previa?.reabre ? 'is-alerta' : 'is-neutro'" aria-live="polite">
+        <i :class="['ti', previa?.genera_alerta || previa?.reabre ? 'ti-bell-ringing' : 'ti-info-circle']" aria-hidden="true"></i>
         <p>{{ textoPrevia }}</p>
       </div>
     </template>
@@ -86,7 +86,7 @@ import BaseInput from '@/components/ui/BaseInput.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import BaseRadioCards from '@/components/ui/BaseRadioCards.vue';
 import api from '@/services/api';
-import { numero } from '@/utils/formato';
+import { fecha, numero } from '@/utils/formato';
 import { opcionEnfermedad } from '@/utils/opcionesSelect';
 import { SEVERIDADES_OTRAS, SEVERIDADES_PRINCIPALES, severidadPorPorcentaje } from '@/utils/diagnostico';
 
@@ -259,6 +259,7 @@ const textoPrevia = computed(() => {
   if (modo.value === 'corregir' && !idEnfermedad.value) return 'Elige la enfermedad correcta para ver si se creará una alerta.';
   if (!p) return 'Calculando si se creará una alerta…';
   if (p.error) return 'No se pudo calcular la vista previa de la alerta; la validación se puede guardar igual.';
+  if (p.reabre) return `${verbo} se reabrirá como reincidente la alerta resuelta${p.reabre.resuelta ? ` el ${fecha(p.reabre.resuelta)}` : ''}, en lugar de crear otra.`;
   if (!p.genera_alerta) return `${verbo} no se creará alerta: ${String(p.motivo || '').replace(/\.$/, '').toLowerCase()}.`;
 
   const prod = p.producto_sugerido;

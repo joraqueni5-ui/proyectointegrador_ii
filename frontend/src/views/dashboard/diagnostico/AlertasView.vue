@@ -40,7 +40,7 @@
             :key="a.id"
             :alerta="a"
             :hoy="hoy"
-            :puede-gestionar="puedeGestionar"
+            :puede="puede"
             @ver="verDetalle"
             @accion="abrirModal"
           />
@@ -96,7 +96,7 @@
         </template>
         <template #celda-emision="{ fila }">{{ fecha(fila.fecha_emision) }}</template>
         <template #celda-revision="{ fila }">
-          <span :class="{ 'alv__vence': avisoSeguimiento(fila, hoy) }">{{ fila.proxima_revision ? fecha(fechaLocal(fila.proxima_revision)) : '—' }}</span>
+          <span :class="{ 'alv__vence': ['peligro', 'aviso'].includes(semaforoPlazo(fila, hoy)?.tono) }">{{ fila.proxima_revision ? fecha(fechaLocal(fila.proxima_revision)) : '—' }}</span>
         </template>
       </DataTable>
     </section>
@@ -106,38 +106,9 @@
       <AlertasMapa :alertas="tablero" @ver="verDetalle" />
     </section>
 
-    <!-- ============ DETALLE ============ -->
-    <DetailDrawer
-      v-model="detalleAbierto"
-      :titulo="detalle ? nombreEnfermedad(detalle) : 'Alerta'"
-      :subtitulo="detalle ? lugarDe(detalle) : ''"
-      :ancho="620"
-    >
-      <template #estado>
-        <PriorityBadge v-if="detalle" :puntaje="detalle.puntaje_prioridad" />
-      </template>
-      <div class="alv__detalle">
-        <AlertaDetallePanel
-          :alerta="detalle"
-          :saving="guardando"
-          :puede-gestionar="puedeGestionar"
-          @close="detalleAbierto = false"
-          @marcar-leida="marcarLeida"
-          @atender="(a) => abrirModal({ accion: 'atender', alerta: a })"
-          @planificar="(a) => abrirModal({ accion: 'planificar', alerta: a })"
-          @iniciar-tratamiento="(a) => abrirModal({ accion: 'tratamiento', alerta: a })"
-          @registrar-seguimiento="(a) => abrirModal({ accion: 'seguimiento', alerta: a })"
-          @resolver="(a) => abrirModal({ accion: 'resolver', alerta: a })"
-        />
-      </div>
-    </DetailDrawer>
+    <AlertaFicha :id-alerta="fichaId" :version="versionFicha" @cerrar="cerrarFicha" @cambio="cargar" @atender="(a) => abrirModal({ accion: 'atender', alerta: a })" />
 
-    <!-- ============ MODALES (los mismos de siempre, con sus validaciones) ============ -->
-    <AlertaAtenderModal v-if="modal?.accion === 'atender'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
-    <AlertaPlanificarModal v-if="modal?.accion === 'planificar'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
-    <AlertaTratamientoModal v-if="modal?.accion === 'tratamiento'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
-    <AlertaSeguimientoModal v-if="modal?.accion === 'seguimiento'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
-    <AlertaResolverModal v-if="modal?.accion === 'resolver'" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="guardarModal" />
+    <AlertaAtenderModal v-if="modal" :alerta="modal.alerta" :saving="guardando" :error="errorModal" @close="cerrarModal" @save="iniciarRevision" />
   </div>
 </template>
 
@@ -153,7 +124,8 @@ import { hoyIso } from '@/utils/fechas';
 import {
   COLUMNAS,
   ETIQUETA_SEGUIMIENTO,
-  avisoSeguimiento,
+  puedeEnAlertas,
+  semaforoPlazo,
   columnaDe,
   fechaLocal,
   lugarDe,
@@ -165,17 +137,12 @@ import BaseButton from '@/components/ui/BaseButton.vue';
 import BaseSelect from '@/components/ui/BaseSelect.vue';
 import FilterBar from '@/components/ui/FilterBar.vue';
 import DataTable from '@/components/ui/DataTable.vue';
-import DetailDrawer from '@/components/ui/DetailDrawer.vue';
 import PriorityBadge from '@/components/ui/PriorityBadge.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
 import AlertaTarjeta from '@/components/alertas/AlertaTarjeta.vue';
 import AlertasMapa from '@/components/alertas/AlertasMapa.vue';
-import AlertaDetallePanel from '@/components/alertas/AlertaDetallePanel.vue';
+import AlertaFicha from '@/components/alertas/AlertaFicha.vue';
 import AlertaAtenderModal from '@/components/alertas/AlertaAtenderModal.vue';
-import AlertaPlanificarModal from '@/components/alertas/AlertaPlanificarModal.vue';
-import AlertaTratamientoModal from '@/components/alertas/AlertaTratamientoModal.vue';
-import AlertaSeguimientoModal from '@/components/alertas/AlertaSeguimientoModal.vue';
-import AlertaResolverModal from '@/components/alertas/AlertaResolverModal.vue';
 import '@/styles/alertas.css';
 
 const VISTAS = [
@@ -203,18 +170,11 @@ const OPCIONES_NIVEL = ['Critico', 'Alto', 'Medio', 'Bajo'].map((n) => ({ valor:
 
 const ESTADOS_FILTRO = ['Nueva', 'En_revision', 'Planificada', 'En_tratamiento', 'En_seguimiento', 'Escalada', 'Reincidente', 'Resuelta', 'Descartada'];
 
-const PASOS_SERVICIO = {
-  atender: { llamar: (id, datos) => alertaService.iniciarRevision(id, datos), exito: 'La alerta pasó a revisión.', error: 'No se pudo iniciar la revisión.' },
-  planificar: { llamar: (id, datos) => alertaService.planificar(id, datos), exito: 'Plan de manejo registrado.', error: 'No se pudo registrar el plan de manejo.' },
-  tratamiento: { llamar: (id, datos) => alertaService.iniciarTratamiento(id, datos), exito: 'Tratamiento iniciado.', error: 'No se pudo iniciar el tratamiento.' },
-  seguimiento: { llamar: (id, datos) => alertaService.registrarSeguimiento(id, datos), exito: 'Seguimiento registrado.', error: 'No se pudo registrar el seguimiento.' },
-  resolver: { llamar: (id, datos) => alertaService.resolver(id, datos), exito: 'Alerta resuelta.', error: 'No se pudo resolver la alerta.' },
-};
-
 const route = useRoute();
 const router = useRouter();
 const toast = useToast();
-const puedeGestionar = tienePermiso(usuarioGuardado(), 'gestionar_alertas');
+const usuario = usuarioGuardado();
+const puede = tienePermiso(usuario, 'gestionar_alertas') ? puedeEnAlertas(usuario?.rol?.nombre || usuario?.rol) : {};
 
 const vista = ref(VISTAS.some((v) => v.id === route.query.vista) ? route.query.vista : 'tablero');
 const error = ref('');
@@ -237,9 +197,9 @@ let temporizador = null;
 const conteos = ref({});
 const noLeidas = ref(0);
 
-// Detalle y modales
-const detalle = ref(null);
-const detalleAbierto = ref(false);
+// Ficha y diálogo de inicio de revisión
+const fichaId = ref(Number(route.query.alerta) || null);
+const versionFicha = ref(0);
 const modal = ref(null);
 const errorModal = ref('');
 const guardando = ref(false);
@@ -267,7 +227,7 @@ const filtrosEstado = computed(() => [
 function accionesFila(fila) {
   const paso = siguientePaso(fila);
 
-  return puedeGestionar && paso ? [{ id: paso.accion, etiqueta: paso.texto, icono: paso.icono }] : [];
+  return paso && puede[paso.rol] ? [{ id: paso.accion, etiqueta: paso.texto, icono: paso.icono }] : [];
 }
 
 function cambiarVista(id) {
@@ -339,19 +299,15 @@ watch(vista, (v) => {
   if (v === 'lista' && !lista.value.length) cargarLista(1);
 });
 
-async function verDetalle(alerta) {
-  detalle.value = alerta;
-  detalleAbierto.value = true;
+function verDetalle(alerta) {
+  fichaId.value = alerta.id;
+  marcarLeida(alerta);
+}
 
-  try {
-    const { data } = await alertaService.obtener(alerta.id);
+function cerrarFicha() {
+  fichaId.value = null;
 
-    detalle.value = data;
-
-    if (!data?.leida) await marcarLeida(data);
-  } catch (e) {
-    toast.error(obtenerMensajeError(e, 'No se pudo abrir la alerta.'));
-  }
+  if (route.query.alerta) router.replace({ query: { ...route.query, alerta: undefined } });
 }
 
 async function marcarLeida(alerta) {
@@ -359,8 +315,6 @@ async function marcarLeida(alerta) {
 
   try {
     await alertaService.marcarLeida(alerta.id);
-
-    if (detalle.value?.id === alerta.id) detalle.value = { ...detalle.value, leida: true };
 
     noLeidas.value = Math.max(0, noLeidas.value - 1);
 
@@ -374,10 +328,11 @@ async function marcarLeida(alerta) {
   }
 }
 
+// 'atender' pide una nota; los demás pasos se hacen desde la ficha.
 function abrirModal({ accion, alerta }) {
-  if (!puedeGestionar || !PASOS_SERVICIO[accion]) return;
+  if (accion !== 'atender') return verDetalle(alerta);
+  if (!puede.registrar) return;
 
-  detalleAbierto.value = false;
   errorModal.value = '';
   modal.value = { accion, alerta };
 }
@@ -389,27 +344,30 @@ function cerrarModal() {
   errorModal.value = '';
 }
 
-async function guardarModal(datos) {
-  const paso = PASOS_SERVICIO[modal.value?.accion];
+async function iniciarRevision(datos) {
   const id = modal.value?.alerta?.id;
 
-  if (!paso || !id || guardando.value) return;
+  if (!id || guardando.value) return;
 
   guardando.value = true;
   errorModal.value = '';
 
   try {
-    await paso.llamar(id, datos);
-    guardando.value = false;
+    await alertaService.iniciarRevision(id, datos);
     modal.value = null;
-    toast.exito(paso.exito);
+    toast.exito('La alerta pasó a revisión.');
+    versionFicha.value++;
     await cargar();
   } catch (e) {
-    errorModal.value = obtenerMensajeError(e, paso.error);
+    errorModal.value = obtenerMensajeError(e, 'No se pudo iniciar la revisión.');
   } finally {
     guardando.value = false;
   }
 }
+
+watch(() => route.query.alerta, (id) => {
+  if (id) fichaId.value = Number(id);
+});
 
 onMounted(cargar);
 </script>
@@ -439,8 +397,6 @@ onMounted(cargar);
 .alv__sec { display: block; font-size: 12px; color: var(--t-4a6070); }
 .alv__nueva { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 800; color: var(--t-2563eb); }
 .alv__vence { color: var(--t-b91c1c); font-weight: 700; }
-.alv__detalle :deep(.alerta-detalle-close) { display: none; }
-.alv__detalle :deep(.alerta-detalle-panel) { position: static; max-height: none; }
 @media (max-width: 1200px) {
   .alv__tablero { grid-template-columns: repeat(4, minmax(250px, 1fr)); overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
   .alv__col { scroll-snap-align: start; }

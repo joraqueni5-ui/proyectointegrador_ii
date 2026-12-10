@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Alerta\PlanificarRequest;
 use App\Http\Requests\Alerta\RevisionRequest;
 use App\Models\Alerta;
+use App\Models\Producto;
 use App\Services\Alerta\SeguimientoService;
 use App\Support\Fecha;
 use App\Support\Paginacion;
@@ -227,11 +228,15 @@ class AlertaController extends Controller
         return response()->json(['data' => $this->seguimientoService->tareas($request->user())]);
     }
 
-    public function responsables(Request $request)
+    public function opciones(Request $request)
     {
         $this->checkRol($request, 'planificar', 'Solo el agrónomo o un administrador pueden planificar tratamientos.');
 
-        return response()->json($this->seguimientoService->responsables());
+        return response()->json([
+            'responsables' => $this->seguimientoService->responsables(),
+            'productos' => Producto::where('activo', true)->orderBy('nombre_producto')->get(['id', 'nombre_producto', 'unidad_medida'])
+                ->map(fn ($p) => ['id' => $p->id, 'nombre' => $p->nombre_producto, 'unidad' => $p->unidad_medida])->values(),
+        ]);
     }
 
     private function checkRol(Request $request, string $accion, string $mensaje): void

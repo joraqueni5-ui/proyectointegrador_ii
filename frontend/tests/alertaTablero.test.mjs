@@ -1,25 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoSeguimiento, columnaDe, progresoDias, reincidencias, siguientePaso } from '../src/utils/alertaTablero.js';
+import { columnaDe, evolucionDe, puedeEnAlertas, reincidencias, semaforoPlazo, siguientePaso } from '../src/utils/alertaTablero.js';
 
 test('cada estado cae en su columna y tiene el siguiente paso del flujo', () => {
   assert.equal(columnaDe({ estado_seguimiento: 'Nueva' }), 'pendientes');
   assert.equal(columnaDe({ estado_seguimiento: 'Reincidente' }), 'pendientes');
   assert.equal(columnaDe({ estado_seguimiento: 'En_seguimiento' }), 'tratamiento');
   assert.equal(columnaDe({ estado_seguimiento: 'Descartada' }), null);
-  assert.equal(siguientePaso({ estado_seguimiento: 'En_revision' }).accion, 'planificar');
-  assert.equal(siguientePaso({ estado_seguimiento: 'Planificada' }).texto, 'Iniciar tratamiento');
+  assert.equal(siguientePaso({ estado_seguimiento: 'En_revision' }).rol, 'planificar');
+  assert.equal(siguientePaso({ estado_seguimiento: 'Planificada' }).texto, 'Registrar aplicación');
   assert.equal(siguientePaso({ estado_seguimiento: 'Resuelta' }), null);
 });
 
-test('progreso «día X de Y» y aviso de seguimiento con la fecha de La Paz', () => {
-  // Inicio a las 22:00 de La Paz del 1 (02:00 UTC del 2): cuenta como día 1 el 1 de diciembre.
-  const alerta = { estado_seguimiento: 'En_tratamiento', fecha_inicio_tratamiento: '2026-12-02T02:00:00.000000Z', proxima_revision: '2026-12-11T12:00:00.000000Z' };
-  assert.deepEqual(progresoDias(alerta, '2026-12-04'), { dia: 4, total: 11, pct: 36, excedido: false });
-  assert.equal(avisoSeguimiento(alerta, '2026-12-10').texto, 'Seguimiento vence mañana');
-  assert.equal(avisoSeguimiento(alerta, '2026-12-11').texto, 'Seguimiento vence hoy');
-  assert.match(avisoSeguimiento(alerta, '2026-12-13').texto, /vencido hace 2 días/);
-  assert.equal(avisoSeguimiento(alerta, '2026-12-05'), null);
+test('semáforo del plazo con la fecha de La Paz', () => {
+  const alerta = { estado_seguimiento: 'En_tratamiento', proxima_revision: '2026-12-11' };
+
+  assert.equal(semaforoPlazo(alerta, '2026-12-05').tono, 'bien');
+  assert.equal(semaforoPlazo(alerta, '2026-12-11').texto, 'Vence hoy');
+  assert.equal(semaforoPlazo(alerta, '2026-12-13').texto, 'Atrasada 2 días');
+  assert.equal(semaforoPlazo({ ...alerta, estado_seguimiento: 'Resuelta' }, '2026-12-13'), null);
+});
+
+test('evolución de la afectación y quién puede planificar', () => {
+  const alerta = { diagnostico: { inspeccion: { pct_plantas_afectadas: '32.00' } }, ultima_revision: { pct_plantas_afectadas: 12 } };
+
+  assert.deepEqual(evolucionDe(alerta), { inicial: 32, actual: 12 });
+  assert.equal(evolucionDe({ ...alerta, ultima_revision: null }), null);
+  assert.deepEqual(puedeEnAlertas('Técnico'), { planificar: false, registrar: true });
+  assert.deepEqual(puedeEnAlertas('Agricultor'), { planificar: false, registrar: false });
 });
 
 test('reincidencia leída del cálculo de prioridad', () => {

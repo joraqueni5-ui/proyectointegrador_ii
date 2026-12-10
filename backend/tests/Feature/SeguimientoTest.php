@@ -181,6 +181,7 @@ class SeguimientoTest extends TestCase
         $this->como('Técnico');
 
         $this->aplicar($primera, ['fecha_aplicacion' => Fecha::ahora()->addDay()->toDateString()])->assertStatus(422)->assertJsonValidationErrors('fecha_aplicacion');
+        $this->aplicar($primera, ['fecha_aplicacion' => Fecha::ahora()->subDay()->toDateString()])->assertStatus(422)->assertJsonValidationErrors('fecha_aplicacion');
         $this->aplicar($primera)->assertOk();
         $this->aplicar($primera)->assertStatus(422)->assertJsonValidationErrors('aplicacion');
 
@@ -414,6 +415,8 @@ class SeguimientoTest extends TestCase
         $this->assertSame(1, Alerta::count());
         $this->assertSame('Reincidente', $this->alertaDb($id)->estado_seguimiento);
         $this->assertStringStartsWith('Reincidencia', Seguimiento::where('id_alerta', $id)->latest('id')->first()->observaciones);
+
+        $this->assertEquals(18, $this->getJson("/api/alertas/{$id}/ficha")->json('indicadores.afectacion_actual'));
 
         // El plan anterior ya no sirve como evidencia.
         $this->patchJson("/api/alertas/{$id}/resolver")->assertStatus(422)->assertJsonValidationErrors('requisitos');
