@@ -367,14 +367,20 @@ onBeforeUnmount(() => escuchar(false));
   cursor: not-allowed;
 }
 
-.ui-sel__control {
+/* El buscador no tiene borde propio: el único borde es el de la caja (pisa los estilos globales de "input") */
+.ui-sel .ui-sel__caja .ui-sel__control {
   flex: 1;
+  width: auto;
   min-width: 0;
   height: 44px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 8px 0 14px;
   border: 0;
+  border-radius: 12px;
   outline: 0;
   background: transparent;
-  padding: 0 8px 0 14px;
+  box-shadow: none;
   font-family: inherit;
   font-size: 15px;
   color: #111827;
@@ -444,7 +450,7 @@ onBeforeUnmount(() => escuchar(false));
   border-radius: 10px;
 }
 
-.ui-sel--filtro .ui-sel__control {
+.ui-sel.ui-sel--filtro .ui-sel__caja .ui-sel__control {
   height: 38px;
   font-size: 14px;
 }

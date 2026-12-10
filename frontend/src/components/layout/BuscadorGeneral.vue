@@ -223,6 +223,11 @@ onBeforeUnmount(() => {
 }
 
 .buscador-caja input {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
   flex: 1;
   min-width: 0;
   border: 0;
